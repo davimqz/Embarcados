@@ -290,6 +290,19 @@ Resumo e evidências: [`docs/entregas/M1/README.md`](docs/entregas/M1/README.md)
   - [ ] Validador do `ingest` aceita o campo (`npm test` passando) e o simulador publica o campo; `pio run` sem warnings novos
 - **Evidência:** `docs/entregas/M2/t2.9-termistor.log` (monitor serial + mensagens do broker)
 
+### T2.10 — Trocar os pinos dos LEDs para a fiação montada
+- **Marco:** M2
+- **Status:** review
+- **Responsável:** Davi
+- **Depende de:** T2.3, T2.4
+- **Descrição:** o grupo montou um LED vermelho no GPIO 23 e um amarelo no GPIO 22 (antes estavam no 35, que só funciona como entrada, e no 32). O firmware passa a usar o 23 para o alerta e o 22 para a ventilação, para o vermelho continuar sendo o alerta. Fecha a decisão 13 de `docs/decisoes-pendentes.md`.
+- **Critérios de aceite:**
+  - [x] `LED_ALERTA_PIN` = 23 e `LED_VENTILACAO_PIN` = 22; `pio run -e esp32dev` sem warnings novos
+  - [x] `docs/arquitetura.md` §2, `docs/decisoes-pendentes.md` §13 e `hardware/esquematico/diagram.json` com a pinagem nova
+  - [ ] Na placa: comando `ligar` em `grupo3/cmd` acende o LED amarelo e `desligar` apaga
+  - [ ] Na placa: aquecer o DHT11 acima de 30 °C (ou umidade > 70%) acende o LED vermelho e publica em `grupo3/alerta`
+- **Evidência:** `docs/entregas/M2/t2.10-leds.log` (monitor serial) + foto dos LEDs
+
 ## M3 — Ingestão e persistência · tag `v0.3.0`
 
 **Critério do marco:** 100% das mensagens do M2 persistidas; testes passando.
