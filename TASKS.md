@@ -446,15 +446,16 @@ _Tasks T4.1–T4.3 a detalhar._
 
 ### T5.2 — Calcular a Merkle root de cada lote
 - **Marco:** M5
-- **Status:** todo
-- **Responsável:** —
+- **Status:** done
+- **Responsável:** Davi
 - **Depende de:** T5.1
 - **Descrição:** Merkle root SHA-256 sobre os hashes das leituras do lote, em ordem de `id`, gravada no lote; regra de montagem (folha ímpar, ordem) documentada em `docs/arquitetura.md` para qualquer pessoa recalcular.
 - **Critérios de aceite:**
-  - [ ] Root de um conjunto fixo de hashes bate com o valor calculado fora do Node
-  - [ ] Lote com 1, 2 e número ímpar de folhas coberto nos testes
-  - [ ] `merkle_root` gravada em `lotes` ao fechar
-- **Evidência:** `docs/entregas/M5/T5.2-npm-test.log`
+  - [x] Root de um conjunto fixo de hashes bate com o valor calculado fora do Node
+  - [x] Lote com 1, 2 e número ímpar de folhas coberto nos testes
+  - [x] `merkle_root` gravada em `lotes` ao fechar
+- **Observações:** `backend/anchor/merkle.ts`, sem dependência nova. Nó ímpar sobe sem duplicar (a duplicação do Bitcoin deixaria `[a,b,c]` e `[a,b,c,c]` com a mesma root). A root é calculada na mesma transação que fecha o lote; lotes antigos sem root são preenchidos quando o serviço sobe. `Lotes.recalcular()` devolve a root e a quantidade atuais do intervalo, base da T5.4. `backend/anchor/conferir_roots.py` recalcula tudo em Python, fora do Node. 45 testes, todos passando.
+- **Evidência:** `docs/entregas/M5/T5.2-merkle-simulador.log` + `docs/entregas/M5/T5.2-npm-test.log`
 
 ### T5.3 — Registrar a Merkle root na Cardano Preprod e salvar o tx_hash
 - **Marco:** M5

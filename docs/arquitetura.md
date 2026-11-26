@@ -168,3 +168,38 @@ na stack da `TaskComunicacao` (8192).
 | `grupo3/ventilacao` (retido) | ESP32 → broker | M2 (T2.4) código pronto, falta testar na placa: estado do LED, confirma o comando |
 
 Detalhes e exemplos em [`topicos-mqtt.md`](topicos-mqtt.md).
+
+## 6. Integridade dos dados (M5)
+
+O serviço `anchor` (`backend/anchor/`) lê a tabela `leituras` do SQLite e agrupa as leituras em **lotes**: intervalos
+contínuos de `id`, fechados a cada 50 leituras ou 5 minutos, o que vier primeiro (T5.1, decisão 9). Cada lote recebe
+uma **Merkle root**, que é o único dado que vai para a Cardano Preprod (T5.3, ADR 0001).
+
+### Regra da Merkle root (T5.2)
+
+Qualquer pessoa com o banco consegue recalcular a root de um lote seguindo esta regra:
+
+1. **Folhas:** para cada leitura do lote, em ordem crescente de `leituras.id`, os 32 bytes do SHA-256 dos bytes do
+   payload exatamente como chegaram do broker (coluna `leituras.hash`, em hex).
+2. **Nó interno:** `SHA-256(esquerdo || direito)`, sobre os 32 bytes de cada filho (não sobre o texto hex).
+3. **Nível com quantidade ímpar:** o último nó sobe para o nível de cima sem mudar. Ele **não** é duplicado: com a
+   duplicação usada no Bitcoin, as listas `[a, b, c]` e `[a, b, c, c]` dariam a mesma root.
+4. **Lote com uma leitura:** a root é o próprio hash dela.
+5. **Saída:** hex minúsculo de 64 caracteres, gravado em `lotes.merkle_root`.
+
+```
+               root = H( H(H(a‖b) ‖ H(c‖d)) ‖ e )
+               /                                \
+     H(H(a‖b) ‖ H(c‖d))                        e   (sobe sozinho nos dois níveis)
+       /          \
+   H(a‖b)       H(c‖d)
+   /   \        /   \
+  a     b      c     d        (a..e = leituras.hash, em ordem de id)
+```
+
+A tabela `lotes` guarda também a **quantidade** de leituras, para que uma leitura apagada apareça na verificação
+mesmo que o intervalo de ids continue o mesmo. A implementação está em `backend/anchor/merkle.ts`. O script
+`backend/anchor/conferir_roots.py` recalcula todas as roots só com a biblioteca padrão do Python, sem depender do
+código do backend.
+
+O formato da metadata da transação (label e campos) entra nesta seção na T5.3.
