@@ -26,7 +26,7 @@ npm run simulador         # terminal 2: a "placa"
 
 ```sh
 npm run servidor          # assina o broker do .env e serve o painel em http://localhost:3000
-npm test                  # testes do validador do contrato, do arquivo em memória e do banco
+npm test                  # testes do validador do contrato, da sequência, do banco e do histórico
 ```
 
 O `servidor` (`ingest/servidor.ts`) assina os cinco tópicos da placa (`grupo3/status`, `grupo3/telemetria`,
@@ -41,7 +41,7 @@ reconectar a cada 3 s:
 |---|---|
 | `ws://localhost:3000/ws` | Ao conectar, manda as mensagens dos últimos 10 min (mais o último status e alerta); depois, cada mensagem nova |
 | `GET /api/mensagens?desde=&ate=&topicos=a,b` | Histórico por período (`ts` em segundos UTC; mensagem com `ts: null` usa a hora de chegada) |
-| `GET /api/saude` | Broker, conexão, mensagens em memória, linhas gravadas no SQLite e painéis abertos |
+| `GET /api/saude` | Broker, conexão, linhas gravadas no SQLite, ocorrências de `seq` e painéis abertos |
 
 **Toda mensagem válida** (os cinco tópicos, inclusive `grupo3/ventilacao`) é gravada no SQLite, na tabela `leituras`:
 tópico, `device_id`, `seq`, `ts` (`null` em `grupo3/status` ou sem NTP), `recebido_em` (ms UTC da chegada), o
@@ -62,8 +62,10 @@ Ao subir, o servidor retoma o último `seq` de cada fluxo a partir do banco, ent
 falso e a mensagem retida que o broker reentrega vira duplicata. A primeira mensagem de um fluxo que o banco ainda não
 conhece não é comparada com nada (perder justamente ela não aparece como buraco).
 
-O WebSocket e o `/api/mensagens` ainda leem do arquivo **em memória** (até 20 000, ~24 h), que some ao reiniciar; o
-histórico do painel a partir do SQLite é a T4.4.
+O WebSocket e o `/api/mensagens` leem do SQLite (T4.4), então o histórico do painel sobrevive a reiniciar o servidor.
+Só voltam os tópicos que o painel entende (`grupo3/ventilacao` fica de fora). O `grupo3/status` não tem `seq`, então
+o status retido que o broker reentrega a cada vez que o servidor sobe é gravado de novo (uma linha a mais por
+reinício).
 
 Com a placa real, o `.env` aponta para o mesmo broker do `config.h` do firmware:
 

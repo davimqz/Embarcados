@@ -403,7 +403,21 @@ Resumo e evidências: [`docs/entregas/M1/README.md`](docs/entregas/M1/README.md)
 - **Observações:** testado em 2026-11-19 com broker local + simulador (WebSocket e REST) e contra o broker.hivemq.com, recebendo o alerta e o status retidos da placa real. Falta o teste com a placa ligada.
 - **Evidência:** `docs/entregas/M4/T4.6-dashboard-placa.png` e `docs/entregas/M4/T4.6-servidor.log`
 
-_Tasks T4.1–T4.4 a detalhar; dependem do WebSocket do `backend/ingest` (M3)._
+### T4.4 — Servir o histórico do painel a partir do SQLite
+- **Marco:** M4
+- **Status:** done
+- **Responsável:** Davi
+- **Depende de:** T3.2, T4.6
+- **Descrição:** o `/api/mensagens` e as mensagens recentes enviadas ao abrir o `/ws` passam a vir da tabela `leituras` (T3.2), e não mais do arquivo em memória da T4.6, que some ao reiniciar o servidor. O formato `{ topico, payload }` não muda, então o frontend fica igual. Mesma exceção de ordem dos marcos da T4.0.
+- **Critérios de aceite:**
+  - [x] `GET /api/mensagens?desde=&ate=&topicos=` responde a partir do SQLite, pelo `ts` da placa (ou pela chegada, quando o `ts` é `null`), só com os tópicos do painel
+  - [x] Ao abrir o `/ws`, o painel recebe os últimos 10 min e o último status e alerta, mesmo que antigos
+  - [x] Reiniciar o servidor não apaga o histórico: a mesma consulta devolve as mesmas mensagens antes e depois
+  - [x] Testes da consulta no `npm test`; `npm run build` passa
+- **Observações:** o status retido (`grupo3/status`, sem `seq`) é gravado de novo a cada vez que o servidor sobe; não afeta a consulta, mas duplica a linha. Registrado no `backend/README.md`; corrigir se atrapalhar a T5.1.
+- **Evidência:** `docs/entregas/M4/T4.4-historico-sqlite-simulador.log` (consulta antes e depois de reiniciar) + `docs/entregas/M4/T4.4-npm-test.log`
+
+_Tasks T4.1–T4.3 a detalhar._
 
 ## M5 — Camada Blockchain · tag `v0.5.0`
 
