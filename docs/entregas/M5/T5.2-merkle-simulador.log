@@ -1,0 +1,27 @@
+# T5.2 — Merkle root dos lotes (2026-11-26, simulador)
+# Banco copiado da evidência da T5.1 (6 lotes sem root) + broker-dev, servidor, simulador e anchor. Limites: 5 leituras ou 30 s.
+
+## npm run anchor: preenche a root dos 6 lotes antigos e fecha lotes novos já com a root
+2026-11-26 11:17:17 [LOTE] Banco em <scratchpad>/silo.db: 6 lote(s), 0 leitura(s) pendente(s)
+2026-11-26 11:17:17 [LOTE] #1 sem root (fechado antes da T5.2): root=bbb21b50a6250cdf30e1191cba90b692667d87f565cd77a89df77c75a307fc93
+2026-11-26 11:17:17 [LOTE] #2 sem root (fechado antes da T5.2): root=90000bbebc9765374d3cdebfde554094395b82941a4b3e96a89104037e7cd201
+2026-11-26 11:17:17 [LOTE] #3 sem root (fechado antes da T5.2): root=25d5fa998c4c1e224349ceea5e446691118d8b93ed6fdc9c570f4b3a59c16028
+2026-11-26 11:17:17 [LOTE] #4 sem root (fechado antes da T5.2): root=87733bd676dd5a4a284c74e78624c95ebca76ab7561ccdbb6b990172a690308d
+2026-11-26 11:17:17 [LOTE] #5 sem root (fechado antes da T5.2): root=3f480b838a4c9db6cae151abf6aa39f35ad4ddeb88183e8f4cf79fd0664aa1eb
+2026-11-26 11:17:17 [LOTE] #6 sem root (fechado antes da T5.2): root=8e4d735d08effcccdd6893a499093514f6a823c1cf1205784202c0d1401d5dca
+2026-11-26 11:17:17 [LOTE] Fecha a cada 5 leituras ou 30 s de espera
+2026-11-26 11:17:37 [LOTE] #7 fechado por quantidade: leituras 30–34 (5) root=72ba00f733d95cffa66364f2101b0cd59b472ea371df972f9a8f69d72b6301f2
+2026-11-26 11:17:57 [LOTE] #8 fechado por quantidade: leituras 35–39 (5) root=459e23300064f3d961a97c62473c46588464fef9e57c1f134030c7395309f8ed
+2026-11-26 11:18:32 [LOTE] #9 fechado por tempo: leituras 40–43 (4) root=5726b27df1e80191cea050b664e91eacca6980a047c78534c5b7a39c894bf4d3
+
+## python backend/anchor/conferir_roots.py <scratchpad>/silo.db  (recalculado fora do Node)
+lote #1 leituras 1-5 (5/5) hashes=ok root python=bbb21b50a6250cdf... gravada=bbb21b50a6250cdf... BATE
+lote #2 leituras 6-10 (5/5) hashes=ok root python=90000bbebc976537... gravada=90000bbebc976537... BATE
+lote #3 leituras 11-15 (5/5) hashes=ok root python=25d5fa998c4c1e22... gravada=25d5fa998c4c1e22... BATE
+lote #4 leituras 16-20 (5/5) hashes=ok root python=87733bd676dd5a4a... gravada=87733bd676dd5a4a... BATE
+lote #5 leituras 21-25 (5/5) hashes=ok root python=3f480b838a4c9db6... gravada=3f480b838a4c9db6... BATE
+lote #6 leituras 26-29 (4/4) hashes=ok root python=8e4d735d08effccc... gravada=8e4d735d08effccc... BATE
+lote #7 leituras 30-34 (5/5) hashes=ok root python=72ba00f733d95cff... gravada=72ba00f733d95cff... BATE
+lote #8 leituras 35-39 (5/5) hashes=ok root python=459e23300064f3d9... gravada=459e23300064f3d9... BATE
+lote #9 leituras 40-43 (4/4) hashes=ok root python=5726b27df1e80191... gravada=5726b27df1e80191... BATE
+todas as roots batem

@@ -9,7 +9,7 @@ checa os tipos.
 | `broker/` | Broker MQTT de desenvolvimento (aedes), para não precisar instalar o Mosquitto | T3.0 |
 | `simulador/` | Simulador da placa: publica o mesmo que o firmware do M2 | T3.0 |
 | `ingest/` | Servidor do painel (MQTT → WebSocket/REST, T4.6), validação do contrato (`contrato.ts`, T3.1), SQLite (`banco.ts`, T3.2) | T4.6, T3.1–T3.3 |
-| `anchor/` | Serviço de ancoragem: lotes de leituras (`lotes.ts`, T5.1); Merkle root e Cardano Preprod nas próximas tasks | T5.1 |
+| `anchor/` | Serviço de ancoragem: lotes de leituras (`lotes.ts`, T5.1) com Merkle root (`merkle.ts`, T5.2); Cardano Preprod na T5.3 | T5.1–T5.2 |
 
 ## Como rodar
 
@@ -105,7 +105,14 @@ Lê a tabela `leituras` e fecha um **lote** a cada `LOTE_MAX_LEITURAS` leituras 
 pendente mais antiga espera `LOTE_MAX_SEGUNDOS` (padrão 300), o que vier primeiro (decisão 9). Cada lote vira uma
 linha em `lotes` com o intervalo de ids (`primeiro_id`..`ultimo_id`), a quantidade e o motivo (`quantidade` ou
 `tempo`). Como o id das leituras só cresce, o serviço retoma de onde parou depois de cair, sem repetir nem pular
-leitura. As colunas `merkle_root`, `tx_hash` e `ancorado_em` ficam vazias até a T5.2 e a T5.3.
+leitura. Cada lote fecha com a **Merkle root** dos hashes das suas leituras (`merkle_root`; regra em
+`docs/arquitetura.md` §6). As colunas `tx_hash` e `ancorado_em` ficam vazias até a T5.3.
+
+Para conferir as roots sem o código do backend (só Python, biblioteca padrão):
+
+```sh
+python anchor/conferir_roots.py dados/silo.db
+```
 
 Para a demo, reduza os limites no `.env` (ex.: `LOTE_MAX_LEITURAS=10`, `LOTE_MAX_SEGUNDOS=60`).
 

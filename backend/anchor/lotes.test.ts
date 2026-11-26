@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { Banco } from '../ingest/banco.ts';
 import { validar } from '../ingest/contrato.ts';
 import { Lotes, type LimitesLote } from './lotes.ts';
+import { merkleRoot } from './merkle.ts';
 
 const MIN = 60_000;
 const LIMITES: LimitesLote = { maxLeituras: 5, maxEsperaMs: 5 * MIN };
@@ -103,4 +104,41 @@ test('toda leitura entra em exatamente um lote, sem buraco nem sobreposição, m
 test('recusa limites inválidos', () => {
   assert.throws(() => new Lotes(':memory:', { maxLeituras: 0, maxEsperaMs: MIN }));
   assert.throws(() => new Lotes(':memory:', { maxLeituras: 5, maxEsperaMs: Number.NaN }));
+});
+
+test('lote fecha com a Merkle root dos hashes das suas leituras, em ordem de id', () => {
+  const { banco, lotes, gravar, limpar } = abrir();
+  for (let i = 0; i < 7; i++) gravar(i);
+  const [lote] = lotes.fecharProntos(1000);
+  const hashes = banco.todas().filter((l) => l.id >= 1 && l.id <= 5).map((l) => l.hash);
+  assert.equal(lote.merkle_root, merkleRoot(hashes));
+  assert.equal(lotes.todos()[0].merkle_root, lote.merkle_root, 'gravada na tabela');
+  assert.deepEqual(lotes.recalcular(lote), { quantidade: 5, merkle_root: lote.merkle_root });
+  limpar(lotes);
+});
+
+test('recalcular acusa leitura alterada ou apagada depois do fechamento', () => {
+  const { lotes, gravar, limpar } = abrir();
+  for (let i = 0; i < 5; i++) gravar(i);
+  const [lote] = lotes.fecharProntos(1000);
+  // Acesso direto ao banco, como faria quem adultera o arquivo (roteiro da T5.5).
+  const db = (lotes as unknown as { db: import('better-sqlite3').Database }).db;
+  db.prepare("UPDATE leituras SET hash = ? WHERE id = 3").run('0'.repeat(64));
+  assert.notEqual(lotes.recalcular(lote).merkle_root, lote.merkle_root);
+  db.prepare('DELETE FROM leituras WHERE id = 3').run();
+  assert.equal(lotes.recalcular(lote).quantidade, 4);
+  limpar(lotes);
+});
+
+test('preenche a root de lotes fechados antes da T5.2', () => {
+  const { lotes, gravar, limpar } = abrir();
+  for (let i = 0; i < 5; i++) gravar(i);
+  const [lote] = lotes.fecharProntos(1000);
+  const db = (lotes as unknown as { db: import('better-sqlite3').Database }).db;
+  db.prepare('UPDATE lotes SET merkle_root = NULL').run();
+  const [preenchido, ...resto] = lotes.preencherRootsFaltantes();
+  assert.deepEqual(resto, []);
+  assert.equal(preenchido.merkle_root, lote.merkle_root);
+  assert.deepEqual(lotes.preencherRootsFaltantes(), [], 'segunda chamada não tem o que fazer');
+  limpar(lotes);
 });

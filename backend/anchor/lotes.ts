@@ -3,13 +3,15 @@
 // `maxLeituras` leituras pendentes ou quando a mais antiga pendente espera `maxEsperaMs` (decisão 9: 50 leituras ou
 // 5 min). Como o id das leituras só cresce, "pendente" é tudo depois do último lote: toda leitura entra em exatamente
 // um lote, sem buraco nem sobreposição, mesmo reiniciando o serviço. A quantidade fica gravada para que uma leitura
-// apagada depois apareça na verificação (T5.5). merkle_root e tx_hash são preenchidos na T5.2 e na T5.3.
+// apagada depois apareça na verificação (T5.5). A Merkle root (T5.2, merkle.ts) é calculada na mesma transação que
+// fecha o lote, sobre os hashes das leituras; tx_hash e ancorado_em são preenchidos na T5.3.
 
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import Database from 'better-sqlite3';
 
 import { ESQUEMA as ESQUEMA_LEITURAS } from '../ingest/banco.ts';
+import { merkleRoot } from './merkle.ts';
 
 const ESQUEMA_LOTES = `
 CREATE TABLE IF NOT EXISTS lotes (
@@ -39,7 +41,10 @@ export type Lote = {
 
 export type LimitesLote = { maxLeituras: number; maxEsperaMs: number };
 
-type Pendente = { id: number; recebido_em: number };
+type Pendente = { id: number; recebido_em: number; hash: string };
+
+// Root recalculada a partir do que está hoje no banco, para comparar com a gravada (T5.4/T5.5).
+export type Recalculo = { quantidade: number; merkle_root: string | null };
 
 export class Lotes {
   private readonly db: Database.Database;
@@ -72,7 +77,7 @@ export class Lotes {
   private fecharUm = (agoraMs: number): Lote | null =>
     this.db.transaction((): Lote | null => {
       const pendentes = this.db.prepare(
-        `SELECT id, recebido_em FROM leituras
+        `SELECT id, recebido_em, hash FROM leituras
          WHERE id > (SELECT coalesce(max(ultimo_id), 0) FROM lotes) ORDER BY id LIMIT ?`,
       ).all(this.limites.maxLeituras) as Pendente[];
       if (pendentes.length === 0) return null;
@@ -88,13 +93,39 @@ export class Lotes {
         quantidade: pendentes.length,
         fechado_em: agoraMs,
         motivo,
+        merkle_root: merkleRoot(pendentes.map((p) => p.hash)),
       };
       const { lastInsertRowid } = this.db.prepare(
-        `INSERT INTO lotes (primeiro_id, ultimo_id, quantidade, fechado_em, motivo)
-         VALUES (@primeiro_id, @ultimo_id, @quantidade, @fechado_em, @motivo)`,
+        `INSERT INTO lotes (primeiro_id, ultimo_id, quantidade, fechado_em, motivo, merkle_root)
+         VALUES (@primeiro_id, @ultimo_id, @quantidade, @fechado_em, @motivo, @merkle_root)`,
       ).run(linha);
-      return { id: Number(lastInsertRowid), ...linha, merkle_root: null, tx_hash: null, ancorado_em: null };
+      return { id: Number(lastInsertRowid), ...linha, tx_hash: null, ancorado_em: null };
     }).immediate();
+
+  // Lotes fechados antes da T5.2 ficaram sem root: calcula agora, a partir das leituras atuais do intervalo.
+  // Só serve para bancos de desenvolvimento; lotes novos já nascem com a root.
+  preencherRootsFaltantes(): Lote[] {
+    return this.db.transaction((): Lote[] => {
+      const sem = this.db.prepare('SELECT * FROM lotes WHERE merkle_root IS NULL ORDER BY id').all() as Lote[];
+      const gravar = this.db.prepare('UPDATE lotes SET merkle_root = ? WHERE id = ?');
+      const preenchidos: Lote[] = [];
+      for (const l of sem) {
+        const { merkle_root } = this.recalcular(l);
+        if (merkle_root === null) continue; // intervalo vazio: nada a calcular
+        gravar.run(merkle_root, l.id);
+        preenchidos.push({ ...l, merkle_root });
+      }
+      return preenchidos;
+    }).immediate();
+  }
+
+  // Recalcula a root do intervalo do lote com as leituras que estão no banco agora.
+  recalcular(lote: Pick<Lote, 'primeiro_id' | 'ultimo_id'>): Recalculo {
+    const hashes = (this.db.prepare(
+      'SELECT hash FROM leituras WHERE id BETWEEN ? AND ? ORDER BY id',
+    ).all(lote.primeiro_id, lote.ultimo_id) as { hash: string }[]).map((l) => l.hash);
+    return { quantidade: hashes.length, merkle_root: hashes.length ? merkleRoot(hashes) : null };
+  }
 
   todos(): Lote[] {
     return this.db.prepare('SELECT * FROM lotes ORDER BY id').all() as Lote[];
