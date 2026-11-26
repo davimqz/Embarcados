@@ -62,6 +62,12 @@ export type OcorrenciaGravada = {
   recebido_em: number;
 };
 
+// Mensagem como o painel recebe: tópico + payload do contrato, sem alteração (T4.4).
+export type MensagemGravada = { topico: string; payload: Payload };
+
+// Momento de uma linha no histórico: o ts da placa ou, sem ele (sem NTP, ou status), a chegada em segundos.
+const MOMENTO = 'coalesce(ts, recebido_em / 1000)';
+
 // Última leitura com seq de cada placa e tópico, para o ControleSeq retomar depois de reiniciar o servidor.
 export type UltimaDoFluxo = { device_id: string; topico: string; seq: number; hash: string };
 
@@ -71,6 +77,11 @@ export function sha256(bytes: Buffer | string): string {
 
 // fatal: bytes que não são UTF-8 válido viram erro, em vez de caracteres trocados que mudariam o hash.
 const utf8 = new TextDecoder('utf-8', { fatal: true });
+
+// O payload só entra no banco depois de validado (contrato.ts), então volta como objeto do contrato.
+function paraMensagem(l: { topico: string; payload: string }): MensagemGravada {
+  return { topico: l.topico, payload: JSON.parse(l.payload) as Payload };
+}
 
 export class Banco {
   private readonly db: Database.Database;
@@ -141,6 +152,32 @@ export class Banco {
       `SELECT device_id, topico, seq, hash FROM leituras
        WHERE id IN (SELECT max(id) FROM leituras WHERE seq IS NOT NULL GROUP BY device_id, topico)`,
     ).all() as UltimaDoFluxo[];
+  }
+
+  // Histórico do painel (T4.4): mensagens dos tópicos pedidos com momento entre desde e ate (segundos UTC).
+  consultar(desde: number, ate: number, topicos: readonly string[]): MensagemGravada[] {
+    const linhas = this.db.prepare(
+      `SELECT topico, payload FROM leituras
+       WHERE ${MOMENTO} BETWEEN @desde AND @ate AND topico IN (SELECT value FROM json_each(@topicos))
+       ORDER BY id`,
+    ).all({ desde, ate, topicos: JSON.stringify(topicos) }) as { topico: string; payload: string }[];
+    return linhas.map(paraMensagem);
+  }
+
+  // O que um painel recém-aberto precisa: a janela recente dos tópicos pedidos e a última mensagem de cada
+  // tópico em `sempre` (status e alerta), mesmo que mais antiga que a janela.
+  recentes(janelaS: number, topicos: readonly string[], sempre: readonly string[],
+    agoraS = Math.floor(Date.now() / 1000)): MensagemGravada[] {
+    const linhas = this.db.prepare(
+      `SELECT topico, payload FROM leituras WHERE id IN (
+         SELECT id FROM leituras
+         WHERE ${MOMENTO} >= @corte AND topico IN (SELECT value FROM json_each(@topicos))
+         UNION
+         SELECT max(id) FROM leituras WHERE topico IN (SELECT value FROM json_each(@sempre)) GROUP BY topico
+       ) ORDER BY id`,
+    ).all({ corte: agoraS - janelaS, topicos: JSON.stringify(topicos), sempre: JSON.stringify(sempre) }) as
+      { topico: string; payload: string }[];
+    return linhas.map(paraMensagem);
   }
 
   todas(): Leitura[] {

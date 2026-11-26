@@ -3,7 +3,7 @@
 // As inválidas são rejeitadas com o motivo no log e não são gravadas. O seq de cada placa e tópico é conferido (T3.3):
 // buracos e reboots ficam no log e em ocorrencias_seq; duplicatas também, e não são gravadas nem repassadas.
 //   WebSocket  /ws              → ao conectar, as mensagens recentes; depois, cada mensagem nova
-//   REST       /api/mensagens   → ?desde=&ate=&topicos=a,b (ts em segundos UTC), a partir do arquivo em memória
+//   REST       /api/mensagens   → ?desde=&ate=&topicos=a,b (ts em segundos UTC), a partir do SQLite (T4.4)
 //   REST       /api/saude       → estado da conexão com o broker
 // Cada mensagem vai como { topico, payload }, com o payload exatamente como a placa publicou.
 //
@@ -14,15 +14,14 @@ import websocket from '@fastify/websocket';
 import type { WebSocket } from 'ws';
 import mqtt from 'mqtt';
 
-import { BANCO_CAMINHO, MQTT_URL, SERVIDOR_PORTA, agora } from '../comum/config.ts';
-import { Arquivo, ehDoPainel } from './arquivo.ts';
+import { BANCO_CAMINHO, MQTT_URL, SERVIDOR_PORTA, TOPICOS, agora } from '../comum/config.ts';
+import { TOPICOS_PAINEL, ehDoPainel } from './arquivo.ts';
 import { Banco, sha256 } from './banco.ts';
 import { TOPICOS_INGEST, validar } from './contrato.ts';
 import { ControleSeq, descrever } from './sequencia.ts';
 
 const JANELA_RECENTE_S = 10 * 60; // a tela ao vivo mostra 10 min de leituras
 
-const arquivo = new Arquivo();
 const banco = new Banco(BANCO_CAMINHO);
 console.log(`${agora()} [DB] Banco em ${BANCO_CAMINHO} (${banco.total} leitura(s) gravada(s))`);
 const controleSeq = new ControleSeq();
@@ -82,7 +81,6 @@ mqttCliente.on('message', (topico, bruto, pacote) => {
     return;
   }
   const mensagem = { topico: v.topico, payload: v.payload };
-  arquivo.adicionar(mensagem);
   const texto = JSON.stringify(mensagem);
   console.log(`${agora()} [MQTT] ${topico} ${JSON.stringify(v.payload)} → ${clientes.size} painel(is)`);
   for (const ws of clientes) {
@@ -96,7 +94,7 @@ await app.register(websocket);
 
 app.get('/ws', { websocket: true }, (ws) => {
   clientes.add(ws);
-  const recentes = arquivo.recentes(JANELA_RECENTE_S);
+  const recentes = banco.recentes(JANELA_RECENTE_S, TOPICOS_PAINEL, [TOPICOS.status, TOPICOS.alerta]);
   console.log(`${agora()} [WS] Painel conectado (${clientes.size} aberto(s)); enviando ${recentes.length} mensagem(ns) recente(s)`);
   for (const m of recentes) ws.send(JSON.stringify(m));
   ws.on('close', () => {
@@ -111,14 +109,14 @@ app.get<{ Querystring: { desde?: string; ate?: string; topicos?: string } }>('/a
   if (!Number.isFinite(desde) || !Number.isFinite(ate)) {
     return res.code(400).send({ erro: 'desde e ate devem ser números (segundos UTC)' });
   }
-  const topicos = req.query.topicos ? req.query.topicos.split(',') : undefined;
-  return arquivo.consultar(desde, ate, topicos);
+  // Só os tópicos que o painel entende, mesmo que o pedido traga outros.
+  const pedidos = req.query.topicos ? req.query.topicos.split(',') : TOPICOS_PAINEL;
+  return banco.consultar(desde, ate, pedidos.filter(ehDoPainel));
 });
 
 app.get('/api/saude', async () => ({
   broker: MQTT_URL,
   conectado: mqttCliente.connected,
-  mensagens: arquivo.tamanho,
   gravadas: banco.total,
   ocorrencias_seq: banco.totalOcorrencias,
   paineis: clientes.size,
