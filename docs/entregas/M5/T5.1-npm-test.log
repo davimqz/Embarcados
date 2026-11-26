@@ -1,0 +1,49 @@
+
+> silo-backend@0.0.0 test
+> node --test ingest/*.test.ts anchor/*.test.ts
+
+✔ cria a tabela lotes vazia e não fecha lote sem leituras (43.6179ms)
+✔ fecha por quantidade ao juntar maxLeituras pendentes (27.2978ms)
+✔ fecha por tempo quando a leitura pendente mais antiga espera maxEsperaMs (24.2133ms)
+✔ um acúmulo grande vira vários lotes de quantidade e o resto espera o tempo (22.7236ms)
+✔ toda leitura entra em exatamente um lote, sem buraco nem sobreposição, mesmo reiniciando (30.471ms)
+✔ recusa limites inválidos (0.6013ms)
+✔ aceita telemetria do contrato sem alterar o payload (5.64ms)
+✔ aceita ts null (relógio ainda sem NTP) e status sem seq (0.7768ms)
+✔ descarta JSON inválido, sem device_id, sem seq e tópico fora do painel (0.7672ms)
+✔ sha256 de um payload fixo bate com o valor conhecido (2.5687ms)
+✔ hash gravado de um payload de telemetria fixo bate com o valor calculado fora do Node (8.1658ms)
+✔ grava tópico, device_id, seq, ts, recebimento, payload bruto e hash (2.9734ms)
+✔ preserva o payload byte a byte, sem reformatar o JSON (1.6696ms)
+✔ status sem seq nem ts vira null nas colunas (1.3013ms)
+✔ hash recalculado do banco bate; adulterar o payload é detectado (26.034ms)
+✔ recusa bytes que não são UTF-8 válido em vez de gravar texto trocado (2.0754ms)
+✔ consulta por período usa o ts da placa, ou a chegada quando ts é null (3.2383ms)
+✔ consulta devolve o payload como a placa publicou e só os tópicos pedidos (2.0901ms)
+✔ recentes traz a janela e o último status e alerta, mesmo antigos (2.8808ms)
+✔ recentes não repete o status que já está dentro da janela (2.3738ms)
+✔ histórico continua igual depois de fechar e reabrir o banco (19.9225ms)
+✔ aceita o exemplo do contrato de cada tópico, sem alterar o payload (4.9227ms)
+✔ aceita ts null, leituras null e campos a mais (0.7038ms)
+✔ rejeita JSON inválido, payload que não é objeto e tópico fora do contrato (0.7417ms)
+✔ rejeita device_id, ts e seq fora do contrato em qualquer tópico com seq (3.7434ms)
+✔ rejeita evento fora do contrato (0.7359ms)
+✔ rejeita status fora do contrato (0.4208ms)
+✔ rejeita telemetria fora do contrato (0.6684ms)
+✔ rejeita alerta fora do contrato (0.5928ms)
+✔ rejeita ventilacao fora do contrato (0.5182ms)
+✔ sequência normal não gera ocorrência (4.7648ms)
+✔ buraco 7 → 9 é registrado com o intervalo faltante (1.1444ms)
+✔ duplicata (mesmo seq e payload) é registrada e não é gravada, mesmo fora de ordem (0.6681ms)
+✔ seq menor com payload novo é reboot, não erro; se não recomeçou em 1, também acusa o buraco (0.6374ms)
+✔ cada placa e cada tópico têm seq próprio; status (sem seq) passa direto (0.542ms)
+✔ retoma do banco: mensagem retida já gravada é duplicata; o seq seguinte não vira reboot (11.0663ms)
+✔ ocorrência é gravada em ocorrencias_seq (3.0803ms)
+ℹ tests 37
+ℹ suites 0
+ℹ pass 37
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 463.9407

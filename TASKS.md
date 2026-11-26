@@ -3,7 +3,7 @@
 > Formato e regras em `CLAUDE.md` §4. Status: `todo | doing | review | done | blocked`.
 > Responsável `—` = ainda não atribuído; o grupo distribui.
 
-**Marco atual:** M2 — Sensoriamento (T2.1–T2.6 em review, aguardando o teste na placa) · M3 e M4 adiantados com simulador (exceções, ver M3 e M4) · M0 (`v0.0.0`) e M1 (`v0.1.0`) fechados
+**Marco atual:** M2 — Sensoriamento (T2.1–T2.6 em review, aguardando o teste na placa) · M3, M4 e M5 adiantados com simulador (exceções, ver cada marco) · M0 (`v0.0.0`) e M1 (`v0.1.0`) fechados
 
 > **Decisões em aberto:** ver [`docs/decisoes-pendentes.md`](docs/decisoes-pendentes.md) — o que falta decidir para cada marco, com opções e recomendação.
 
@@ -421,7 +421,75 @@ _Tasks T4.1–T4.3 a detalhar._
 
 ## M5 — Camada Blockchain · tag `v0.5.0`
 
-_Tasks T5.1–T5.5 (depende de T0.3)._
+**Critério do marco:** lote ancorado visível no explorer; verificação positiva e negativa funcionando.
+
+> **Exceção à regra "não pular marco" (pedida por Davi em 2026-11-26, a referendar pelo grupo):** o M5 começa com
+> M2 e M4 ainda em review, porque a ingestão já persiste no SQLite (T3.2) e o serviço `anchor` só lê o banco, sem
+> depender da placa. Condições (as mesmas das exceções do M3 e do M4):
+> - o M5 só **fecha** (tag `v0.5.0`) depois de M2, M3 e M4 fecharem, com um lote de leituras da placa real ancorado;
+> - evidências feitas com o simulador ficam marcadas como `-simulador` no nome do arquivo;
+> - só Cardano Preprod (ADR 0001); só hashes on-chain, nunca payload.
+
+### T5.1 — Agrupar as leituras gravadas em lotes no serviço anchor
+- **Marco:** M5
+- **Status:** done
+- **Responsável:** Davi
+- **Depende de:** T3.2
+- **Descrição:** serviço `backend/anchor/` (`npm run anchor`) que lê a tabela `leituras` e fecha lotes de **50 leituras ou 5 minutos, o que vier primeiro** (decisão 9), registrando cada lote numa tabela `lotes`. Base da Merkle root (T5.2).
+- **Critérios de aceite:**
+  - [x] Tabela `lotes` com o intervalo de `id` das leituras, a quantidade e o horário de fechamento, criada sozinha no mesmo banco
+  - [x] Fecha um lote ao juntar 50 leituras pendentes, ou quando a mais antiga pendente espera 5 min (limites configuráveis no `.env`)
+  - [x] Toda leitura entra em exatamente um lote, sem buraco nem sobreposição, mesmo reiniciando o serviço
+  - [x] Testes no `npm test`; `npm run build` passa
+- **Observações:** `backend/anchor/lotes.ts` + `servico.ts`, sem dependência nova; processo separado do ingest, no mesmo arquivo SQLite (WAL). O lote guarda o intervalo de ids, não marca as leituras: a tabela `leituras` não muda. O fechamento de cada lote é uma transação `immediate`, então nem dois anchors rodando juntos (aconteceu por acidente no teste) geram sobreposição. Lotes incluem todos os tópicos gravados, inclusive o status retido duplicado a cada subida do servidor (ver T4.4). 37 testes, todos passando.
+- **Evidência:** `docs/entregas/M5/T5.1-lotes-simulador.log` + `docs/entregas/M5/T5.1-npm-test.log`
+
+### T5.2 — Calcular a Merkle root de cada lote
+- **Marco:** M5
+- **Status:** todo
+- **Responsável:** —
+- **Depende de:** T5.1
+- **Descrição:** Merkle root SHA-256 sobre os hashes das leituras do lote, em ordem de `id`, gravada no lote; regra de montagem (folha ímpar, ordem) documentada em `docs/arquitetura.md` para qualquer pessoa recalcular.
+- **Critérios de aceite:**
+  - [ ] Root de um conjunto fixo de hashes bate com o valor calculado fora do Node
+  - [ ] Lote com 1, 2 e número ímpar de folhas coberto nos testes
+  - [ ] `merkle_root` gravada em `lotes` ao fechar
+- **Evidência:** `docs/entregas/M5/T5.2-npm-test.log`
+
+### T5.3 — Registrar a Merkle root na Cardano Preprod e salvar o tx_hash
+- **Marco:** M5
+- **Status:** todo
+- **Responsável:** —
+- **Depende de:** T5.2
+- **Descrição:** para cada lote com root, enviar uma transação na Preprod com a root na metadata (Mesh SDK + Blockfrost, ADR 0001) e gravar `tx_hash` no lote. Precisa de chave da Blockfrost e de carteira de teste com tADA no `.env`.
+- **Critérios de aceite:**
+  - [ ] Formato da metadata (label e campos) registrado em `docs/arquitetura.md`
+  - [ ] Lote ancorado aparece no explorer da Preprod com a root na metadata
+  - [ ] `tx_hash` gravado no lote; lote com falha de envio é tentado de novo depois
+  - [ ] Mnemônico e chave só no `.env`; `.env.example` atualizado
+- **Evidência:** link do explorer + `docs/entregas/M5/T5.3-anchor-simulador.log`
+
+### T5.4 — Verificar um lote contra a root on-chain
+- **Marco:** M5
+- **Status:** todo
+- **Responsável:** —
+- **Depende de:** T5.3
+- **Descrição:** endpoint `GET /api/lotes/:id/verificacao` (e tela de integridade no frontend) que recalcula a root a partir do banco, busca a da transação na Blockfrost e compara.
+- **Critérios de aceite:**
+  - [ ] Lote íntegro: verificação positiva mostrando as duas roots e o link da tx
+  - [ ] Tela de integridade no frontend lista os lotes e verifica cada um
+- **Evidência:** `docs/entregas/M5/T5.4-verificacao-positiva-simulador.png`
+
+### T5.5 — Demonstrar a detecção de adulteração
+- **Marco:** M5
+- **Status:** todo
+- **Responsável:** —
+- **Depende de:** T5.4
+- **Descrição:** roteiro (e script) que altera uma linha de `leituras` num lote ancorado e mostra a verificação falhando, apontando a leitura adulterada.
+- **Critérios de aceite:**
+  - [ ] Alterar 1 payload → verificação negativa daquele lote, os outros continuam positivos
+  - [ ] Apagar 1 leitura → verificação negativa
+- **Evidência:** `docs/entregas/M5/T5.5-verificacao-negativa-simulador.png`
 
 ## M6 — Fechamento e apresentação · tag `v1.0.0`
 
