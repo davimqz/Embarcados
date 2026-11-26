@@ -7,7 +7,7 @@
 
 #include "sensores.h"
 
-#define LED_ALERTA_PIN 22  // canal vermelho do LED RGB, com 220 Ω (docs/arquitetura.md §2)
+#define LED_ALERTA_PIN 23  // LED vermelho, com 220 Ω (docs/arquitetura.md §2)
 
 // Limiar com histerese: decisão 5 de docs/decisoes-pendentes.md.
 #define ALERTA_TEMP_LIGA    30  // °C: acima disso, ATIVO
