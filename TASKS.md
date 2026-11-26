@@ -299,6 +299,7 @@ Resumo e evidências: [`docs/entregas/M1/README.md`](docs/entregas/M1/README.md)
 - **Critérios de aceite:**
   - [x] `LED_ALERTA_PIN` = 23 e `LED_VENTILACAO_PIN` = 22; `pio run -e esp32dev` sem warnings novos
   - [x] `docs/arquitetura.md` §2, `docs/decisoes-pendentes.md` §13 e `hardware/esquematico/diagram.json` com a pinagem nova
+  - [ ] Bancada (`firmware/teste-montagem`): segurar o botão amarelo acende o LED amarelo (D22) e o vermelho acende o LED vermelho (D23)
   - [ ] Na placa: comando `ligar` em `grupo3/cmd` acende o LED amarelo e `desligar` apaga
   - [ ] Na placa: aquecer o DHT11 acima de 30 °C (ou umidade > 70%) acende o LED vermelho e publica em `grupo3/alerta`
 - **Evidência:** `docs/entregas/M2/t2.10-leds.log` (monitor serial) + foto dos LEDs
