@@ -1,0 +1,31 @@
+# T5.1 — Lotes do serviço anchor (2026-11-26, simulador)
+# broker-dev + npm run servidor + simulador + npm run anchor, no mesmo arquivo SQLite.
+# Limites reduzidos para a evidência: LOTE_MAX_LEITURAS=5, LOTE_MAX_SEGUNDOS=60 (rodadas 1 e 2) e 30 (rodada 3).
+
+## Rodada 1 — anchor do zero
+2026-11-26 10:56:35 [LOTE] Banco em <scratchpad>/silo.db: 0 lote(s), 0 leitura(s) pendente(s)
+2026-11-26 10:56:35 [LOTE] Fecha a cada 5 leituras ou 60 s de espera
+2026-11-26 10:56:55 [LOTE] #1 fechado por quantidade: leituras 1–5 (5)
+2026-11-26 10:57:15 [LOTE] #2 fechado por quantidade: leituras 6–10 (5)
+
+## Rodada 2 — anchor derrubado com taskkill /F (queda) e reiniciado: retoma do lote #3, sem repetir leitura
+2026-11-26 10:57:27 [LOTE] Banco em <scratchpad>/silo.db: 2 lote(s), 4 leitura(s) pendente(s)
+2026-11-26 10:57:27 [LOTE] Fecha a cada 5 leituras ou 60 s de espera
+2026-11-26 10:57:32 [LOTE] #3 fechado por quantidade: leituras 11–15 (5)
+2026-11-26 10:57:52 [LOTE] #4 fechado por quantidade: leituras 16–20 (5)
+2026-11-26 10:58:12 [LOTE] #5 fechado por quantidade: leituras 21–25 (5)
+2026-11-26 10:58:08 simulador parado
+
+## Rodada 3 — simulador publica ~10 s e para; o resto fecha por tempo
+2026-11-26 10:59:45 [LOTE] Banco em <scratchpad>/silo.db: 5 lote(s), 0 leitura(s) pendente(s)
+2026-11-26 10:59:45 [LOTE] Fecha a cada 5 leituras ou 30 s de espera
+2026-11-26 11:00:20 [LOTE] #6 fechado por tempo: leituras 26–29 (4)
+
+## Tabela lotes ao final
+1 | 1 | 5 | 5 | quantidade | 2026-11-26 10:56:55
+2 | 6 | 10 | 5 | quantidade | 2026-11-26 10:57:15
+3 | 11 | 15 | 5 | quantidade | 2026-11-26 10:57:32
+4 | 16 | 20 | 5 | quantidade | 2026-11-26 10:57:52
+5 | 21 | 25 | 5 | quantidade | 2026-11-26 10:58:12
+6 | 26 | 29 | 4 | tempo | 2026-11-26 11:00:20
+leituras gravadas: 29 | somadas nos lotes: 29 | pendentes: 0

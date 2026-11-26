@@ -12,7 +12,8 @@
     "broker": "node --env-file-if-exists=.env broker/broker-dev.ts",
     "simulador": "node --env-file-if-exists=.env simulador/simulador.ts",
     "servidor": "node --env-file-if-exists=.env ingest/servidor.ts",
-    "test": "node --test ingest/*.test.ts"
+    "anchor": "node --env-file-if-exists=.env anchor/servico.ts",
+    "test": "node --test ingest/*.test.ts anchor/*.test.ts"
   },
   "dependencies": {
     "@fastify/websocket": "^11.3.7",
