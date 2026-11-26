@@ -8,6 +8,9 @@ export const BROKER_PORTA = Number(process.env.BROKER_PORTA ?? 1883);
 export const SERVIDOR_PORTA = Number(process.env.SERVIDOR_PORTA ?? 3000);
 // Arquivo SQLite do ingest (T3.2). Padrão: backend/dados/silo.db, independente da pasta de onde se roda.
 export const BANCO_CAMINHO = process.env.BANCO_CAMINHO ?? fileURLToPath(new URL('../dados/silo.db', import.meta.url));
+// Lotes do serviço anchor (T5.1, decisão 9): fecha a cada N leituras ou T segundos de espera, o que vier primeiro.
+export const LOTE_MAX_LEITURAS = Number(process.env.LOTE_MAX_LEITURAS ?? 50);
+export const LOTE_MAX_SEGUNDOS = Number(process.env.LOTE_MAX_SEGUNDOS ?? 300);
 
 // Contrato em docs/topicos-mqtt.md.
 export const TOPICOS = {

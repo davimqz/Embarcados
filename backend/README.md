@@ -9,7 +9,7 @@ checa os tipos.
 | `broker/` | Broker MQTT de desenvolvimento (aedes), para não precisar instalar o Mosquitto | T3.0 |
 | `simulador/` | Simulador da placa: publica o mesmo que o firmware do M2 | T3.0 |
 | `ingest/` | Servidor do painel (MQTT → WebSocket/REST, T4.6), validação do contrato (`contrato.ts`, T3.1), SQLite (`banco.ts`, T3.2) | T4.6, T3.1–T3.3 |
-| `anchor/` | Serviço de ancoragem na Cardano Preprod | M5 |
+| `anchor/` | Serviço de ancoragem: lotes de leituras (`lotes.ts`, T5.1); Merkle root e Cardano Preprod nas próximas tasks | T5.1 |
 
 ## Como rodar
 
@@ -26,7 +26,7 @@ npm run simulador         # terminal 2: a "placa"
 
 ```sh
 npm run servidor          # assina o broker do .env e serve o painel em http://localhost:3000
-npm test                  # testes do validador do contrato, da sequência, do banco e do histórico
+npm test                  # testes do validador do contrato, da sequência, do banco, do histórico e dos lotes
 ```
 
 O `servidor` (`ingest/servidor.ts`) assina os cinco tópicos da placa (`grupo3/status`, `grupo3/telemetria`,
@@ -94,6 +94,20 @@ npm run simulador -- --intervalo 1000 --perda 0.1 --repeticao 0.1
 ```
 
 Para mandar um comando à placa (simulada ou real), publique em `grupo3/cmd` conforme `docs/topicos-mqtt.md`.
+
+## Serviço anchor (lotes para a blockchain)
+
+```sh
+npm run anchor            # ao lado do `npm run servidor`, no mesmo arquivo SQLite (BANCO_CAMINHO)
+```
+
+Lê a tabela `leituras` e fecha um **lote** a cada `LOTE_MAX_LEITURAS` leituras (padrão 50) ou quando a leitura
+pendente mais antiga espera `LOTE_MAX_SEGUNDOS` (padrão 300), o que vier primeiro (decisão 9). Cada lote vira uma
+linha em `lotes` com o intervalo de ids (`primeiro_id`..`ultimo_id`), a quantidade e o motivo (`quantidade` ou
+`tempo`). Como o id das leituras só cresce, o serviço retoma de onde parou depois de cair, sem repetir nem pular
+leitura. As colunas `merkle_root`, `tx_hash` e `ancorado_em` ficam vazias até a T5.2 e a T5.3.
+
+Para a demo, reduza os limites no `.env` (ex.: `LOTE_MAX_LEITURAS=10`, `LOTE_MAX_SEGUNDOS=60`).
 
 ## O simulador e a placa
 

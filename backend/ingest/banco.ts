@@ -11,7 +11,8 @@ import Database from 'better-sqlite3';
 import type { Payload } from './contrato.ts';
 import type { Ocorrencia } from './sequencia.ts';
 
-const ESQUEMA = `
+// Exportado para o serviço anchor (T5.1) criar as tabelas se ele subir antes do ingest.
+export const ESQUEMA = `
 CREATE TABLE IF NOT EXISTS leituras (
   id          INTEGER PRIMARY KEY AUTOINCREMENT,
   topico      TEXT    NOT NULL,
