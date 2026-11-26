@@ -1,0 +1,50 @@
+# T4.4 — histórico do SQLite antes e depois de reiniciar o servidor (broker aedes local + simulador), 2026-11-26T10:45:49
+
+## Consulta: GET /api/mensagens?desde=0&ate=9999999999
+Antes de reiniciar: 8 mensagem(ns) · depois: 9 · conteúdo idêntico: False
+
+Resultado: as 8 mensagens de antes voltam idênticas e na mesma ordem depois de reiniciar (prefixo igual: True).
+A mensagem a mais depois é o grupo3/status offline (LWT do simulador encerrado), que o servidor da 1ª execução não recebeu
+(defeito conhecido do broker aedes de desenvolvimento com QoS 0) e o da 2ª recebeu como retida ao assinar.
+Só telemetria (?topicos=grupo3/telemetria): 6 mensagem(ns), seq 1,2,3,4,5,6
+
+## Resposta antes
+[{"topico":"grupo3/telemetria","payload":{"device_id":"esp32-grupo3-sim0001","ts":1795700705,"seq":1,"temperatura":26,"umidade":59,"distancia_cm":7.6,"nivel_pct":49}},{"topico":"grupo3/alerta","payload":{"device_id":"esp32-grupo3-sim0001","ts":1795700705,"seq":1,"alerta":"NORMAL","motivos":[],"temperatura":26,"umidade":59}},{"topico":"grupo3/telemetria","payload":{"device_id":"esp32-grupo3-sim0001","ts":1795700710,"seq":2,"temperatura":26,"umidade":59,"distancia_cm":7.4,"nivel_pct":51}},{"topico":"grupo3/telemetria","payload":{"device_id":"esp32-grupo3-sim0001","ts":1795700715,"seq":3,"temperatura":26,"umidade":60,"distancia_cm":7.6,"nivel_pct":49}},{"topico":"grupo3/telemetria","payload":{"device_id":"esp32-grupo3-sim0001","ts":1795700720,"seq":4,"temperatura":26,"umidade":60,"distancia_cm":7.6,"nivel_pct":49}},{"topico":"grupo3/telemetria","payload":{"device_id":"esp32-grupo3-sim0001","ts":1795700725,"seq":5,"temperatura":26,"umidade":61,"distancia_cm":7.5,"nivel_pct":50}},{"topico":"grupo3/telemetria","payload":{"device_id":"esp32-grupo3-sim0001","ts":1795700730,"seq":6,"temperatura":26,"umidade":60,"distancia_cm":7.6,"nivel_pct":49}},{"topico":"grupo3/status","payload":{"device_id":"esp32-grupo3-sim0001","status":"offline"}}]
+
+## Resposta depois
+[{"topico":"grupo3/telemetria","payload":{"device_id":"esp32-grupo3-sim0001","ts":1795700705,"seq":1,"temperatura":26,"umidade":59,"distancia_cm":7.6,"nivel_pct":49}},{"topico":"grupo3/alerta","payload":{"device_id":"esp32-grupo3-sim0001","ts":1795700705,"seq":1,"alerta":"NORMAL","motivos":[],"temperatura":26,"umidade":59}},{"topico":"grupo3/telemetria","payload":{"device_id":"esp32-grupo3-sim0001","ts":1795700710,"seq":2,"temperatura":26,"umidade":59,"distancia_cm":7.4,"nivel_pct":51}},{"topico":"grupo3/telemetria","payload":{"device_id":"esp32-grupo3-sim0001","ts":1795700715,"seq":3,"temperatura":26,"umidade":60,"distancia_cm":7.6,"nivel_pct":49}},{"topico":"grupo3/telemetria","payload":{"device_id":"esp32-grupo3-sim0001","ts":1795700720,"seq":4,"temperatura":26,"umidade":60,"distancia_cm":7.6,"nivel_pct":49}},{"topico":"grupo3/telemetria","payload":{"device_id":"esp32-grupo3-sim0001","ts":1795700725,"seq":5,"temperatura":26,"umidade":61,"distancia_cm":7.5,"nivel_pct":50}},{"topico":"grupo3/telemetria","payload":{"device_id":"esp32-grupo3-sim0001","ts":1795700730,"seq":6,"temperatura":26,"umidade":60,"distancia_cm":7.6,"nivel_pct":49}},{"topico":"grupo3/status","payload":{"device_id":"esp32-grupo3-sim0001","status":"offline"}},{"topico":"grupo3/status","payload":{"device_id":"esp32-grupo3-sim0001","status":"offline"}}]
+
+## Log do servidor (1ª execução)
+2026-11-26 10:45:02 [DB] Banco em C:\Users\DAVIOL~1\AppData\Local\Temp\claude\28122ee6075d2c06\36b45b79-360a-416a-a45c-2f833a13c54a\scratchpad\t44.db (0 leitura(s) gravada(s))
+2026-11-26 10:45:02 [SEQ] Retomado o último seq de 0 fluxo(s) (placa × tópico) do banco
+2026-11-26 10:45:03 [HTTP] Servidor do painel em http://localhost:3099 (WebSocket em /ws)
+2026-11-26 10:45:03 [MQTT] Conectado a mqtt://localhost:18830
+2026-11-26 10:45:03 [MQTT] Assinado: grupo3/silo/evento, grupo3/status, grupo3/telemetria, grupo3/alerta, grupo3/ventilacao
+2026-11-26 10:45:05 [DB] #1 grupo3/telemetria seq=1 sha256=8af65e9ae42dd5aa…
+2026-11-26 10:45:05 [MQTT] grupo3/telemetria {"device_id":"esp32-grupo3-sim0001","ts":1795700705,"seq":1,"temperatura":26,"umidade":59,"distancia_cm":7.6,"nivel_pct":49} → 0 painel(is)
+2026-11-26 10:45:05 [DB] #2 grupo3/alerta seq=1 sha256=054244bb7e1549d9…
+2026-11-26 10:45:05 [MQTT] grupo3/alerta {"device_id":"esp32-grupo3-sim0001","ts":1795700705,"seq":1,"alerta":"NORMAL","motivos":[],"temperatura":26,"umidade":59} → 0 painel(is)
+2026-11-26 10:45:10 [DB] #3 grupo3/telemetria seq=2 sha256=6e3fd5526796385e…
+2026-11-26 10:45:10 [MQTT] grupo3/telemetria {"device_id":"esp32-grupo3-sim0001","ts":1795700710,"seq":2,"temperatura":26,"umidade":59,"distancia_cm":7.4,"nivel_pct":51} → 0 painel(is)
+2026-11-26 10:45:15 [DB] #4 grupo3/telemetria seq=3 sha256=087623fef4f7883a…
+2026-11-26 10:45:15 [MQTT] grupo3/telemetria {"device_id":"esp32-grupo3-sim0001","ts":1795700715,"seq":3,"temperatura":26,"umidade":60,"distancia_cm":7.6,"nivel_pct":49} → 0 painel(is)
+2026-11-26 10:45:20 [DB] #5 grupo3/telemetria seq=4 sha256=3791195ed9441c5c…
+2026-11-26 10:45:20 [MQTT] grupo3/telemetria {"device_id":"esp32-grupo3-sim0001","ts":1795700720,"seq":4,"temperatura":26,"umidade":60,"distancia_cm":7.6,"nivel_pct":49} → 0 painel(is)
+2026-11-26 10:45:25 [DB] #6 grupo3/telemetria seq=5 sha256=e2574aa107f31ca9…
+2026-11-26 10:45:25 [MQTT] grupo3/telemetria {"device_id":"esp32-grupo3-sim0001","ts":1795700725,"seq":5,"temperatura":26,"umidade":61,"distancia_cm":7.5,"nivel_pct":50} → 0 painel(is)
+2026-11-26 10:45:30 [DB] #7 grupo3/telemetria seq=6 sha256=c3a554f742620750…
+2026-11-26 10:45:30 [MQTT] grupo3/telemetria {"device_id":"esp32-grupo3-sim0001","ts":1795700730,"seq":6,"temperatura":26,"umidade":60,"distancia_cm":7.6,"nivel_pct":49} → 0 painel(is)
+2026-11-26 10:45:35 [DB] #8 grupo3/status seq=- sha256=82962aac91d362e4…
+2026-11-26 10:45:35 [MQTT] grupo3/status {"device_id":"esp32-grupo3-sim0001","status":"offline"} → 0 painel(is)
+
+## Log do servidor (2ª execução, após reiniciar)
+2026-11-26 10:45:44 [DB] Banco em C:\Users\DAVIOL~1\AppData\Local\Temp\claude\28122ee6075d2c06\36b45b79-360a-416a-a45c-2f833a13c54a\scratchpad\t44.db (8 leitura(s) gravada(s))
+2026-11-26 10:45:44 [SEQ] Retomado o último seq de 2 fluxo(s) (placa × tópico) do banco
+2026-11-26 10:45:44 [HTTP] Servidor do painel em http://localhost:3099 (WebSocket em /ws)
+2026-11-26 10:45:44 [MQTT] Conectado a mqtt://localhost:18830
+2026-11-26 10:45:44 [MQTT] Assinado: grupo3/silo/evento, grupo3/status, grupo3/telemetria, grupo3/alerta, grupo3/ventilacao
+2026-11-26 10:45:44 [DB] #9 grupo3/status seq=- sha256=82962aac91d362e4…
+2026-11-26 10:45:44 [MQTT] grupo3/status {"device_id":"esp32-grupo3-sim0001","status":"offline"} → 0 painel(is)
+2026-11-26 10:45:44 [SEQ] grupo3/alerta esp32-grupo3-sim0001: duplicata: seq 1 com o mesmo payload já recebido; não gravada de novo (mensagem retida)
+2026-11-26 10:45:44 [DB] #10 grupo3/ventilacao seq=1 sha256=7dbec6314317b3e1…
+2026-11-26 10:45:44 [MQTT] grupo3/ventilacao {"device_id":"esp32-grupo3-sim0001","ts":1795700705,"seq":1,"ventilacao":"DESLIGADA","cmd_seq":null} (válida; fora do painel)

@@ -92,3 +92,70 @@ test('recusa bytes que não são UTF-8 válido em vez de gravar texto trocado', 
   assert.equal(banco.total, 0);
   banco.fechar();
 });
+
+// --- Histórico do painel (T4.4) ---
+
+const PAINEL = ['grupo3/status', 'grupo3/telemetria', 'grupo3/silo/evento', 'grupo3/alerta'];
+const tel = (seq: number, ts: number | null) =>
+  JSON.stringify({ device_id: 'esp32-t', ts, seq, temperatura: 23, umidade: 60, distancia_cm: 10.3, nivel_pct: 19 });
+const STATUS = '{"device_id":"esp32-t","status":"online"}';
+const ALERTA = '{"device_id":"esp32-t","ts":110,"seq":1,"alerta":"ATIVO","motivos":["UMIDADE"],"temperatura":23,"umidade":95}';
+const VENT = '{"device_id":"esp32-t","ts":2001,"seq":1,"ventilacao":"DESLIGADA","cmd_seq":null}';
+
+test('consulta por período usa o ts da placa, ou a chegada quando ts é null', () => {
+  const banco = new Banco(':memory:');
+  gravarValida(banco, 'grupo3/telemetria', tel(1, null), 1000_000);
+  gravarValida(banco, 'grupo3/telemetria', tel(2, 2000), 2005_000);
+  gravarValida(banco, 'grupo3/status', STATUS, 2010_000);
+  assert.deepEqual(banco.consultar(0, 1500, PAINEL).map((m) => m.payload.seq), [1]);
+  assert.deepEqual(banco.consultar(1500, 3000, ['grupo3/telemetria']).map((m) => m.payload.seq), [2]);
+  assert.equal(banco.consultar(0, 3000, PAINEL).length, 3);
+  banco.fechar();
+});
+
+test('consulta devolve o payload como a placa publicou e só os tópicos pedidos', () => {
+  const banco = new Banco(':memory:');
+  gravarValida(banco, 'grupo3/telemetria', TEL);
+  gravarValida(banco, 'grupo3/ventilacao', VENT);
+  const r = banco.consultar(0, 2_000_000_000, PAINEL);
+  assert.deepEqual(r, [{ topico: 'grupo3/telemetria', payload: JSON.parse(TEL) }]);
+  banco.fechar();
+});
+
+test('recentes traz a janela e o último status e alerta, mesmo antigos', () => {
+  const banco = new Banco(':memory:');
+  gravarValida(banco, 'grupo3/status', STATUS, 100_000);
+  gravarValida(banco, 'grupo3/alerta', ALERTA);
+  gravarValida(banco, 'grupo3/telemetria', tel(1, 120));
+  gravarValida(banco, 'grupo3/telemetria', tel(2, 5000));
+  const r = banco.recentes(600, PAINEL, ['grupo3/status', 'grupo3/alerta'], 5100);
+  assert.deepEqual(r.map((m) => m.topico), ['grupo3/status', 'grupo3/alerta', 'grupo3/telemetria']);
+  assert.equal(r[2]!.payload.seq, 2);
+  banco.fechar();
+});
+
+test('recentes não repete o status que já está dentro da janela', () => {
+  const banco = new Banco(':memory:');
+  gravarValida(banco, 'grupo3/status', STATUS, 5050_000);
+  gravarValida(banco, 'grupo3/telemetria', tel(1, 5060));
+  const r = banco.recentes(600, PAINEL, ['grupo3/status', 'grupo3/alerta'], 5100);
+  assert.deepEqual(r.map((m) => m.topico), ['grupo3/status', 'grupo3/telemetria']);
+  banco.fechar();
+});
+
+test('histórico continua igual depois de fechar e reabrir o banco', () => {
+  const pasta = mkdtempSync(join(tmpdir(), 'silo-hist-'));
+  try {
+    const caminho = join(pasta, 'silo.db');
+    let banco = new Banco(caminho);
+    for (let i = 1; i <= 3; i++) gravarValida(banco, 'grupo3/telemetria', tel(i, 1000 + i));
+    const antes = banco.consultar(0, 2000, PAINEL);
+    banco.fechar();
+    banco = new Banco(caminho);
+    assert.deepEqual(banco.consultar(0, 2000, PAINEL), antes);
+    assert.equal(antes.length, 3);
+    banco.fechar();
+  } finally {
+    rmSync(pasta, { recursive: true, force: true });
+  }
+});

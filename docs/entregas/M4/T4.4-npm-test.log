@@ -1,0 +1,43 @@
+
+> silo-backend@0.0.0 test
+> node --test ingest/*.test.ts
+
+✔ aceita telemetria do contrato sem alterar o payload (3.5526ms)
+✔ aceita ts null (relógio ainda sem NTP) e status sem seq (0.701ms)
+✔ descarta JSON inválido, sem device_id, sem seq e tópico fora do painel (0.7645ms)
+✔ sha256 de um payload fixo bate com o valor conhecido (4.4601ms)
+✔ hash gravado de um payload de telemetria fixo bate com o valor calculado fora do Node (9.3454ms)
+✔ grava tópico, device_id, seq, ts, recebimento, payload bruto e hash (2.3497ms)
+✔ preserva o payload byte a byte, sem reformatar o JSON (1.1523ms)
+✔ status sem seq nem ts vira null nas colunas (1.2183ms)
+✔ hash recalculado do banco bate; adulterar o payload é detectado (34.0808ms)
+✔ recusa bytes que não são UTF-8 válido em vez de gravar texto trocado (1.4277ms)
+✔ consulta por período usa o ts da placa, ou a chegada quando ts é null (2.3113ms)
+✔ consulta devolve o payload como a placa publicou e só os tópicos pedidos (1.3395ms)
+✔ recentes traz a janela e o último status e alerta, mesmo antigos (2.487ms)
+✔ recentes não repete o status que já está dentro da janela (1.9638ms)
+✔ histórico continua igual depois de fechar e reabrir o banco (23.0496ms)
+✔ aceita o exemplo do contrato de cada tópico, sem alterar o payload (3.9658ms)
+✔ aceita ts null, leituras null e campos a mais (0.5153ms)
+✔ rejeita JSON inválido, payload que não é objeto e tópico fora do contrato (0.4824ms)
+✔ rejeita device_id, ts e seq fora do contrato em qualquer tópico com seq (2.1109ms)
+✔ rejeita evento fora do contrato (1.8932ms)
+✔ rejeita status fora do contrato (0.2482ms)
+✔ rejeita telemetria fora do contrato (0.3082ms)
+✔ rejeita alerta fora do contrato (0.3082ms)
+✔ rejeita ventilacao fora do contrato (0.3761ms)
+✔ sequência normal não gera ocorrência (3.2499ms)
+✔ buraco 7 → 9 é registrado com o intervalo faltante (0.9311ms)
+✔ duplicata (mesmo seq e payload) é registrada e não é gravada, mesmo fora de ordem (0.5591ms)
+✔ seq menor com payload novo é reboot, não erro; se não recomeçou em 1, também acusa o buraco (0.7862ms)
+✔ cada placa e cada tópico têm seq próprio; status (sem seq) passa direto (0.476ms)
+✔ retoma do banco: mensagem retida já gravada é duplicata; o seq seguinte não vira reboot (8.0871ms)
+✔ ocorrência é gravada em ocorrencias_seq (2.0215ms)
+ℹ tests 31
+ℹ suites 0
+ℹ pass 31
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 417.5602

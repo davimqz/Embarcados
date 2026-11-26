@@ -1,5 +1,5 @@
-// Interpretação das mensagens da placa e arquivo em memória para o painel (T4.6).
-// A validação do contrato fica em contrato.ts (T3.1); o SQLite é da T3.2.
+// Tópicos e formato das mensagens do painel (T4.6).
+// A validação do contrato fica em contrato.ts (T3.1); o histórico vem do SQLite (banco.ts, T4.4).
 
 import { TOPICOS } from '../comum/config.ts';
 import { validar, type Payload } from './contrato.ts';
@@ -25,48 +25,4 @@ export function interpretar(topico: string, bruto: Buffer | string): Resultado {
   const v = validar(topico, bruto);
   if (!v.ok) return v;
   return { ok: true, mensagem: { topico, payload: v.payload } };
-}
-
-type Registro = { mensagem: Mensagem; ts: number };
-
-// Guarda as últimas mensagens em memória. Ao reiniciar o servidor, tudo some (o SQLite da T3.2 resolve).
-export class Arquivo {
-  private registros: Registro[] = [];
-  private readonly maximo: number;
-
-  // 20 000 mensagens ≈ 24 h de telemetria a cada 5 s, mais eventos e alertas.
-  constructor(maximo = 20_000) {
-    this.maximo = maximo;
-  }
-
-  // agoraS: horário de chegada, usado quando a placa ainda não tem relógio (ts null) ou no status, que não tem ts.
-  adicionar(mensagem: Mensagem, agoraS = Math.floor(Date.now() / 1000)): void {
-    const ts = typeof mensagem.payload.ts === 'number' ? mensagem.payload.ts : agoraS;
-    this.registros.push({ mensagem, ts });
-    if (this.registros.length > this.maximo) {
-      this.registros.splice(0, this.registros.length - this.maximo);
-    }
-  }
-
-  get tamanho(): number {
-    return this.registros.length;
-  }
-
-  // O que um painel recém-aberto precisa: a janela recente inteira e o último status e alerta, mesmo que antigos.
-  recentes(janelaS: number, agoraS = Math.floor(Date.now() / 1000)): Mensagem[] {
-    const corte = agoraS - janelaS;
-    const recentes = this.registros.filter((r) => r.ts >= corte);
-    const extras: Registro[] = [];
-    for (const topico of [TOPICOS.status, TOPICOS.alerta]) {
-      const ultimo = this.registros.findLast((r) => r.mensagem.topico === topico);
-      if (ultimo && !recentes.includes(ultimo)) extras.push(ultimo);
-    }
-    return [...extras, ...recentes].map((r) => r.mensagem);
-  }
-
-  consultar(desde: number, ate: number, topicos?: readonly string[]): Mensagem[] {
-    return this.registros
-      .filter((r) => r.ts >= desde && r.ts <= ate && (!topicos || topicos.includes(r.mensagem.topico)))
-      .map((r) => r.mensagem);
-  }
 }
