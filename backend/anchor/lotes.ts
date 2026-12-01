@@ -4,7 +4,8 @@
 // 5 min). Como o id das leituras só cresce, "pendente" é tudo depois do último lote: toda leitura entra em exatamente
 // um lote, sem buraco nem sobreposição, mesmo reiniciando o serviço. A quantidade fica gravada para que uma leitura
 // apagada depois apareça na verificação (T5.5). A Merkle root (T5.2, merkle.ts) é calculada na mesma transação que
-// fecha o lote, sobre os hashes das leituras; tx_hash e ancorado_em são preenchidos na T5.3.
+// fecha o lote, sobre os hashes das leituras. A ancoragem na Preprod (T5.3, ancoragem.ts) preenche tx_hash e
+// enviado_em ao enviar a transação e ancorado_em quando ela entra num bloco.
 
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
@@ -23,7 +24,8 @@ CREATE TABLE IF NOT EXISTS lotes (
   motivo      TEXT    NOT NULL CHECK (motivo IN ('quantidade', 'tempo')),
   merkle_root TEXT,             -- T5.2
   tx_hash     TEXT,             -- T5.3
-  ancorado_em INTEGER           -- T5.3, milissegundos UTC
+  ancorado_em INTEGER,          -- T5.3, milissegundos UTC (horário do bloco)
+  enviado_em  INTEGER           -- T5.3, milissegundos UTC (envio da tx ainda não confirmada)
 );
 `;
 
@@ -37,6 +39,7 @@ export type Lote = {
   merkle_root: string | null;
   tx_hash: string | null;
   ancorado_em: number | null;
+  enviado_em: number | null;
 };
 
 export type LimitesLote = { maxLeituras: number; maxEsperaMs: number };
@@ -61,6 +64,9 @@ export class Lotes {
     this.db.pragma('journal_mode = WAL');
     this.db.exec(ESQUEMA_LEITURAS);
     this.db.exec(ESQUEMA_LOTES);
+    // Bancos criados antes da T5.3 não têm enviado_em.
+    const colunas = this.db.prepare('PRAGMA table_info(lotes)').all() as { name: string }[];
+    if (!colunas.some((c) => c.name === 'enviado_em')) this.db.exec('ALTER TABLE lotes ADD COLUMN enviado_em INTEGER');
   }
 
   // Fecha todos os lotes que já atingiram um dos limites e devolve os fechados, em ordem.
@@ -99,7 +105,7 @@ export class Lotes {
         `INSERT INTO lotes (primeiro_id, ultimo_id, quantidade, fechado_em, motivo, merkle_root)
          VALUES (@primeiro_id, @ultimo_id, @quantidade, @fechado_em, @motivo, @merkle_root)`,
       ).run(linha);
-      return { id: Number(lastInsertRowid), ...linha, tx_hash: null, ancorado_em: null };
+      return { id: Number(lastInsertRowid), ...linha, tx_hash: null, ancorado_em: null, enviado_em: null };
     }).immediate();
 
   // Lotes fechados antes da T5.2 ficaram sem root: calcula agora, a partir das leituras atuais do intervalo.
@@ -125,6 +131,36 @@ export class Lotes {
       'SELECT hash FROM leituras WHERE id BETWEEN ? AND ? ORDER BY id',
     ).all(lote.primeiro_id, lote.ultimo_id) as { hash: string }[]).map((l) => l.hash);
     return { quantidade: hashes.length, merkle_root: hashes.length ? merkleRoot(hashes) : null };
+  }
+
+  // --- Ancoragem (T5.3) ---
+
+  // Lote com transação enviada e ainda não confirmada. A ancoragem manda uma tx por vez, então há no máximo um.
+  emVoo(): Lote | undefined {
+    return this.db.prepare(
+      'SELECT * FROM lotes WHERE tx_hash IS NOT NULL AND ancorado_em IS NULL ORDER BY id LIMIT 1',
+    ).get() as Lote | undefined;
+  }
+
+  // Lote mais antigo com root e sem transação.
+  proximoParaAncorar(): Lote | undefined {
+    return this.db.prepare(
+      'SELECT * FROM lotes WHERE merkle_root IS NOT NULL AND tx_hash IS NULL ORDER BY id LIMIT 1',
+    ).get() as Lote | undefined;
+  }
+
+  marcarEnviado(id: number, txHash: string, enviadoEm: number): void {
+    this.db.prepare('UPDATE lotes SET tx_hash = ?, enviado_em = ?, ancorado_em = NULL WHERE id = ?')
+      .run(txHash, enviadoEm, id);
+  }
+
+  marcarAncorado(id: number, ancoradoEm: number): void {
+    this.db.prepare('UPDATE lotes SET ancorado_em = ? WHERE id = ?').run(ancoradoEm, id);
+  }
+
+  // A tx sumiu (não entrou em bloco no prazo): o lote volta para a fila e é enviado de novo.
+  desfazerEnvio(id: number): void {
+    this.db.prepare('UPDATE lotes SET tx_hash = NULL, enviado_em = NULL WHERE id = ? AND ancorado_em IS NULL').run(id);
   }
 
   todos(): Lote[] {
