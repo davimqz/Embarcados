@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ChartLine, History, SlidersHorizontal, Wheat, type LucideIcon } from "lucide-react";
+import { ChartLine, History, ShieldCheck, SlidersHorizontal, Wheat, type LucideIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { FonteSimulada } from "@/dados/fonteSimulada";
 import { FonteWebSocket } from "@/dados/fonteWebSocket";
@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 import { Controle } from "@/paginas/Controle";
 import { Dashboard } from "@/paginas/Dashboard";
 import { Historico } from "@/paginas/Historico";
+import { Integridade } from "@/paginas/Integridade";
 
 // Padrão: a placa real pelo servidor do backend (FonteWebSocket, T4.6). ?dados=demo volta à simulação no navegador.
 // Em desenvolvimento, ?dados=pior|vazio|um troca a fonte por dados de teste fixos (break-ui).
@@ -25,12 +26,13 @@ const fonte: FonteDados =
 const simulador = fonte instanceof FonteSimulada ? fonte : null;
 const SIMULADO = simulador !== null;
 
-type Rota = "controle" | "dashboard" | "historico";
+type Rota = "controle" | "dashboard" | "historico" | "integridade";
 
 const NAV: { rota: Rota; rotulo: string; icone: LucideIcon }[] = [
   { rota: "controle", rotulo: "Controle", icone: SlidersHorizontal },
   { rota: "dashboard", rotulo: "Dashboard", icone: ChartLine },
   { rota: "historico", rotulo: "Histórico", icone: History },
+  { rota: "integridade", rotulo: "Integridade", icone: ShieldCheck },
 ];
 
 export default function App() {
@@ -99,13 +101,14 @@ export default function App() {
         {rota === "controle" && <Controle estado={estado} simulador={simulador} />}
         {rota === "dashboard" && <Dashboard estado={estado} fonte={fonte} />}
         {rota === "historico" && <Historico fonte={fonte} />}
+        {rota === "integridade" && <Integridade />}
       </main>
 
       {import.meta.env.DEV && <SeletorDadosDev atual={MODO} />}
 
       {/* Navegação no celular: barra inferior */}
       <nav aria-label="Seções" className="fixed inset-x-0 bottom-0 z-20 border-t border-white/10 bg-shell text-white lg:hidden">
-        <ul className="grid grid-cols-3">
+        <ul className="grid grid-cols-4">
           {NAV.map(({ rota: r, rotulo, icone: Icone }) => (
             <li key={rotulo}>
               <a
@@ -125,7 +128,7 @@ export default function App() {
   );
 }
 
-const ROTAS: Rota[] = ["controle", "dashboard", "historico"];
+const ROTAS: Rota[] = ["controle", "dashboard", "historico", "integridade"];
 
 /** Rotas por hash (#/historico): sem dependência de roteador e funciona servindo o dist/ como arquivo estático. */
 function useRota(): Rota {
