@@ -4,9 +4,9 @@
 import { BlockfrostProvider, MeshTxBuilder, MeshWallet } from '@meshsdk/core';
 
 import type { Cadeia, MetadataLote } from './ancoragem.ts';
+import { BLOCKFROST_URL } from './blockfrost.ts';
 
-const BLOCKFROST_URL = 'https://cardano-preprod.blockfrost.io/api/v0';
-export const EXPLORER_TX = 'https://preprod.cardanoscan.io/transaction/';
+export { EXPLORER_TX } from './blockfrost.ts';
 
 export type ConfigCardano = { blockfrostProjectId: string; mnemonico: string };
 
