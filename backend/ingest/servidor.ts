@@ -5,6 +5,8 @@
 //   WebSocket  /ws              → ao conectar, as mensagens recentes; depois, cada mensagem nova
 //   REST       /api/mensagens   → ?desde=&ate=&topicos=a,b (ts em segundos UTC), a partir do SQLite (T4.4)
 //   REST       /api/saude       → estado da conexão com o broker
+//   REST       /api/lotes       → lotes do serviço anchor, do mais novo ao mais antigo (T5.4)
+//   REST       /api/lotes/:id/verificacao → root recalculada do banco × root on-chain (T5.4)
 // Cada mensagem vai como { topico, payload }, com o payload exatamente como a placa publicou.
 //
 // Uso: npm run servidor
@@ -14,7 +16,10 @@ import websocket from '@fastify/websocket';
 import type { WebSocket } from 'ws';
 import mqtt from 'mqtt';
 
-import { BANCO_CAMINHO, MQTT_URL, SERVIDOR_PORTA, TOPICOS, agora } from '../comum/config.ts';
+import { BANCO_CAMINHO, LOTE_MAX_LEITURAS, LOTE_MAX_SEGUNDOS, MQTT_URL, SERVIDOR_PORTA, TOPICOS, agora } from '../comum/config.ts';
+import { EXPLORER_TX, LeitorBlockfrost } from '../anchor/blockfrost.ts';
+import { Lotes } from '../anchor/lotes.ts';
+import { Verificador } from '../anchor/verificacao.ts';
 import { TOPICOS_PAINEL, ehDoPainel } from './arquivo.ts';
 import { Banco, sha256 } from './banco.ts';
 import { TOPICOS_INGEST, validar } from './contrato.ts';
@@ -29,6 +34,19 @@ const fluxos = banco.ultimasPorFluxo();
 for (const f of fluxos) controleSeq.retomar(f.device_id, f.topico, f.seq, f.hash);
 console.log(`${agora()} [SEQ] Retomado o último seq de ${fluxos.length} fluxo(s) (placa × tópico) do banco`);
 const clientes = new Set<WebSocket>();
+
+// Verificação dos lotes (T5.4): o servidor só lê a tabela lotes; quem fecha e ancora é o `npm run anchor`.
+// Os limites só importam para fechar lotes, o que o servidor nunca faz.
+const lotes = new Lotes(BANCO_CAMINHO, { maxLeituras: LOTE_MAX_LEITURAS, maxEsperaMs: LOTE_MAX_SEGUNDOS * 1000 });
+const blockfrostId = process.env.BLOCKFROST_PROJECT_ID?.trim();
+let leitor: LeitorBlockfrost | null = null;
+try {
+  leitor = blockfrostId ? new LeitorBlockfrost(blockfrostId) : null;
+} catch (erro) {
+  console.log(`${agora()} [CHAIN] ${(erro as Error).message}`);
+}
+const verificador = new Verificador(lotes, leitor);
+console.log(`${agora()} [CHAIN] Verificação de lotes ${leitor ? 'ligada (Blockfrost Preprod)' : 'sem Blockfrost: lotes ancorados saem como indisponíveis'}`);
 
 // --- MQTT ---
 const mqttCliente = mqtt.connect(MQTT_URL, {
@@ -121,6 +139,21 @@ app.get('/api/saude', async () => ({
   ocorrencias_seq: banco.totalOcorrencias,
   paineis: clientes.size,
 }));
+
+app.get<{ Querystring: { limite?: string } }>('/api/lotes', async (req) => {
+  const limite = Math.min(Math.max(Number(req.query.limite) || 200, 1), 1000);
+  return lotes.recentes(limite).map((l) => ({ ...l, explorer: l.tx_hash ? EXPLORER_TX + l.tx_hash : null }));
+});
+
+app.get<{ Params: { id: string } }>('/api/lotes/:id/verificacao', async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id < 1) return res.code(400).send({ erro: 'id do lote deve ser um inteiro positivo' });
+  const r = await verificador.verificar(id);
+  if (!r) return res.code(404).send({ erro: `lote #${id} não existe` });
+  const resumo = r.situacao === 'adulterado' ? `: ${r.divergencias.join('; ')}` : r.erro ? `: ${r.erro}` : '';
+  console.log(`${agora()} [CHAIN] Verificação do lote #${id}: ${r.situacao}${resumo}`);
+  return { ...r, explorer: r.tx_hash ? EXPLORER_TX + r.tx_hash : null };
+});
 
 await app.listen({ port: SERVIDOR_PORTA, host: '127.0.0.1' });
 console.log(`${agora()} [HTTP] Servidor do painel em http://localhost:${SERVIDOR_PORTA} (WebSocket em /ws)`);
