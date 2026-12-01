@@ -258,6 +258,21 @@ A transação é a fonte de verdade, porque o banco pode ser alterado inteiro (l
 - **não ancorado:** o lote ainda não tem transação confirmada, então não há o que comparar;
 - **indisponível:** a Blockfrost não respondeu ou falta `BLOCKFROST_PROJECT_ID`; isso não acusa adulteração.
 
+Além das roots, a verificação refaz o SHA-256 do `payload` de cada leitura do lote e compara com a coluna `hash` (T5.5).
+Isso aponta **qual** leitura foi mexida quando alguém edita o payload e não refaz o hash (a root, que usa a coluna
+`hash`, continuaria igual). Uma leitura apagada aparece pelo id, quando o intervalo estava completo ao fechar o lote
+(quantidade on-chain = `ultimo_id − primeiro_id + 1`). Se o invasor editar o payload **e** refizer o hash, a root
+recalculada deixa de bater com a on-chain e o lote é acusado, mas não dá para dizer qual das leituras mudou: a
+cadeia guarda só a root, não as folhas.
+
+| Adulteração | O que a verificação mostra |
+|---|---|
+| payload editado, hash mantido | `payload alterado (não bate com o SHA-256 gravado): #id` |
+| payload e hash editados | `root recalculada das leituras difere da on-chain` |
+| leitura apagada | quantidade diferente, `leitura(s) apagada(s): #id` e root diferente |
+| root do lote reescrita | `root gravada no lote difere da on-chain` |
+| `tx_hash` trocado | a tx não existe ou não tem a metadata do label `3003` |
+
 A metadata de uma transação confirmada não muda, então o servidor a guarda em memória depois da primeira leitura. A
 verificação só lê a cadeia: precisa da chave da Blockfrost, mas não da carteira (`backend/anchor/blockfrost.ts`,
 sem o Mesh SDK).
