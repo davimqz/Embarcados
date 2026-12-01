@@ -459,16 +459,17 @@ _Tasks T4.1–T4.3 a detalhar._
 
 ### T5.3 — Registrar a Merkle root na Cardano Preprod e salvar o tx_hash
 - **Marco:** M5
-- **Status:** todo
-- **Responsável:** —
+- **Status:** done
+- **Responsável:** Davi
 - **Depende de:** T5.2
 - **Descrição:** para cada lote com root, enviar uma transação na Preprod com a root na metadata (Mesh SDK + Blockfrost, ADR 0001) e gravar `tx_hash` no lote. Precisa de chave da Blockfrost e de carteira de teste com tADA no `.env`.
 - **Critérios de aceite:**
-  - [ ] Formato da metadata (label e campos) registrado em `docs/arquitetura.md`
-  - [ ] Lote ancorado aparece no explorer da Preprod com a root na metadata
-  - [ ] `tx_hash` gravado no lote; lote com falha de envio é tentado de novo depois
-  - [ ] Mnemônico e chave só no `.env`; `.env.example` atualizado
-- **Evidência:** link do explorer + `docs/entregas/M5/T5.3-anchor-simulador.log`
+  - [x] Formato da metadata (label e campos) registrado em `docs/arquitetura.md`
+  - [x] Lote ancorado aparece no explorer da Preprod com a root na metadata
+  - [x] `tx_hash` gravado no lote; lote com falha de envio é tentado de novo depois
+  - [x] Mnemônico e chave só no `.env`; `.env.example` atualizado
+- **Observações:** `backend/anchor/ancoragem.ts` (uma tx por vez, estado no SQLite, reenvio se a tx não entrar em bloco em 10 min), `cardano.ts` (Mesh SDK + Blockfrost) e `carteira.ts` (`npm run carteira`, grava o mnemônico no `.env` sem imprimir). Teste ao vivo em 2026-12-01: 12 lotes ancorados, metadata conferida pela API da Blockfrost, reinício no meio sem reenvio. Logo depois de um bloco, a Blockfrost ainda listava a UTxO gasta e o envio seguinte falhava uma vez (a nova tentativa passava); o próximo envio passou a esperar um passo depois do bloco. 54 testes.
+- **Evidência:** `docs/entregas/M5/T5.3-anchor-simulador.log` + `docs/entregas/M5/T5.3-npm-test.log` · lote #1: https://preprod.cardanoscan.io/transaction/78109c3efceebf1abf08f1805632d843792162dadf8f4d06af4cfa993602c74a
 
 ### T5.4 — Verificar um lote contra a root on-chain
 - **Marco:** M5

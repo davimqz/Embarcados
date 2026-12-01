@@ -1,0 +1,66 @@
+
+> silo-backend@0.0.0 test
+> node --test ingest/*.test.ts anchor/*.test.ts
+
+✔ metadata leva só root, intervalo e quantidade, com strings de até 64 bytes (18.2916ms)
+✔ envia um lote por vez e só manda o próximo depois do bloco (12.6395ms)
+✔ falha de envio deixa o lote na fila e tenta de novo no próximo passo (12.0557ms)
+✔ falha ao consultar a tx não muda o estado (10.7338ms)
+✔ tx que não entra em bloco no prazo volta para a fila e é reenviada (11.5197ms)
+✔ reiniciar o serviço com tx em voo não reenvia o lote (14.2886ms)
+✔ passos sobrepostos não enviam duas vezes (9.5189ms)
+✔ configuração aponta o que falta no .env (0.2355ms)
+✔ erro que não é Error vira texto legível no evento (0.1985ms)
+✔ cria a tabela lotes vazia e não fecha lote sem leituras (27.8722ms)
+✔ fecha por quantidade ao juntar maxLeituras pendentes (15.9777ms)
+✔ fecha por tempo quando a leitura pendente mais antiga espera maxEsperaMs (13.6461ms)
+✔ um acúmulo grande vira vários lotes de quantidade e o resto espera o tempo (13.8077ms)
+✔ toda leitura entra em exatamente um lote, sem buraco nem sobreposição, mesmo reiniciando (17.4326ms)
+✔ recusa limites inválidos (0.3956ms)
+✔ lote fecha com a Merkle root dos hashes das suas leituras, em ordem de id (13.5683ms)
+✔ recalcular acusa leitura alterada ou apagada depois do fechamento (12.003ms)
+✔ preenche a root de lotes fechados antes da T5.2 (13.4654ms)
+✔ lote com 1 leitura: a root é o próprio hash (1.3588ms)
+✔ lote com 2 leituras: SHA-256 da concatenação dos bytes (0.3114ms)
+✔ número ímpar de folhas: o último nó sobe sem ser duplicado (0.4538ms)
+✔ qualquer mudança de conteúdo ou de ordem muda a root (0.3228ms)
+✔ recusa lote vazio e folha que não é SHA-256 em hex minúsculo (0.6445ms)
+✔ aceita telemetria do contrato sem alterar o payload (1.7649ms)
+✔ aceita ts null (relógio ainda sem NTP) e status sem seq (0.2383ms)
+✔ descarta JSON inválido, sem device_id, sem seq e tópico fora do painel (0.2024ms)
+✔ sha256 de um payload fixo bate com o valor conhecido (1.519ms)
+✔ hash gravado de um payload de telemetria fixo bate com o valor calculado fora do Node (4.4062ms)
+✔ grava tópico, device_id, seq, ts, recebimento, payload bruto e hash (1.2858ms)
+✔ preserva o payload byte a byte, sem reformatar o JSON (0.978ms)
+✔ status sem seq nem ts vira null nas colunas (0.6228ms)
+✔ hash recalculado do banco bate; adulterar o payload é detectado (14.8267ms)
+✔ recusa bytes que não são UTF-8 válido em vez de gravar texto trocado (0.9197ms)
+✔ consulta por período usa o ts da placa, ou a chegada quando ts é null (1.3281ms)
+✔ consulta devolve o payload como a placa publicou e só os tópicos pedidos (0.7834ms)
+✔ recentes traz a janela e o último status e alerta, mesmo antigos (1.1942ms)
+✔ recentes não repete o status que já está dentro da janela (0.8016ms)
+✔ histórico continua igual depois de fechar e reabrir o banco (10.864ms)
+✔ aceita o exemplo do contrato de cada tópico, sem alterar o payload (2.8331ms)
+✔ aceita ts null, leituras null e campos a mais (0.3726ms)
+✔ rejeita JSON inválido, payload que não é objeto e tópico fora do contrato (0.318ms)
+✔ rejeita device_id, ts e seq fora do contrato em qualquer tópico com seq (1.0665ms)
+✔ rejeita evento fora do contrato (1.4638ms)
+✔ rejeita status fora do contrato (0.2169ms)
+✔ rejeita telemetria fora do contrato (0.2872ms)
+✔ rejeita alerta fora do contrato (0.2319ms)
+✔ rejeita ventilacao fora do contrato (0.2557ms)
+✔ sequência normal não gera ocorrência (1.2894ms)
+✔ buraco 7 → 9 é registrado com o intervalo faltante (0.3934ms)
+✔ duplicata (mesmo seq e payload) é registrada e não é gravada, mesmo fora de ordem (0.1751ms)
+✔ seq menor com payload novo é reboot, não erro; se não recomeçou em 1, também acusa o buraco (0.2108ms)
+✔ cada placa e cada tópico têm seq próprio; status (sem seq) passa direto (0.1897ms)
+✔ retoma do banco: mensagem retida já gravada é duplicata; o seq seguinte não vira reboot (4.9295ms)
+✔ ocorrência é gravada em ocorrencias_seq (0.8918ms)
+ℹ tests 54
+ℹ suites 0
+ℹ pass 54
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1960.7449

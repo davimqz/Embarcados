@@ -202,4 +202,40 @@ mesmo que o intervalo de ids continue o mesmo. A implementação está em `backe
 `backend/anchor/conferir_roots.py` recalcula todas as roots só com a biblioteca padrão do Python, sem depender do
 código do backend.
 
-O formato da metadata da transação (label e campos) entra nesta seção na T5.3.
+### Ancoragem na Cardano Preprod (T5.3)
+
+Cada lote com root vira **uma transação** na Preprod, enviada pelo serviço `anchor` (`backend/anchor/ancoragem.ts`
+e `cardano.ts`, Mesh SDK + Blockfrost) com a carteira de teste do `.env` (`npm run carteira`). A transação só devolve
+o troco para a própria carteira; o que importa é a **metadata**, no label `3003`:
+
+```json
+{
+  "3003": {
+    "sistema": "grupo3-silo",
+    "versao": 1,
+    "lote": 12,
+    "leituras": [551, 600],
+    "quantidade": 50,
+    "merkle_root": "9f2c…(64 hex)"
+  }
+}
+```
+
+| Campo | Significado |
+|---|---|
+| `sistema` | identifica as transações deste projeto |
+| `versao` | versão deste formato; muda se algum campo mudar |
+| `lote` | `lotes.id` no SQLite |
+| `leituras` | `[primeiro_id, ultimo_id]`: intervalo de `leituras.id`, inclusive nas duas pontas |
+| `quantidade` | leituras no intervalo quando o lote fechou |
+| `merkle_root` | root do lote pela regra acima (64 caracteres hex, o limite de uma string na metadata) |
+
+O label `3003` foi escolhido livremente (lembra o GRUPO3) e não vem do registro CIP-10. Nenhum dado de sensor vai
+on-chain, só a root e os números do intervalo (CLAUDE.md §3.4).
+
+**Estados do lote** (colunas de `lotes`): sem `tx_hash` → na fila; com `tx_hash` e sem `ancorado_em` → enviado, esperando
+bloco (`enviado_em` guarda a hora do envio); com `ancorado_em` → ancorado, com o horário do bloco. Sai **uma
+transação por vez**: a próxima só é montada depois de a anterior entrar num bloco, para não gastar duas vezes o mesmo
+UTxO. Se o envio falhar (rede, Blockfrost, saldo), o lote continua na fila e é tentado de novo em 20 s. Uma transação
+que não entra em bloco em 10 minutos é dada como perdida e o lote é reenviado. Como tudo fica no SQLite, o serviço
+pode ser reiniciado no meio sem duplicar envio.

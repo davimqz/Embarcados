@@ -1,0 +1,114 @@
+# T5.3 — ancoragem dos lotes na Cardano Preprod (com o simulador)
+# 2026-12-01 · broker aedes :18830 · servidor :3099 · simulador --intervalo 1000 --sem-botoes
+# LOTE_MAX_LEITURAS=10 LOTE_MAX_SEGUNDOS=60 · banco de teste no scratchpad · label da metadata 3003
+# Carteira de teste: addr_test1qp75s5uk6vq84rlh9y2903vldjamzejttf242twtsaks07q579j9pdxkayzz0tqdyuy7uw2uc9z0rndq98rqgc2w5fxq9hph68
+
+## Execução 1 — lotes #1 a #3 enviados; o serviço é derrubado com a tx do #3 ainda sem bloco
+2026-12-01 11:09:12 [LOTE] Banco em C:\Users\DAVIOL~1\AppData\Local\Temp\claude\28122ee6075d2c06\f1477456-023e-47dc-bec1-c382b3fe67a7\scratchpad\t53\silo.db: 0 lote(s), 3 leitura(s) pendente(s)
+2026-12-01 11:09:12 [LOTE] Fecha a cada 10 leituras ou 60 s de espera
+2026-12-01 11:09:12 [CHAIN] Ancoragem na Preprod ligada, label 3003, carteira addr_test1qp75s5uk6vq84rlh9y2903vldjamzejttf242twtsaks07q579j9pdxkayzz0tqdyuy7uw2uc9z0rndq98rqgc2w5fxq9hph68
+2026-12-01 11:09:22 [LOTE] #1 fechado por quantidade: leituras 1–10 (10) root=9894d820b7414ed46b30b1442663c03f3a08851833611867030be28a3c9babf2
+2026-12-01 11:09:32 [LOTE] #2 fechado por quantidade: leituras 11–20 (10) root=f543cac763dc9ebf8656cea0842778307f406b08770150aa345ff08c885d82d6
+2026-12-01 11:09:34 [CHAIN] #1 enviado: tx 78109c3efceebf1abf08f1805632d843792162dadf8f4d06af4cfa993602c74a
+2026-12-01 11:09:42 [LOTE] #3 fechado por quantidade: leituras 21–30 (10) root=2da1684d8b51c724eca30ba331aec04fb197ba145ef32370b9039f6606e15196
+2026-12-01 11:09:52 [LOTE] #4 fechado por quantidade: leituras 31–40 (10) root=54d0593ba0e46e4ed28406ee07040cba0c4883fc1879435b32f6477ac86b522e
+2026-12-01 11:09:53 [CHAIN] #1 esperando bloco: tx 78109c3efceebf1abf08f1805632d843792162dadf8f4d06af4cfa993602c74a
+2026-12-01 11:10:02 [LOTE] #5 fechado por quantidade: leituras 41–50 (10) root=57600d3894d8fc73fa9515f6e3b7692fe2bd13df9c3c546516c9f58522573244
+2026-12-01 11:10:12 [LOTE] #6 fechado por quantidade: leituras 51–60 (10) root=88cc3affe8dd62cb2674e585e02a71d7e9aee6046f419d51c371ab9b4e0d66a2
+2026-12-01 11:10:14 [CHAIN] #1 ancorado em 2026-12-01T14:09:57.000Z: https://preprod.cardanoscan.io/transaction/78109c3efceebf1abf08f1805632d843792162dadf8f4d06af4cfa993602c74a
+2026-12-01 11:10:14 [CHAIN] #2 enviado: tx c04449e6a2a1d8c68b1d1c06cbdda388874b8e44393e54e13b3a3ba6534d9567
+2026-12-01 11:10:22 [LOTE] #7 fechado por quantidade: leituras 61–70 (10) root=9eb4d1032bc9752570752db7bbe9a73459a415c2ce86d7757ea195529e7245f0
+2026-12-01 11:10:33 [CHAIN] #2 esperando bloco: tx c04449e6a2a1d8c68b1d1c06cbdda388874b8e44393e54e13b3a3ba6534d9567
+2026-12-01 11:10:53 [CHAIN] #2 esperando bloco: tx c04449e6a2a1d8c68b1d1c06cbdda388874b8e44393e54e13b3a3ba6534d9567
+2026-12-01 11:11:14 [CHAIN] #2 ancorado em 2026-12-01T14:10:46.000Z: https://preprod.cardanoscan.io/transaction/c04449e6a2a1d8c68b1d1c06cbdda388874b8e44393e54e13b3a3ba6534d9567
+2026-12-01 11:11:14 [CHAIN] #3 enviado: tx b041515dcc26e9ba413593b429f4741a736ab07606ef3cb97fac21253f906cf6
+2026-12-01 11:11:22 [LOTE] #8 fechado por tempo: leituras 71–73 (3) root=7e1281bc8993c94049c6ee515e04523240f78bf829afcdea9ff18a45713af80b
+2026-12-01 11:11:33 [CHAIN] #3 esperando bloco: tx b041515dcc26e9ba413593b429f4741a736ab07606ef3cb97fac21253f906cf6
+
+## Execução 2 — reinício: o #3 não é reenviado, só confirmado. #5 e #8 falham uma vez e passam na nova tentativa
+## (logo depois do bloco a Blockfrost ainda listava a UTxO gasta; corrigido na execução 3)
+2026-12-01 11:11:56 [LOTE] Banco em C:\Users\DAVIOL~1\AppData\Local\Temp\claude\28122ee6075d2c06\f1477456-023e-47dc-bec1-c382b3fe67a7\scratchpad\t53\silo.db: 8 lote(s), 0 leitura(s) pendente(s)
+2026-12-01 11:11:56 [LOTE] Fecha a cada 10 leituras ou 60 s de espera
+2026-12-01 11:11:56 [CHAIN] Ancoragem na Preprod ligada, label 3003, carteira addr_test1qp75s5uk6vq84rlh9y2903vldjamzejttf242twtsaks07q579j9pdxkayzz0tqdyuy7uw2uc9z0rndq98rqgc2w5fxq9hph68
+2026-12-01 11:11:57 [CHAIN] #3 esperando bloco: tx b041515dcc26e9ba413593b429f4741a736ab07606ef3cb97fac21253f906cf6
+2026-12-01 11:12:17 [CHAIN] #3 esperando bloco: tx b041515dcc26e9ba413593b429f4741a736ab07606ef3cb97fac21253f906cf6
+2026-12-01 11:12:36 [CHAIN] #3 esperando bloco: tx b041515dcc26e9ba413593b429f4741a736ab07606ef3cb97fac21253f906cf6
+2026-12-01 11:12:58 [CHAIN] #3 ancorado em 2026-12-01T14:12:28.000Z: https://preprod.cardanoscan.io/transaction/b041515dcc26e9ba413593b429f4741a736ab07606ef3cb97fac21253f906cf6
+2026-12-01 11:12:58 [CHAIN] #4 enviado: tx 854a60e328472315ca07b4a1cae744d6fb1ed0ff75626fa214515fa865cb3a36
+2026-12-01 11:13:18 [CHAIN] #4 ancorado em 2026-12-01T14:13:01.000Z: https://preprod.cardanoscan.io/transaction/854a60e328472315ca07b4a1cae744d6fb1ed0ff75626fa214515fa865cb3a36
+2026-12-01 11:13:18 [CHAIN] #5 falha, tenta de novo depois: undefined
+2026-12-01 11:13:37 [CHAIN] #5 enviado: tx 0ec40094dbe1d39fb07a681b626fb38c4de1901ee68fb32950ffa1f252156879
+2026-12-01 11:13:56 [CHAIN] #5 esperando bloco: tx 0ec40094dbe1d39fb07a681b626fb38c4de1901ee68fb32950ffa1f252156879
+2026-12-01 11:14:17 [CHAIN] #5 esperando bloco: tx 0ec40094dbe1d39fb07a681b626fb38c4de1901ee68fb32950ffa1f252156879
+2026-12-01 11:14:38 [CHAIN] #5 ancorado em 2026-12-01T14:14:03.000Z: https://preprod.cardanoscan.io/transaction/0ec40094dbe1d39fb07a681b626fb38c4de1901ee68fb32950ffa1f252156879
+2026-12-01 11:14:38 [CHAIN] #6 enviado: tx 7ab744001c54f29e19ed34c29d91dde760e22788c61692378b6660439a2b8c66
+2026-12-01 11:14:57 [CHAIN] #6 esperando bloco: tx 7ab744001c54f29e19ed34c29d91dde760e22788c61692378b6660439a2b8c66
+2026-12-01 11:15:17 [CHAIN] #6 esperando bloco: tx 7ab744001c54f29e19ed34c29d91dde760e22788c61692378b6660439a2b8c66
+2026-12-01 11:15:38 [CHAIN] #6 ancorado em 2026-12-01T14:14:59.000Z: https://preprod.cardanoscan.io/transaction/7ab744001c54f29e19ed34c29d91dde760e22788c61692378b6660439a2b8c66
+2026-12-01 11:15:38 [CHAIN] #7 enviado: tx dce9c6274b6612eef0fd89fe212fc181bbc87740d9856d315845077fc4a70ce5
+2026-12-01 11:15:58 [CHAIN] #7 ancorado em 2026-12-01T14:15:40.000Z: https://preprod.cardanoscan.io/transaction/dce9c6274b6612eef0fd89fe212fc181bbc87740d9856d315845077fc4a70ce5
+2026-12-01 11:15:58 [CHAIN] #8 falha, tenta de novo depois: undefined
+2026-12-01 11:16:17 [CHAIN] #8 enviado: tx babf06c02ce35c8e1572cb0a2e07c9d3c039e259976c9296f82bc86ce473877f
+2026-12-01 11:16:37 [CHAIN] #8 ancorado em 2026-12-01T14:16:28.000Z: https://preprod.cardanoscan.io/transaction/babf06c02ce35c8e1572cb0a2e07c9d3c039e259976c9296f82bc86ce473877f
+
+## Execução 3 — com a correção (próximo envio só no passo seguinte ao bloco): #9 a #12 sem falha
+2026-12-01 11:16:52 [LOTE] Banco em C:\Users\DAVIOL~1\AppData\Local\Temp\claude\28122ee6075d2c06\f1477456-023e-47dc-bec1-c382b3fe67a7\scratchpad\t53\silo.db: 8 lote(s), 3 leitura(s) pendente(s)
+2026-12-01 11:16:52 [LOTE] Fecha a cada 10 leituras ou 60 s de espera
+2026-12-01 11:16:52 [CHAIN] Ancoragem na Preprod ligada, label 3003, carteira addr_test1qp75s5uk6vq84rlh9y2903vldjamzejttf242twtsaks07q579j9pdxkayzz0tqdyuy7uw2uc9z0rndq98rqgc2w5fxq9hph68
+2026-12-01 11:17:02 [LOTE] #9 fechado por quantidade: leituras 74–83 (10) root=955447e093dcebae20e997b2490fc423019f1a1149fac46f2cc3920f40dc01eb
+2026-12-01 11:17:12 [LOTE] #10 fechado por quantidade: leituras 84–93 (10) root=dd656768212212472f20debd6bf733e2c5d58dd0107c70aa32c275ace9d448ea
+2026-12-01 11:17:14 [CHAIN] #9 enviado: tx 5228ba337a02334f0b6709a62806aa87c6427530b5ba877350396fe0d601c836
+2026-12-01 11:17:22 [LOTE] #11 fechado por quantidade: leituras 94–103 (10) root=6fab6a9ec8531d79ab9d8f68a50cbfdde6b046e248694e67fef4ee4e76383bcd
+2026-12-01 11:17:33 [CHAIN] #9 esperando bloco: tx 5228ba337a02334f0b6709a62806aa87c6427530b5ba877350396fe0d601c836
+2026-12-01 11:17:52 [CHAIN] #9 esperando bloco: tx 5228ba337a02334f0b6709a62806aa87c6427530b5ba877350396fe0d601c836
+2026-12-01 11:18:13 [CHAIN] #9 esperando bloco: tx 5228ba337a02334f0b6709a62806aa87c6427530b5ba877350396fe0d601c836
+2026-12-01 11:18:22 [LOTE] #12 fechado por tempo: leituras 104–107 (4) root=19edcb43525bb2ad2336acf740c8bb2e7920af8552f6a4c50ce36b6f4bd7260e
+2026-12-01 11:18:33 [CHAIN] #9 ancorado em 2026-12-01T14:18:02.000Z: https://preprod.cardanoscan.io/transaction/5228ba337a02334f0b6709a62806aa87c6427530b5ba877350396fe0d601c836
+2026-12-01 11:18:53 [CHAIN] #10 enviado: tx 96cfc9494c8bd5b3f97e963eee99cee6e9b8a93cbcab8f34a073c5655c70fb22
+2026-12-01 11:19:12 [CHAIN] #10 esperando bloco: tx 96cfc9494c8bd5b3f97e963eee99cee6e9b8a93cbcab8f34a073c5655c70fb22
+2026-12-01 11:19:33 [CHAIN] #10 esperando bloco: tx 96cfc9494c8bd5b3f97e963eee99cee6e9b8a93cbcab8f34a073c5655c70fb22
+2026-12-01 11:19:53 [CHAIN] #10 esperando bloco: tx 96cfc9494c8bd5b3f97e963eee99cee6e9b8a93cbcab8f34a073c5655c70fb22
+2026-12-01 11:20:13 [CHAIN] #10 ancorado em 2026-12-01T14:19:34.000Z: https://preprod.cardanoscan.io/transaction/96cfc9494c8bd5b3f97e963eee99cee6e9b8a93cbcab8f34a073c5655c70fb22
+2026-12-01 11:20:33 [CHAIN] #11 enviado: tx 09a8f2c3999377d4a934661db591a5ac6cd43d2f34a68a69ec2df395f8af4289
+2026-12-01 11:20:53 [CHAIN] #11 ancorado em 2026-12-01T14:20:33.000Z: https://preprod.cardanoscan.io/transaction/09a8f2c3999377d4a934661db591a5ac6cd43d2f34a68a69ec2df395f8af4289
+2026-12-01 11:21:13 [CHAIN] #12 enviado: tx 8dfde80892334fb4700db816962b4a3379ed458d3da3bd1cd6480c60ff38bf44
+2026-12-01 11:21:33 [CHAIN] #12 esperando bloco: tx 8dfde80892334fb4700db816962b4a3379ed458d3da3bd1cd6480c60ff38bf44
+2026-12-01 11:21:53 [CHAIN] #12 esperando bloco: tx 8dfde80892334fb4700db816962b4a3379ed458d3da3bd1cd6480c60ff38bf44
+2026-12-01 11:22:13 [CHAIN] #12 ancorado em 2026-12-01T14:21:36.000Z: https://preprod.cardanoscan.io/transaction/8dfde80892334fb4700db816962b4a3379ed458d3da3bd1cd6480c60ff38bf44
+
+## Tabela lotes ao final
+id | leituras | qtd | merkle_root | tx_hash | ancorado_em (UTC)
+1 | 1-10 | 10 | 9894d820b7414ed46b30b1442663c03f3a08851833611867030be28a3c9babf2 | 78109c3efceebf1abf08f1805632d843792162dadf8f4d06af4cfa993602c74a | 2026-12-01 14:09:57
+2 | 11-20 | 10 | f543cac763dc9ebf8656cea0842778307f406b08770150aa345ff08c885d82d6 | c04449e6a2a1d8c68b1d1c06cbdda388874b8e44393e54e13b3a3ba6534d9567 | 2026-12-01 14:10:46
+3 | 21-30 | 10 | 2da1684d8b51c724eca30ba331aec04fb197ba145ef32370b9039f6606e15196 | b041515dcc26e9ba413593b429f4741a736ab07606ef3cb97fac21253f906cf6 | 2026-12-01 14:12:28
+4 | 31-40 | 10 | 54d0593ba0e46e4ed28406ee07040cba0c4883fc1879435b32f6477ac86b522e | 854a60e328472315ca07b4a1cae744d6fb1ed0ff75626fa214515fa865cb3a36 | 2026-12-01 14:13:01
+5 | 41-50 | 10 | 57600d3894d8fc73fa9515f6e3b7692fe2bd13df9c3c546516c9f58522573244 | 0ec40094dbe1d39fb07a681b626fb38c4de1901ee68fb32950ffa1f252156879 | 2026-12-01 14:14:03
+6 | 51-60 | 10 | 88cc3affe8dd62cb2674e585e02a71d7e9aee6046f419d51c371ab9b4e0d66a2 | 7ab744001c54f29e19ed34c29d91dde760e22788c61692378b6660439a2b8c66 | 2026-12-01 14:14:59
+7 | 61-70 | 10 | 9eb4d1032bc9752570752db7bbe9a73459a415c2ce86d7757ea195529e7245f0 | dce9c6274b6612eef0fd89fe212fc181bbc87740d9856d315845077fc4a70ce5 | 2026-12-01 14:15:40
+8 | 71-73 | 3 | 7e1281bc8993c94049c6ee515e04523240f78bf829afcdea9ff18a45713af80b | babf06c02ce35c8e1572cb0a2e07c9d3c039e259976c9296f82bc86ce473877f | 2026-12-01 14:16:28
+9 | 74-83 | 10 | 955447e093dcebae20e997b2490fc423019f1a1149fac46f2cc3920f40dc01eb | 5228ba337a02334f0b6709a62806aa87c6427530b5ba877350396fe0d601c836 | 2026-12-01 14:18:02
+10 | 84-93 | 10 | dd656768212212472f20debd6bf733e2c5d58dd0107c70aa32c275ace9d448ea | 96cfc9494c8bd5b3f97e963eee99cee6e9b8a93cbcab8f34a073c5655c70fb22 | 2026-12-01 14:19:34
+11 | 94-103 | 10 | 6fab6a9ec8531d79ab9d8f68a50cbfdde6b046e248694e67fef4ee4e76383bcd | 09a8f2c3999377d4a934661db591a5ac6cd43d2f34a68a69ec2df395f8af4289 | 2026-12-01 14:20:33
+12 | 104-107 | 4 | 19edcb43525bb2ad2336acf740c8bb2e7920af8552f6a4c50ce36b6f4bd7260e | 8dfde80892334fb4700db816962b4a3379ed458d3da3bd1cd6480c60ff38bf44 | 2026-12-01 14:21:36
+
+## Metadata on-chain do lote #1 (Blockfrost GET /txs/78109c3e…/metadata)
+[
+  {
+    "label": "3003",
+    "json_metadata": {
+      "lote": 1,
+      "versao": 1,
+      "sistema": "grupo3-silo",
+      "leituras": [
+        1,
+        10
+      ],
+      "quantidade": 10,
+      "merkle_root": "9894d820b7414ed46b30b1442663c03f3a08851833611867030be28a3c9babf2"
+    }
+  }
+]
+
+## Saldo depois das 12 transações (npm run carteira)
+[CARTEIRA] endereço Preprod: addr_test1qp75s5uk6vq84rlh9y2903vldjamzejttf242twtsaks07q579j9pdxkayzz0tqdyuy7uw2uc9z0rndq98rqgc2w5fxq9hph68
+[CARTEIRA] saldo: 9997.92128 tADA em 1 UTxO(s)

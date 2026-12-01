@@ -106,7 +106,24 @@ pendente mais antiga espera `LOTE_MAX_SEGUNDOS` (padrão 300), o que vier primei
 linha em `lotes` com o intervalo de ids (`primeiro_id`..`ultimo_id`), a quantidade e o motivo (`quantidade` ou
 `tempo`). Como o id das leituras só cresce, o serviço retoma de onde parou depois de cair, sem repetir nem pular
 leitura. Cada lote fecha com a **Merkle root** dos hashes das suas leituras (`merkle_root`; regra em
-`docs/arquitetura.md` §6). As colunas `tx_hash` e `ancorado_em` ficam vazias até a T5.3.
+`docs/arquitetura.md` §6).
+
+### Ancoragem na Cardano Preprod (T5.3)
+
+Com `BLOCKFROST_PROJECT_ID` e `CARDANO_MNEMONICO` no `.env`, o mesmo `npm run anchor` envia cada lote para a
+Preprod, uma transação por vez, com a root na metadata (label `3003`, formato em `docs/arquitetura.md` §6), e grava
+`tx_hash` e `ancorado_em` (horário do bloco). Sem essas variáveis, o serviço só fecha os lotes. Só testnet: a chave
+precisa começar com `preprod`.
+
+Preparar a carteira de teste, uma vez:
+
+1. Crie um projeto **Cardano preprod** em <https://blockfrost.io> e ponha o Project ID em `BLOCKFROST_PROJECT_ID`
+   no `.env` (nunca no `.env.example`).
+2. `npm run carteira -- --nova` gera o mnemônico de 24 palavras **direto no `.env`** (não imprime) e mostra o endereço.
+3. Peça tADA em <https://docs.cardano.org/cardano-testnets/tools/faucet> (Preprod Testnet, campo API Key vazio).
+4. `npm run carteira` mostra o saldo. Cada ancoragem custa ~0,17 tADA.
+
+O log mostra o link de cada transação no explorer (`https://preprod.cardanoscan.io/transaction/<tx_hash>`).
 
 Para conferir as roots sem o código do backend (só Python, biblioteca padrão):
 
