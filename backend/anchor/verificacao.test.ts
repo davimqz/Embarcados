@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import Database from 'better-sqlite3';
 
-import { Banco } from '../ingest/banco.ts';
+import { Banco, sha256 } from '../ingest/banco.ts';
 import { validar } from '../ingest/contrato.ts';
 import { METADATA_LABEL, metadataDoLote } from './ancoragem.ts';
 import { Lotes } from './lotes.ts';
@@ -68,22 +68,55 @@ test('lote íntegro: as três roots batem e o resultado traz a tx', async () => 
   limpar();
 });
 
-test('payload alterado no banco: root recalculada difere da on-chain', async () => {
+test('payload alterado sem refazer o hash: a root ainda bate, mas a leitura é apontada', async () => {
   const { lotes, leitor, sql, l1, limpar } = abrir();
-  sql.prepare("UPDATE leituras SET payload = replace(payload, '23', '99'), hash = ? WHERE id = ?")
-    .run('00'.repeat(32), l1.primeiro_id + 1);
+  const alvo = l1.primeiro_id + 1;
+  sql.prepare("UPDATE leituras SET payload = replace(payload, '\"temperatura\":23', '\"temperatura\":99') WHERE id = ?").run(alvo);
   const r = await new Verificador(lotes, leitor).verificar(l1.id);
   assert.equal(r?.situacao, 'adulterado');
+  assert.equal(r?.recalculado.merkle_root, l1.merkle_root);
+  assert.deepEqual(r?.recalculado.hash_divergente, [alvo]);
+  assert.deepEqual(r?.divergencias, [`payload alterado (não bate com o SHA-256 gravado): #${alvo}`]);
+  limpar();
+});
+
+test('payload e hash alterados juntos: só a root on-chain denuncia', async () => {
+  const { lotes, leitor, sql, l1, limpar } = abrir();
+  const alvo = l1.primeiro_id + 1;
+  const { payload } = sql.prepare('SELECT payload FROM leituras WHERE id = ?').get(alvo) as { payload: string };
+  const novo = payload.replace('"temperatura":23', '"temperatura":99');
+  sql.prepare('UPDATE leituras SET payload = ?, hash = ? WHERE id = ?').run(novo, sha256(novo), alvo);
+  const r = await new Verificador(lotes, leitor).verificar(l1.id);
+  assert.equal(r?.situacao, 'adulterado');
+  assert.deepEqual(r?.recalculado.hash_divergente, []);
   assert.deepEqual(r?.divergencias, ['root recalculada das leituras difere da on-chain']);
   limpar();
 });
 
-test('leitura apagada: quantidade e root divergem', async () => {
+test('leitura apagada: quantidade e root divergem e o id aparece como apagado', async () => {
   const { lotes, leitor, sql, l1, limpar } = abrir();
-  sql.prepare('DELETE FROM leituras WHERE id = ?').run(l1.ultimo_id);
+  sql.prepare('DELETE FROM leituras WHERE id = ?').run(l1.primeiro_id + 1);
   const r = await new Verificador(lotes, leitor).verificar(l1.id);
   assert.equal(r?.situacao, 'adulterado');
-  assert.ok(r?.divergencias.includes('2 leitura(s) no banco, 3 on-chain'));
+  assert.deepEqual(r?.divergencias, [
+    '2 leitura(s) no banco, 3 on-chain',
+    `leitura(s) apagada(s): #${l1.primeiro_id + 1}`,
+    'root recalculada das leituras difere da on-chain',
+  ]);
+  limpar();
+});
+
+test('só o lote adulterado acusa: o vizinho continua íntegro', async () => {
+  const { lotes, leitor, sql, l1, limpar } = abrir();
+  const l2 = lotes.obter(2)!;
+  const tx2 = 'ef'.repeat(32);
+  lotes.marcarEnviado(l2.id, tx2, T0);
+  lotes.marcarAncorado(l2.id, T0 + 40_000);
+  leitor.metadatas.set(tx2, JSON.parse(JSON.stringify(metadataDoLote(lotes.obter(2)!))));
+  sql.prepare('DELETE FROM leituras WHERE id = ?').run(l1.ultimo_id);
+  const v = new Verificador(lotes, leitor);
+  assert.equal((await v.verificar(l1.id))?.situacao, 'adulterado');
+  assert.equal((await v.verificar(l2.id))?.situacao, 'integro');
   limpar();
 });
 
@@ -95,7 +128,11 @@ test('banco reescrito por inteiro (leituras e root do lote): a cadeia ainda acus
   const r = await new Verificador(lotes, leitor).verificar(l1.id);
   assert.equal(r?.situacao, 'adulterado');
   assert.equal(r?.gravado.merkle_root, r?.recalculado.merkle_root);
-  assert.equal(r?.divergencias.length, 2);
+  assert.deepEqual(r?.divergencias, [
+    `payload alterado (não bate com o SHA-256 gravado): #${l1.primeiro_id}`,
+    'root recalculada das leituras difere da on-chain',
+    'root gravada no lote difere da on-chain',
+  ]);
   limpar();
 });
 

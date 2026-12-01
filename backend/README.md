@@ -144,6 +144,13 @@ os lotes ancorados aparecem como "cadeia indisponível". Regra e estados em `doc
 Se a porta 3000 estiver ocupada, rode o servidor em outra (`SERVIDOR_PORTA=3099`) e o frontend com
 `SERVIDOR_URL=http://localhost:3099 npm run dev`.
 
+### Demonstração de adulteração (T5.5)
+
+`npm run adulterar -- <origem.db> <copia.db> <payload|payload-e-hash|apagar> <id da leitura>` copia o banco e altera
+uma leitura **só na cópia** (a origem nunca é tocada; o script não sobrescreve arquivo existente). Depois, suba o
+servidor com `BANCO_CAMINHO=<copia.db>` e clique em "Verificar todos" na aba Integridade: só o lote daquela leitura sai
+adulterado. Roteiro completo em `docs/entregas/M5/T5.5-roteiro.md`.
+
 ## O simulador e a placa
 
 O simulador existe porque o M3 foi adiantado antes de o protótipo ser montado (exceção registrada no `TASKS.md`,

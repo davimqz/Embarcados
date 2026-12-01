@@ -485,14 +485,15 @@ _Tasks T4.1–T4.3 a detalhar._
 
 ### T5.5 — Demonstrar a detecção de adulteração
 - **Marco:** M5
-- **Status:** todo
-- **Responsável:** —
+- **Status:** done
+- **Responsável:** Davi
 - **Depende de:** T5.4
 - **Descrição:** roteiro (e script) que altera uma linha de `leituras` num lote ancorado e mostra a verificação falhando, apontando a leitura adulterada.
 - **Critérios de aceite:**
-  - [ ] Alterar 1 payload → verificação negativa daquele lote, os outros continuam positivos
-  - [ ] Apagar 1 leitura → verificação negativa
-- **Evidência:** `docs/entregas/M5/T5.5-verificacao-negativa-simulador.png`
+  - [x] Alterar 1 payload → verificação negativa daquele lote, os outros continuam positivos
+  - [x] Apagar 1 leitura → verificação negativa
+- **Observações:** a verificação da T5.4 recalculava a root pela coluna `hash`, então editar só o `payload` passaria como íntegro. `Lotes.recalcular` agora refaz o SHA-256 de cada payload (`hash_divergente`) e lista os ids que sumiram do intervalo (`faltando`); a verificação aponta a leitura (`payload alterado …: #45`, `leitura(s) apagada(s): #95`). Se o invasor refizer também o hash, o lote é acusado pela root on-chain, mas sem dizer qual leitura (a cadeia só tem a root). `backend/anchor/adulterar.ts` (`npm run adulterar`) copia o banco com `backup()` e adultera só a cópia (`payload`, `payload-e-hash`, `apagar`); não sobrescreve nem aceita a origem como destino. Teste ao vivo em 2026-12-01 com o banco da T5.3 contra a Preprod: em cada caso só o lote mexido saiu adulterado, os outros 11 íntegros. Regra em `docs/arquitetura.md` §6, roteiro em `docs/entregas/M5/T5.5-roteiro.md`. Sem dependência nova. 67 testes.
+- **Evidência:** `docs/entregas/M5/T5.5-verificacao-negativa-simulador.png` + `docs/entregas/M5/T5.5-verificacao-negativa-apagar-simulador.png` + `docs/entregas/M5/T5.5-verificacao-simulador.log` + `docs/entregas/M5/T5.5-roteiro.md` + `docs/entregas/M5/T5.5-npm-test.log`
 
 ## M6 — Fechamento e apresentação · tag `v1.0.0`
 
