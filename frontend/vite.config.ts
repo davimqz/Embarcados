@@ -3,7 +3,8 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { fileURLToPath, URL } from "node:url";
 
-const SERVIDOR = "http://localhost:3000";
+// SERVIDOR_URL troca o alvo do proxy (ex.: servidor de teste em outra porta, quando a 3000 está ocupada).
+const SERVIDOR = process.env.SERVIDOR_URL ?? "http://localhost:3000";
 const PROXY = {
   "/api": SERVIDOR,
   "/ws": { target: SERVIDOR, ws: true },

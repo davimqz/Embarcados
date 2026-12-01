@@ -1,0 +1,38 @@
+# T5.4 — verificação dos lotes contra a root on-chain (cópia do banco da T5.3, 12 lotes ancorados na Preprod)
+# Servidor: BANCO_CAMINHO=<cópia> SERVIDOR_PORTA=3099 npm run servidor; frontend: SERVIDOR_URL=http://127.0.0.1:3099 npx vite
+# Linhas [MQTT] omitidas (broker de teste desligado de propósito: a verificação não depende dele)
+
+2026-12-01 11:31:01 [DB] Banco em C:\Users\DAVIOL~1\AppData\Local\Temp\claude\28122ee6075d2c06\a09184c7-8f9b-4570-aead-8fd0edc8b649\scratchpad\t54\silo.db (107 leitura(s) gravada(s))
+2026-12-01 11:31:01 [SEQ] Retomado o último seq de 2 fluxo(s) (placa × tópico) do banco
+2026-12-01 11:31:01 [CHAIN] Verificação de lotes ligada (Blockfrost Preprod)
+2026-12-01 11:31:01 [HTTP] Servidor do painel em http://localhost:3099 (WebSocket em /ws)
+2026-12-01 11:31:06 [CHAIN] Verificação do lote #1: integro
+2026-12-01 11:32:39 [WS] Painel conectado (1 aberto(s)); enviando 2 mensagem(ns) recente(s)
+2026-12-01 11:32:39 [WS] Painel desconectado (0 aberto(s))
+2026-12-01 11:32:39 [WS] Painel conectado (1 aberto(s)); enviando 2 mensagem(ns) recente(s)
+2026-12-01 11:32:43 [CHAIN] Verificação do lote #12: integro
+2026-12-01 11:32:43 [CHAIN] Verificação do lote #11: integro
+2026-12-01 11:32:43 [CHAIN] Verificação do lote #10: integro
+2026-12-01 11:32:44 [CHAIN] Verificação do lote #9: integro
+2026-12-01 11:32:44 [CHAIN] Verificação do lote #8: integro
+2026-12-01 11:32:44 [CHAIN] Verificação do lote #7: integro
+2026-12-01 11:32:44 [CHAIN] Verificação do lote #6: integro
+2026-12-01 11:32:45 [CHAIN] Verificação do lote #5: integro
+2026-12-01 11:32:45 [CHAIN] Verificação do lote #4: integro
+2026-12-01 11:32:45 [CHAIN] Verificação do lote #3: integro
+2026-12-01 11:32:46 [CHAIN] Verificação do lote #2: integro
+2026-12-01 11:32:46 [CHAIN] Verificação do lote #1: integro
+2026-12-01 11:32:47 [WS] Painel desconectado (0 aberto(s))
+2026-12-01 11:33:03 [WS] Painel conectado (1 aberto(s)); enviando 2 mensagem(ns) recente(s)
+
+# GET /api/lotes/1/verificacao
+{
+  "lote": 1, "situacao": "integro", "intervalo": [1, 10],
+  "recalculado": { "quantidade": 10, "merkle_root": "9894d820b7414ed46b30b1442663c03f3a08851833611867030be28a3c9babf2" },
+  "gravado":     { "quantidade": 10, "merkle_root": "9894d820b7414ed46b30b1442663c03f3a08851833611867030be28a3c9babf2" },
+  "onchain": { "sistema": "grupo3-silo", "versao": 1, "lote": 1, "leituras": [1, 10], "quantidade": 10,
+               "merkle_root": "9894d820b7414ed46b30b1442663c03f3a08851833611867030be28a3c9babf2" },
+  "tx_hash": "78109c3efceebf1abf08f1805632d843792162dadf8f4d06af4cfa993602c74a",
+  "ancorado_em": 1796134197000, "divergencias": [], "verificado_em": 1796135464974,
+  "explorer": "https://preprod.cardanoscan.io/transaction/78109c3efceebf1abf08f1805632d843792162dadf8f4d06af4cfa993602c74a"
+}

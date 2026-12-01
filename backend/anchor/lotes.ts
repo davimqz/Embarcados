@@ -167,6 +167,15 @@ export class Lotes {
     return this.db.prepare('SELECT * FROM lotes ORDER BY id').all() as Lote[];
   }
 
+  obter(id: number): Lote | undefined {
+    return this.db.prepare('SELECT * FROM lotes WHERE id = ?').get(id) as Lote | undefined;
+  }
+
+  // Os `limite` lotes mais novos, do mais novo para o mais antigo (tela de integridade, T5.4).
+  recentes(limite: number): Lote[] {
+    return this.db.prepare('SELECT * FROM lotes ORDER BY id DESC LIMIT ?').all(limite) as Lote[];
+  }
+
   // Leituras ainda fora de lote.
   get pendentes(): number {
     return (this.db.prepare(
