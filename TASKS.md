@@ -545,13 +545,14 @@ _Tasks T4.1–T4.3 a detalhar._
 
 ### T6.4 — Revisar segredos no histórico do git
 - **Marco:** M6
-- **Status:** doing
+- **Status:** done
 - **Responsável:** Davi
 - **Depende de:** —
 - **Descrição:** procurar em todos os commits (todas as branches e tags, locais e no GitHub) senha do Wi-Fi, chave da Blockfrost, mnemônico, chaves privadas e arquivos sensíveis, e deixar um script que repita a busca na véspera da apresentação.
 - **Critérios de aceite:**
-  - [ ] Os valores reais de `config.h` e `backend/.env` procurados em todo o histórico, sem imprimir os valores
-  - [ ] Padrões genéricos (ID Blockfrost, chave Cardano/BIP32, PEM, skey) e arquivos sensíveis commitados verificados
-  - [ ] Cada achado com decisão registrada (apagar do histórico ou manter, e por quê)
-  - [ ] Script reexecutável que sai com erro se achar segredo
+  - [x] Os valores reais de `config.h` e `backend/.env` procurados em todo o histórico, sem imprimir os valores
+  - [x] Padrões genéricos (ID Blockfrost, chave Cardano/BIP32, PEM, skey) e arquivos sensíveis commitados verificados
+  - [x] Cada achado com decisão registrada (apagar do histórico ou manter, e por quê)
+  - [x] Script reexecutável que sai com erro se achar segredo
+- **Observações:** 156 commits de todas as refs (locais e `origin/*`) em 2026-12-01. Senha do Wi-Fi, chave da Blockfrost e mnemônico nunca entraram no git; nenhum padrão de chave nem arquivo sensível commitado. Único achado: o **SSID** do Wi-Fi do M1 continua nos commits anteriores a `85046cb` (já no GitHub). Davi decidiu **não reescrever o histórico** (o SSID é transmitido pela própria rede e a senha nunca vazou; reescrever exigiria force push de tudo). `scripts/verificar-segredos.sh` repete a busca: rodar de novo na véspera da apresentação (ver exceção do M6). Sem dependência nova.
 - **Evidência:** `docs/entregas/M6/T6.4-revisao-segredos.md` + `docs/entregas/M6/T6.4-verificar-segredos.log`

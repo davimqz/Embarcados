@@ -29,6 +29,7 @@ Broker ──► Ingestão (valida + SQLite) ──► Ancoragem (Merkle root �
 | `backend/ingest/` | Serviço que assina o broker, valida e persiste em SQLite |
 | `backend/anchor/` | Serviço que agrupa leituras em lotes e ancora a Merkle root on-chain |
 | `frontend/` | App web: controle, dashboard e histórico (Vite + React + TS) |
+| `scripts/` | Utilitários do repositório (ex.: `verificar-segredos.sh`, rodar antes de cada push importante) |
 | `docs/arquitetura.md` | Arquitetura e decisões de FreeRTOS |
 | `docs/topicos-mqtt.md` | Contrato de tópicos e payloads |
 | `docs/decisoes/` | ADRs |
