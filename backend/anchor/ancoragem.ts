@@ -51,6 +51,13 @@ export type EventoAncoragem =
   | { tipo: 'expirado'; lote: Lote; txHash: string }
   | { tipo: 'falha'; lote: Lote; erro: string };
 
+// O Mesh e a Blockfrost às vezes lançam string ou objeto em vez de Error; sem isto o log mostrava "undefined".
+export function mensagemDe(erro: unknown): string {
+  const texto = erro instanceof Error ? erro.message : typeof erro === 'string' ? erro : JSON.stringify(erro);
+  const limpo = (texto || String(erro)).replace(/\s+/g, ' ');
+  return limpo.length > 300 ? `${limpo.slice(0, 300)}…` : limpo;
+}
+
 export class Ancoragem {
   private ocupado = false;
   private readonly lotes: Lotes;
@@ -64,7 +71,7 @@ export class Ancoragem {
     this.prazoMs = prazoMs;
   }
 
-  // Um passo: confere a tx em voo (se houver) e, se não houver nenhuma esperando, envia o próximo lote.
+  // Um passo: confere a tx em voo (se houver); se não houver nenhuma, envia o próximo lote.
   // Chamadas sobrepostas (timer mais rápido que a rede) são ignoradas.
   async passo(agoraMs = Date.now()): Promise<EventoAncoragem[]> {
     if (this.ocupado) return [];
@@ -78,12 +85,15 @@ export class Ancoragem {
         try {
           ancoradoEm = await this.cadeia.confirmacao(txHash);
         } catch (erro) {
-          eventos.push({ tipo: 'falha', lote: voo, erro: (erro as Error).message });
+          eventos.push({ tipo: 'falha', lote: voo, erro: mensagemDe(erro) });
           return eventos;
         }
         if (ancoradoEm !== null) {
           this.lotes.marcarAncorado(voo.id, ancoradoEm);
           eventos.push({ tipo: 'ancorado', lote: voo, txHash, ancoradoEm });
+          // O próximo sai só no passo seguinte: logo depois do bloco, a Blockfrost ainda lista a UTxO que esta tx
+          // gastou, e a tx montada com ela é recusada (visto no teste ao vivo de 2026-12-01).
+          return eventos;
         } else if (agoraMs - (voo.enviado_em ?? agoraMs) > this.prazoMs) {
           this.lotes.desfazerEnvio(voo.id);
           eventos.push({ tipo: 'expirado', lote: voo, txHash });
@@ -101,7 +111,7 @@ export class Ancoragem {
         this.lotes.marcarEnviado(proximo.id, txHash, agoraMs);
         eventos.push({ tipo: 'enviado', lote: proximo, txHash });
       } catch (erro) {
-        eventos.push({ tipo: 'falha', lote: proximo, erro: (erro as Error).message }); // fica na fila
+        eventos.push({ tipo: 'falha', lote: proximo, erro: mensagemDe(erro) }); // fica na fila
       }
       return eventos;
     } finally {

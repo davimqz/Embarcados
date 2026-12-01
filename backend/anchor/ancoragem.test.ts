@@ -6,7 +6,7 @@ import { join } from 'node:path';
 
 import { Banco } from '../ingest/banco.ts';
 import { validar } from '../ingest/contrato.ts';
-import { Ancoragem, METADATA_LABEL, metadataDoLote, type Cadeia, type MetadataLote } from './ancoragem.ts';
+import { Ancoragem, METADATA_LABEL, mensagemDe, metadataDoLote, type Cadeia, type MetadataLote } from './ancoragem.ts';
 import { configDoAmbiente } from './cardano.ts';
 import { Lotes } from './lotes.ts';
 
@@ -89,9 +89,11 @@ test('envia um lote por vez e só manda o próximo depois do bloco', async () =>
   assert.deepEqual((await anc.passo(T0 + MIN)).map((e) => e.tipo), ['aguardando']);
   assert.equal(cadeia.enviadas.length, 1);
 
-  // Bloco chega: marca o 1 e envia o 2 no mesmo passo.
+  // Bloco chega: marca o 1 e só envia o 2 no passo seguinte.
   cadeia.blocos.set(cadeia.enviadas[0].txHash, T0 + 30_000);
-  assert.deepEqual((await anc.passo(T0 + 2 * MIN)).map((e) => e.tipo), ['ancorado', 'enviado']);
+  assert.deepEqual((await anc.passo(T0 + 2 * MIN)).map((e) => e.tipo), ['ancorado']);
+  assert.equal(cadeia.enviadas.length, 1);
+  assert.deepEqual((await anc.passo(T0 + 2 * MIN + 20_000)).map((e) => e.tipo), ['enviado']);
   const [l1, l2] = lotes().todos();
   assert.equal(l1.ancorado_em, T0 + 30_000);
   assert.equal(l2.tx_hash, cadeia.enviadas[1].txHash);
@@ -161,4 +163,12 @@ test('configuração aponta o que falta no .env', () => {
   assert.deepEqual(configDoAmbiente({}), { faltando: ['BLOCKFROST_PROJECT_ID', 'CARDANO_MNEMONICO'] });
   assert.deepEqual(configDoAmbiente({ BLOCKFROST_PROJECT_ID: 'preprodX', CARDANO_MNEMONICO: ' a b ' }),
     { blockfrostProjectId: 'preprodX', mnemonico: 'a b' });
+});
+
+test('erro que não é Error vira texto legível no evento', () => {
+  assert.equal(mensagemDe(new Error('sem saldo')), 'sem saldo');
+  assert.equal(mensagemDe('BadInputsUTxO'), 'BadInputsUTxO');
+  assert.equal(mensagemDe({ status: 400, data: 'x' }), '{"status":400,"data":"x"}');
+  assert.equal(mensagemDe(undefined), 'undefined');
+  assert.ok(mensagemDe('a'.repeat(500)).length <= 301);
 });
