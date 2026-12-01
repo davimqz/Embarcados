@@ -1,5 +1,5 @@
-// Teste de montagem: HC-SR04, DHT11, dois botões e dois LEDs.
-// Imprime no serial a cada 2 s a distância e temperatura/umidade,
+// Teste de montagem: HC-SR04, DHT11, dois termistores (NTC), dois botões e dois LEDs.
+// Imprime no serial a cada 2 s a distância, temperatura/umidade e os dois NTCs,
 // e na hora em que cada botão é apertado/solto. Enquanto um botão está
 // apertado, o LED da mesma cor fica aceso (só neste teste: no firmware do
 // silo os botões não acendem LED).
@@ -13,6 +13,16 @@
 #define PINO_AMARELO   19
 #define LED_VERMELHO   23   // LED -> resistor -> GPIO; outra perna no GND
 #define LED_AMARELO    22
+#define PINO_NTC_A     34   // ADC1, só entrada (funciona com Wi-Fi ligado)
+#define PINO_NTC_B     35   // ADC1, só entrada
+
+// NTC 10k / beta 3950 com resistor fixo de 10k (T2.8). Montagem medida na T2.8:
+// 3V3 — NTC — GPIO — 10k — GND (a tensão sobe quando o NTC esquenta).
+#define R_FIXO       10000.0f
+#define R_NOMINAL    10000.0f
+#define BETA         3950.0f
+#define T_NOMINAL_K  298.15f
+#define AMOSTRAS_NTC 16
 
 DHT dht(PINO_DHT, DHT11);
 
@@ -29,6 +39,29 @@ float lerDistanciaCm() {
   unsigned long us = pulseIn(PINO_ECHO, HIGH, 30000);  // timeout ~5 m
   if (us == 0) return -1;
   return us / 58.0f;
+}
+
+float celsius(float rNtc) {
+  return 1.0f / (1.0f / T_NOMINAL_K + logf(rNtc / R_NOMINAL) / BETA) - 273.15f;
+}
+
+// Imprime tensão e temperatura nas duas montagens possíveis do divisor:
+// a certa é a que mostra a temperatura ambiente e SOBE ao aquecer o NTC com os dedos.
+void imprimirNtc(int pino) {
+  uint32_t somaMv = 0, somaBruto = 0;
+  for (int i = 0; i < AMOSTRAS_NTC; i++) {
+    somaBruto += analogRead(pino);
+    somaMv += analogReadMilliVolts(pino);
+  }
+  uint32_t bruto = somaBruto / AMOSTRAS_NTC;
+  float v = somaMv / (float)AMOSTRAS_NTC / 1000.0f;
+  const float vcc = 3.3f;
+  Serial.printf("  |  [NTC D%d] bruto=%4lu V=%.3f", pino, (unsigned long)bruto, v);
+  // Pelo bruto: a calibração (analogReadMilliVolts) nunca devolve menos de ~0,14 V.
+  if (bruto < 20)        Serial.print(" ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND");
+  else if (bruto > 4075) Serial.print(" ~3,3 V: resistor de 10k solto ou pino no 3V3");
+  else Serial.printf(" T=%5.1f C (NTC no 3V3) / %5.1f C (NTC no GND)",
+                     celsius(R_FIXO * (vcc - v) / v), celsius(R_FIXO * v / (vcc - v)));
 }
 
 void checarBotao(int pino, int led, int &estadoAnterior, const char *nome) {
@@ -54,6 +87,9 @@ void setup() {
   pinMode(LED_AMARELO, OUTPUT);
   digitalWrite(LED_VERMELHO, LOW);
   digitalWrite(LED_AMARELO, LOW);
+  analogReadResolution(12);
+  analogSetPinAttenuation(PINO_NTC_A, ADC_11db);  // faixa até ~3,1 V
+  analogSetPinAttenuation(PINO_NTC_B, ADC_11db);
 
   // Diagnóstico do DHT: sem pull-up interno, a linha DATA em repouso tem que estar HIGH.
   pinMode(PINO_DHT, INPUT);
@@ -82,7 +118,10 @@ void loop() {
 
     float t = dht.readTemperature();
     float h = dht.readHumidity();
-    if (isnan(t) || isnan(h)) Serial.println("  |  [DHT11] falha na leitura (confira D25, 3V3, GND, pull-up)");
-    else                      Serial.printf("  |  [DHT11] %.1f C  %.1f %%\n", t, h);
+    if (isnan(t) || isnan(h)) Serial.print("  |  [DHT11] falha na leitura (confira D25, 3V3, GND, pull-up)");
+    else                      Serial.printf("  |  [DHT11] %.1f C  %.1f %%", t, h);
+    imprimirNtc(PINO_NTC_A);
+    imprimirNtc(PINO_NTC_B);
+    Serial.println();
   }
 }
