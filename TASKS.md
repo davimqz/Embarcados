@@ -304,6 +304,18 @@ Resumo e evidências: [`docs/entregas/M1/README.md`](docs/entregas/M1/README.md)
   - [ ] Na placa: aquecer o DHT11 acima de 30 °C (ou umidade > 70%) acende o LED vermelho e publica em `grupo3/alerta`
 - **Evidência:** `docs/entregas/M2/t2.10-leds.log` (monitor serial) + foto dos LEDs
 
+### T2.11 — Testar na bancada o segundo termistor (GPIO35) e a montagem completa
+- **Marco:** M2
+- **Status:** doing
+- **Responsável:** Davi
+- **Depende de:** T2.8, T2.10
+- **Descrição:** o grupo ligou um segundo NTC no GPIO35 (ADC1, só entrada, funciona com Wi-Fi), além do NTC do GPIO34. O `firmware/teste-montagem` passa a ler os dois NTCs, e assim um único upload confere todo o hardware do checkpoint: DHT11, HC-SR04, botões, LEDs e os dois NTCs. A integração dos NTCs na telemetria continua na T2.9.
+- **Critérios de aceite:**
+  - [ ] `pio run` do `teste-montagem` sem warnings
+  - [ ] NTC D34 e NTC D35 mostram temperatura ambiente plausível e cada um sobe ao ser aquecido com os dedos, sem mexer no outro
+  - [ ] DHT11, HC-SR04, botões e LEDs (D22/D23) respondendo no mesmo log
+- **Evidência:** `docs/entregas/M2/t2.11-bancada.log`
+
 ## M3 — Ingestão e persistência · tag `v0.3.0`
 
 **Critério do marco:** 100% das mensagens do M2 persistidas; testes passando.
