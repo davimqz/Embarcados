@@ -4,10 +4,11 @@
 //   - a root gravada na tabela `lotes` quando o lote fechou;
 //   - a root da metadata da transação na Cardano Preprod (label METADATA_LABEL, docs/arquitetura.md §6).
 // O lote só é íntegro se as três baterem e se a quantidade e o intervalo de ids também baterem com os da metadata.
+// Quando dá, a divergência aponta a leitura (T5.5): payload que não bate com o próprio hash, ou id apagado.
 // A cadeia é a fonte de verdade: o banco pode ter sido alterado inteiro (leituras e lotes), a transação não.
 
 import { METADATA_LABEL, mensagemDe, type MetadataLote } from './ancoragem.ts';
-import type { Lote, Lotes } from './lotes.ts';
+import type { Lote, Lotes, Recalculo } from './lotes.ts';
 
 export type Situacao =
   | 'integro'       // as roots e a quantidade batem com a metadata on-chain
@@ -19,7 +20,7 @@ export type ResultadoVerificacao = {
   lote: number;
   situacao: Situacao;
   intervalo: [number, number];
-  recalculado: { merkle_root: string | null; quantidade: number }; // a partir das leituras atuais
+  recalculado: Recalculo; // a partir das leituras atuais
   gravado: { merkle_root: string | null; quantidade: number };     // na tabela lotes, ao fechar
   onchain: MetadataLote | null;
   tx_hash: string | null;
@@ -52,6 +53,11 @@ export function lerMetadataLote(bruta: unknown): MetadataLote | string {
   };
 }
 
+function listaIds(ids: number[]): string {
+  const mostrar = ids.slice(0, 10).map((id) => `#${id}`).join(', ');
+  return ids.length > 10 ? `${mostrar} e mais ${ids.length - 10}` : mostrar;
+}
+
 // Compara o lote (gravado e recalculado) com a metadata on-chain. Função pura: base dos testes.
 export function comparar(lote: Lote, recalculado: ResultadoVerificacao['recalculado'], onchain: MetadataLote): string[] {
   const d: string[] = [];
@@ -61,6 +67,13 @@ export function comparar(lote: Lote, recalculado: ResultadoVerificacao['recalcul
   }
   if (recalculado.quantidade !== onchain.quantidade) {
     d.push(`${recalculado.quantidade} leitura(s) no banco, ${onchain.quantidade} on-chain`);
+  }
+  // Ids apagados só são certos se o intervalo estava completo quando o lote fechou (a quantidade on-chain diz isso).
+  if (onchain.quantidade === lote.ultimo_id - lote.primeiro_id + 1 && recalculado.faltando.length) {
+    d.push(`leitura(s) apagada(s): ${listaIds(recalculado.faltando)}`);
+  }
+  if (recalculado.hash_divergente.length) {
+    d.push(`payload alterado (não bate com o SHA-256 gravado): ${listaIds(recalculado.hash_divergente)}`);
   }
   if (recalculado.merkle_root !== onchain.merkle_root) d.push('root recalculada das leituras difere da on-chain');
   if (lote.merkle_root !== onchain.merkle_root) d.push('root gravada no lote difere da on-chain');

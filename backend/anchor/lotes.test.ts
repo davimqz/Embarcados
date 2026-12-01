@@ -113,7 +113,7 @@ test('lote fecha com a Merkle root dos hashes das suas leituras, em ordem de id'
   const hashes = banco.todas().filter((l) => l.id >= 1 && l.id <= 5).map((l) => l.hash);
   assert.equal(lote.merkle_root, merkleRoot(hashes));
   assert.equal(lotes.todos()[0].merkle_root, lote.merkle_root, 'gravada na tabela');
-  assert.deepEqual(lotes.recalcular(lote), { quantidade: 5, merkle_root: lote.merkle_root });
+  assert.deepEqual(lotes.recalcular(lote), { quantidade: 5, merkle_root: lote.merkle_root, hash_divergente: [], faltando: [] });
   limpar(lotes);
 });
 

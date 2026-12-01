@@ -11,7 +11,7 @@ import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import Database from 'better-sqlite3';
 
-import { ESQUEMA as ESQUEMA_LEITURAS } from '../ingest/banco.ts';
+import { ESQUEMA as ESQUEMA_LEITURAS, sha256 } from '../ingest/banco.ts';
 import { merkleRoot } from './merkle.ts';
 
 const ESQUEMA_LOTES = `
@@ -47,7 +47,15 @@ export type LimitesLote = { maxLeituras: number; maxEsperaMs: number };
 type Pendente = { id: number; recebido_em: number; hash: string };
 
 // Root recalculada a partir do que está hoje no banco, para comparar com a gravada (T5.4/T5.5).
-export type Recalculo = { quantidade: number; merkle_root: string | null };
+// `hash_divergente`: leituras cujo payload não bate mais com o SHA-256 gravado (payload editado sem refazer o hash).
+// `faltando`: ids do intervalo que não estão mais na tabela. Só quer dizer "apagada" se o intervalo estava completo
+// quando o lote fechou (quantidade = ultimo_id - primeiro_id + 1); quem decide isso é a verificação.
+export type Recalculo = {
+  quantidade: number;
+  merkle_root: string | null;
+  hash_divergente: number[];
+  faltando: number[];
+};
 
 export class Lotes {
   private readonly db: Database.Database;
@@ -125,12 +133,21 @@ export class Lotes {
     }).immediate();
   }
 
-  // Recalcula a root do intervalo do lote com as leituras que estão no banco agora.
+  // Recalcula a root do intervalo do lote com as leituras que estão no banco agora. As folhas continuam sendo a coluna
+  // `hash` (regra da T5.2); o SHA-256 de cada payload é refeito à parte para apontar a leitura editada (T5.5).
   recalcular(lote: Pick<Lote, 'primeiro_id' | 'ultimo_id'>): Recalculo {
-    const hashes = (this.db.prepare(
-      'SELECT hash FROM leituras WHERE id BETWEEN ? AND ? ORDER BY id',
-    ).all(lote.primeiro_id, lote.ultimo_id) as { hash: string }[]).map((l) => l.hash);
-    return { quantidade: hashes.length, merkle_root: hashes.length ? merkleRoot(hashes) : null };
+    const linhas = this.db.prepare(
+      'SELECT id, payload, hash FROM leituras WHERE id BETWEEN ? AND ? ORDER BY id',
+    ).all(lote.primeiro_id, lote.ultimo_id) as { id: number; payload: string; hash: string }[];
+    const presentes = new Set(linhas.map((l) => l.id));
+    const faltando: number[] = [];
+    for (let id = lote.primeiro_id; id <= lote.ultimo_id; id++) if (!presentes.has(id)) faltando.push(id);
+    return {
+      quantidade: linhas.length,
+      merkle_root: linhas.length ? merkleRoot(linhas.map((l) => l.hash)) : null,
+      hash_divergente: linhas.filter((l) => sha256(l.payload) !== l.hash).map((l) => l.id),
+      faltando,
+    };
   }
 
   // --- Ancoragem (T5.3) ---
