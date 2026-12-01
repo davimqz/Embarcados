@@ -57,8 +57,8 @@ Ficam de fora: TCRT5000 (reserva) e potenciômetro. A escotilha **abre com a mã
 | Botão saída (vermelho) | um lado / outro lado | GPIO 21 / GND (`INPUT_PULLUP`) |
 | DHT11 (módulo de 3 pinos) | `+` · `out` · `-` | 3V3 · **GPIO 25** · GND (o pull-up de 10 kΩ já vem no módulo) |
 | HC-SR04 | VCC · TRIG · ECHO · GND | **VIN (5 V)** · **GPIO 5** · divisor → **GPIO 14** · GND |
-| LED alerta (RGB) | perna R · perna mais longa (cátodo) | **GPIO 22** → 220 Ω → R · cátodo → GND · G e B sem ligação |
-| LED ventilação (RGB) | perna B (ou G) · perna mais longa (cátodo) | **GPIO 23** → 100 Ω → B · cátodo → GND · R e G sem ligação |
+| LED alerta (vermelho) | ânodo (perna longa) · cátodo (perna curta) | **GPIO 23** → 220 Ω → ânodo · cátodo → GND |
+| LED ventilação (amarelo) | ânodo (perna longa) · cátodo (perna curta) | **GPIO 22** → resistor → ânodo · cátodo → GND |
 
 **Divisor do ECHO** (o HC-SR04 responde com 5 V e o ESP32 aceita até 3,3 V):
 

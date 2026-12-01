@@ -1,6 +1,8 @@
-// Teste de montagem: HC-SR04, DHT11 e dois botões.
-// Imprime no serial a cada 1 s a distância e temperatura/umidade,
-// e na hora em que cada botão é apertado/solto.
+// Teste de montagem: HC-SR04, DHT11, dois botões e dois LEDs.
+// Imprime no serial a cada 2 s a distância e temperatura/umidade,
+// e na hora em que cada botão é apertado/solto. Enquanto um botão está
+// apertado, o LED da mesma cor fica aceso (só neste teste: no firmware do
+// silo os botões não acendem LED).
 #include <Arduino.h>
 #include <DHT.h>
 
@@ -9,6 +11,8 @@
 #define PINO_DHT       25
 #define PINO_VERMELHO  21   // botão para o GND (usa pull-up interno)
 #define PINO_AMARELO   19
+#define LED_VERMELHO   23   // LED -> resistor -> GPIO; outra perna no GND
+#define LED_AMARELO    22
 
 DHT dht(PINO_DHT, DHT11);
 
@@ -27,13 +31,14 @@ float lerDistanciaCm() {
   return us / 58.0f;
 }
 
-void checarBotao(int pino, int &estadoAnterior, const char *nome) {
+void checarBotao(int pino, int led, int &estadoAnterior, const char *nome) {
   int agora = digitalRead(pino);
   if (agora != estadoAnterior) {
     delay(20);  // debounce simples
     agora = digitalRead(pino);
     if (agora != estadoAnterior) {
       estadoAnterior = agora;
+      digitalWrite(led, agora == LOW ? HIGH : LOW);
       Serial.printf("[BOTAO] %s %s\n", nome, agora == LOW ? "APERTADO" : "solto");
     }
   }
@@ -45,6 +50,10 @@ void setup() {
   pinMode(PINO_ECHO, INPUT);
   pinMode(PINO_VERMELHO, INPUT_PULLUP);
   pinMode(PINO_AMARELO, INPUT_PULLUP);
+  pinMode(LED_VERMELHO, OUTPUT);
+  pinMode(LED_AMARELO, OUTPUT);
+  digitalWrite(LED_VERMELHO, LOW);
+  digitalWrite(LED_AMARELO, LOW);
 
   // Diagnóstico do DHT: sem pull-up interno, a linha DATA em repouso tem que estar HIGH.
   pinMode(PINO_DHT, INPUT);
@@ -61,8 +70,8 @@ void setup() {
 }
 
 void loop() {
-  checarBotao(PINO_VERMELHO, estadoVermelho, "VERMELHO (D21)");
-  checarBotao(PINO_AMARELO, estadoAmarelo, "AMARELO (D19)");
+  checarBotao(PINO_VERMELHO, LED_VERMELHO, estadoVermelho, "VERMELHO (D21)");
+  checarBotao(PINO_AMARELO, LED_AMARELO, estadoAmarelo, "AMARELO (D19)");
 
   if (millis() - ultimaLeitura >= 2000) {  // DHT11 aceita no máx. 1 leitura por segundo
     ultimaLeitura = millis();

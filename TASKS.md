@@ -3,7 +3,7 @@
 > Formato e regras em `CLAUDE.md` §4. Status: `todo | doing | review | done | blocked`.
 > Responsável `—` = ainda não atribuído; o grupo distribui.
 
-**Marco atual:** M2 — Sensoriamento (em review, aguardando o teste na placa) · M3, M4, M5 e M6 adiantados sem a placa (exceções, ver cada marco) · M0 (`v0.0.0`) e M1 (`v0.1.0`) fechados
+**Marco atual:** M2 — Sensoriamento (em review, aguardando o teste na placa; T2.9 todo) · M3, M4, M5 e M6 adiantados sem a placa (exceções, ver cada marco) · M0 (`v0.0.0`) e M1 (`v0.1.0`) fechados
 
 > **Decisões em aberto:** ver [`docs/decisoes-pendentes.md`](docs/decisoes-pendentes.md) — o que falta decidir para cada marco, com opções e recomendação.
 
@@ -262,6 +262,47 @@ Resumo e evidências: [`docs/entregas/M1/README.md`](docs/entregas/M1/README.md)
   - [x] Pinos: LED 1 R=GPIO15, G=GPIO2, B=GPIO4 · LED 2 R=GPIO26, G=GPIO32, B=GPIO33 (o R do LED 2 saiu do GPIO35, que só funciona como entrada)
   - [x] As 8 cores aparecem nos dois LEDs na placa (confirmado pelo grupo)
 - **Evidência:** pendente: foto/vídeo dos LEDs em `docs/entregas/M2/`
+
+### T2.8 — Testar na bancada o termistor no GPIO34
+- **Marco:** M2
+- **Status:** review
+- **Responsável:** Davi
+- **Depende de:** —
+- **Descrição:** programa de teste separado do firmware (env `teste-termistor` no PlatformIO) que lê o NTC no GPIO34 e imprime a leitura bruta, a tensão e a temperatura nas duas montagens possíveis do divisor, para conferir a ligação antes de integrar (T2.9). Task registrada depois de implementada.
+- **Critérios de aceite:**
+  - [x] `pio run -e teste-termistor` compila; o firmware principal não inclui `src/testes/`
+  - [x] Leitura estável em repouso (variação ≤ 0,01 V) e longe de 0 V / 3,3 V
+  - [x] Aquecer com os dedos muda a leitura e ela volta ao soltar; montagem identificada: `3V3 — NTC — GPIO34 — 10k — GND` (21,5 °C em repouso, 28,8 °C com o dedo)
+  - [ ] Temperatura do NTC a até ±2 °C do DHT11 lado a lado (confere `BETA` e `R_NOMINAL`)
+- **Evidência:** `docs/entregas/M2/t2.8-termistor.log`
+
+### T2.9 — Integrar o termistor na TaskSensores e na telemetria
+- **Marco:** M2
+- **Status:** todo
+- **Responsável:** Davi
+- **Depende de:** T2.8
+- **Descrição:** a `TaskSensores` passa a ler o NTC (GPIO34, montagem da T2.8) a cada 5 s, junto com o DHT11 e o HC-SR04, e a leitura vai num campo novo de `grupo3/telemetria`. **Decidir antes com o grupo** o papel do NTC (ex.: temperatura dentro da massa de grão, com o DHT11 no ar do silo) e o nome do campo (proposta: `temperatura_ntc`). Alerta por limiar do NTC fica fora desta task.
+- **Critérios de aceite:**
+  - [ ] Campo novo registrado em `docs/topicos-mqtt.md` (tipo número \| `null`, °C com 1 casa) **antes** do código; `docs/arquitetura.md` §2 com o GPIO34
+  - [ ] Pino, resistor fixo, R nominal e beta no `config.h` / `config.example.h`; leitura com média de amostras e `analogReadMilliVolts`
+  - [ ] NTC desconectado ou em curto (ADC perto de 0 ou de 4095) sai como `null`, sem travar a task
+  - [ ] Na placa, linha `[SENSOR]` com a temperatura do NTC; segurar o NTC sobe o valor; payload no broker com o campo novo
+  - [ ] Validador do `ingest` aceita o campo (`npm test` passando) e o simulador publica o campo; `pio run` sem warnings novos
+- **Evidência:** `docs/entregas/M2/t2.9-termistor.log` (monitor serial + mensagens do broker)
+
+### T2.10 — Trocar os pinos dos LEDs para a fiação montada
+- **Marco:** M2
+- **Status:** review
+- **Responsável:** Davi
+- **Depende de:** T2.3, T2.4
+- **Descrição:** o grupo montou um LED vermelho no GPIO 23 e um amarelo no GPIO 22 (antes estavam no 35, que só funciona como entrada, e no 32). O firmware passa a usar o 23 para o alerta e o 22 para a ventilação, para o vermelho continuar sendo o alerta. Fecha a decisão 13 de `docs/decisoes-pendentes.md`.
+- **Critérios de aceite:**
+  - [x] `LED_ALERTA_PIN` = 23 e `LED_VENTILACAO_PIN` = 22; `pio run -e esp32dev` sem warnings novos
+  - [x] `docs/arquitetura.md` §2, `docs/decisoes-pendentes.md` §13 e `hardware/esquematico/diagram.json` com a pinagem nova
+  - [ ] Bancada (`firmware/teste-montagem`): segurar o botão amarelo acende o LED amarelo (D22) e o vermelho acende o LED vermelho (D23)
+  - [ ] Na placa: comando `ligar` em `grupo3/cmd` acende o LED amarelo e `desligar` apaga
+  - [ ] Na placa: aquecer o DHT11 acima de 30 °C (ou umidade > 70%) acende o LED vermelho e publica em `grupo3/alerta`
+- **Evidência:** `docs/entregas/M2/t2.10-leds.log` (monitor serial) + foto dos LEDs
 
 ## M3 — Ingestão e persistência · tag `v0.3.0`
 
