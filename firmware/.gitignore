@@ -4,5 +4,5 @@
 .vscode/launch.json
 .vscode/ipch
 
-# Segredos (o .gitignore da raiz está apagado no working tree)
+# Segredos (repetido aqui de propósito, além do .gitignore da raiz)
 include/config.h

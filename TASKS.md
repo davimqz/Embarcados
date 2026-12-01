@@ -3,7 +3,7 @@
 > Formato e regras em `CLAUDE.md` §4. Status: `todo | doing | review | done | blocked`.
 > Responsável `—` = ainda não atribuído; o grupo distribui.
 
-**Marco atual:** M2 — Sensoriamento (T2.1–T2.6 em review, aguardando o teste na placa) · M3, M4 e M5 adiantados com simulador (exceções, ver cada marco) · M0 (`v0.0.0`) e M1 (`v0.1.0`) fechados
+**Marco atual:** M2 — Sensoriamento (em review, aguardando o teste na placa) · M3, M4, M5 e M6 adiantados sem a placa (exceções, ver cada marco) · M0 (`v0.0.0`) e M1 (`v0.1.0`) fechados
 
 > **Decisões em aberto:** ver [`docs/decisoes-pendentes.md`](docs/decisoes-pendentes.md) — o que falta decidir para cada marco, com opções e recomendação.
 
@@ -497,4 +497,62 @@ _Tasks T4.1–T4.3 a detalhar._
 
 ## M6 — Fechamento e apresentação · tag `v1.0.0`
 
-_Tasks T6.1–T6.4._
+**Critério do marco:** qualquer pessoa do grupo sobe o sistema inteiro seguindo o README; demo de 5 min ensaiada; nenhum segredo no histórico.
+
+> **Exceção à regra "não pular marco" (pedida por Davi em 2026-12-01, a referendar pelo grupo):** o M6 começa com M2
+> ainda em review (esperando a placa) e M3/M4/M5 sem tag, porque T6.1, T6.2 e T6.4 não dependem do hardware.
+> Condições:
+> - o M6 só **fecha** (tag `v1.0.0`) depois de M2–M5 fecharem;
+> - o README (T6.1), o diagrama (T6.2) e a varredura de segredos (T6.4) são **revistos** depois do teste na placa, para
+>   refletir a pinagem e o fluxo finais;
+> - a T6.3 (roteiro da demo) só começa com a placa funcionando de ponta a ponta.
+
+### T6.1 — Escrever o README final com o passo a passo de cada parte
+- **Marco:** M6
+- **Status:** todo
+- **Responsável:** —
+- **Depende de:** T5.5
+- **Descrição:** o README hoje cobre firmware e backend por cima. Ele passa a ter o passo a passo, do clone à demo: pré-requisitos (versões), `config.h` e `.env`, gravar a placa, broker, `servidor`, `anchor`, frontend, carteira Preprod e verificação. Quem nunca viu o projeto consegue subir tudo sozinho.
+- **Critérios de aceite:**
+  - [ ] Seções: pré-requisitos, configuração (`config.h`, `.env`), firmware, broker, ingest, anchor, frontend, carteira/Blockfrost, verificação/adulteração
+  - [ ] Cada comando do README foi executado num clone limpo e funciona (log salvo)
+  - [ ] Modo sem placa (simulador) e modo com placa explicados
+- **Evidência:** `docs/entregas/M6/T6.1-clone-limpo.log`
+
+### T6.2 — Desenhar o diagrama final e justificar as decisões de FreeRTOS
+- **Marco:** M6
+- **Status:** todo
+- **Responsável:** —
+- **Depende de:** T2.10
+- **Descrição:** diagrama da arquitetura como ela ficou (placa → broker → ingest/SQLite → painel e anchor → Preprod) e uma tabela com cada task do firmware: prioridade, stack, núcleo, período e o porquê. É o material que a banca cobra da disciplina.
+- **Critérios de aceite:**
+  - [ ] Diagrama em `docs/arquitetura.md` (Mermaid ou imagem versionada) batendo com o código da `main`
+  - [ ] Tabela de tasks com prioridade, stack, núcleo e justificativa, conferida com os `xTaskCreatePinnedToCore` do firmware
+  - [ ] Filas, semáforos e ISRs listados com quem produz e quem consome
+- **Evidência:** `docs/entregas/M6/T6.2-diagrama.png`
+
+### T6.3 — Escrever o roteiro da demo de 5 min e o checklist pré-apresentação
+- **Marco:** M6
+- **Status:** todo
+- **Responsável:** —
+- **Depende de:** T6.1, M2 fechado
+- **Descrição:** roteiro cronometrado (quem fala, o que aparece na tela, o que se aperta na placa) e checklist da véspera (bateria, rede, broker, saldo tADA, Blockfrost, banco limpo, plano B se a rede cair).
+- **Critérios de aceite:**
+  - [ ] Roteiro em `docs/entregas/M6/T6.3-roteiro-demo.md` cobrindo botão → painel (< 2 s), telemetria, lote ancorado no explorer e adulteração detectada
+  - [ ] Checklist com plano B para cada ponto que depende de internet
+  - [ ] Um ensaio cronometrado registrado (≤ 5 min)
+- **Evidência:** `docs/entregas/M6/T6.3-roteiro-demo.md` + vídeo do ensaio
+
+### T6.4 — Revisar segredos no histórico do git
+- **Marco:** M6
+- **Status:** done
+- **Responsável:** Davi
+- **Depende de:** —
+- **Descrição:** procurar em todos os commits (todas as branches e tags, locais e no GitHub) senha do Wi-Fi, chave da Blockfrost, mnemônico, chaves privadas e arquivos sensíveis, e deixar um script que repita a busca na véspera da apresentação.
+- **Critérios de aceite:**
+  - [x] Os valores reais de `config.h` e `backend/.env` procurados em todo o histórico, sem imprimir os valores
+  - [x] Padrões genéricos (ID Blockfrost, chave Cardano/BIP32, PEM, skey) e arquivos sensíveis commitados verificados
+  - [x] Cada achado com decisão registrada (apagar do histórico ou manter, e por quê)
+  - [x] Script reexecutável que sai com erro se achar segredo
+- **Observações:** 156 commits de todas as refs (locais e `origin/*`) em 2026-12-01. Senha do Wi-Fi, chave da Blockfrost e mnemônico nunca entraram no git; nenhum padrão de chave nem arquivo sensível commitado. Único achado: o **SSID** do Wi-Fi do M1 continua nos commits anteriores a `85046cb` (já no GitHub). Davi decidiu **não reescrever o histórico** (o SSID é transmitido pela própria rede e a senha nunca vazou; reescrever exigiria force push de tudo). `scripts/verificar-segredos.sh` repete a busca: rodar de novo na véspera da apresentação (ver exceção do M6). Sem dependência nova.
+- **Evidência:** `docs/entregas/M6/T6.4-revisao-segredos.md` + `docs/entregas/M6/T6.4-verificar-segredos.log`

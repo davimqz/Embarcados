@@ -1,0 +1,24 @@
+Commits analisados (todas as refs): 156
+
+1) Valores reais dos arquivos de configuração locais
+  senha do Wi-Fi (WIFI_PASSWORD): 0 arquivo(s)-versão, 0 mensagem(ns) de commit
+  chave da Blockfrost: 0 arquivo(s)-versão, 0 mensagem(ns) de commit
+  mnemônico (palavras 1-3): 0 arquivo(s)-versão, 0 mensagem(ns) de commit
+  mnemônico (palavras 11-13): 0 arquivo(s)-versão, 0 mensagem(ns) de commit
+  mnemônico (3 últimas): 0 arquivo(s)-versão, 0 mensagem(ns) de commit
+  SSID do Wi-Fi (aviso): 28 arquivo(s)-versão, 0 mensagem(ns) de commit
+            3 docs/entregas/M1/t1.1-modularizacao.log
+            7 docs/entregas/M1/t1.2-t1.4-json-ntp.log
+            5 docs/entregas/M1/t1.3-reconexao-lwt.log
+           13 docs/sessoes/2026-10-15-botoes-silo.md
+
+2) Padrões genéricos
+  ID de projeto Blockfrost: nada
+  chave privada Cardano/BIP32: nada
+  chave PEM: nada
+  skey em cborHex: nada
+
+3) Arquivos sensíveis que já entraram em algum commit
+  nenhum
+
+RESULTADO: nenhum segredo no histórico (o SSID, se listado, é aviso conhecido).
