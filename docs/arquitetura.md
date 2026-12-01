@@ -239,3 +239,25 @@ transação por vez**: a próxima só é montada depois de a anterior entrar num
 UTxO. Se o envio falhar (rede, Blockfrost, saldo), o lote continua na fila e é tentado de novo em 20 s. Uma transação
 que não entra em bloco em 10 minutos é dada como perdida e o lote é reenviado. Como tudo fica no SQLite, o serviço
 pode ser reiniciado no meio sem duplicar envio.
+
+### Verificação de um lote (T5.4)
+
+`GET /api/lotes/:id/verificacao` (servidor do painel) e a aba **Integridade** do frontend comparam, para um lote:
+
+| Root | De onde vem |
+|---|---|
+| recalculada | as leituras que estão **agora** na tabela `leituras`, no intervalo do lote, pela regra acima |
+| gravada | `lotes.merkle_root`, escrita quando o lote fechou |
+| on-chain | metadata do label `3003` da transação `lotes.tx_hash`, lida na Blockfrost (`/txs/{hash}/metadata`) |
+
+A transação é a fonte de verdade, porque o banco pode ser alterado inteiro (leituras **e** lotes) e ela não. O resultado é:
+
+- **íntegro:** a root recalculada e a gravada são iguais à on-chain, e a quantidade e o intervalo também batem;
+- **adulterado:** alguma dessas comparações falha, ou a transação não existe ou não tem a metadata do label `3003`
+  (o `tx_hash` do banco foi trocado). As divergências vêm listadas;
+- **não ancorado:** o lote ainda não tem transação confirmada, então não há o que comparar;
+- **indisponível:** a Blockfrost não respondeu ou falta `BLOCKFROST_PROJECT_ID`; isso não acusa adulteração.
+
+A metadata de uma transação confirmada não muda, então o servidor a guarda em memória depois da primeira leitura. A
+verificação só lê a cadeia: precisa da chave da Blockfrost, mas não da carteira (`backend/anchor/blockfrost.ts`,
+sem o Mesh SDK).

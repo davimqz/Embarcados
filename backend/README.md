@@ -9,7 +9,7 @@ checa os tipos.
 | `broker/` | Broker MQTT de desenvolvimento (aedes), para não precisar instalar o Mosquitto | T3.0 |
 | `simulador/` | Simulador da placa: publica o mesmo que o firmware do M2 | T3.0 |
 | `ingest/` | Servidor do painel (MQTT → WebSocket/REST, T4.6), validação do contrato (`contrato.ts`, T3.1), SQLite (`banco.ts`, T3.2) | T4.6, T3.1–T3.3 |
-| `anchor/` | Serviço de ancoragem: lotes de leituras (`lotes.ts`, T5.1) com Merkle root (`merkle.ts`, T5.2); Cardano Preprod na T5.3 | T5.1–T5.2 |
+| `anchor/` | Serviço de ancoragem: lotes de leituras (`lotes.ts`, T5.1) com Merkle root (`merkle.ts`, T5.2), ancoragem na Cardano Preprod (`ancoragem.ts`, `cardano.ts`, T5.3) e verificação contra a root on-chain (`verificacao.ts`, `blockfrost.ts`, T5.4) | T5.1–T5.4 |
 
 ## Como rodar
 
@@ -42,6 +42,8 @@ reconectar a cada 3 s:
 | `ws://localhost:3000/ws` | Ao conectar, manda as mensagens dos últimos 10 min (mais o último status e alerta); depois, cada mensagem nova |
 | `GET /api/mensagens?desde=&ate=&topicos=a,b` | Histórico por período (`ts` em segundos UTC; mensagem com `ts: null` usa a hora de chegada) |
 | `GET /api/saude` | Broker, conexão, linhas gravadas no SQLite, ocorrências de `seq` e painéis abertos |
+| `GET /api/lotes?limite=200` | Lotes do serviço anchor, do mais novo ao mais antigo, com o link da tx no explorer (T5.4) |
+| `GET /api/lotes/:id/verificacao` | Root recalculada do banco × root gravada × root on-chain do lote: `integro`, `adulterado`, `nao_ancorado` ou `indisponivel` (T5.4) |
 
 **Toda mensagem válida** (os cinco tópicos, inclusive `grupo3/ventilacao`) é gravada no SQLite, na tabela `leituras`:
 tópico, `device_id`, `seq`, `ts` (`null` em `grupo3/status` ou sem NTP), `recebido_em` (ms UTC da chegada), o
@@ -132,6 +134,15 @@ python anchor/conferir_roots.py dados/silo.db
 ```
 
 Para a demo, reduza os limites no `.env` (ex.: `LOTE_MAX_LEITURAS=10`, `LOTE_MAX_SEGUNDOS=60`).
+
+### Verificação dos lotes (T5.4)
+
+O `npm run servidor` serve `GET /api/lotes/:id/verificacao`, que a aba **Integridade** do frontend usa ("Verificar" em
+cada lote ou "Verificar todos"). Ele precisa só do `BLOCKFROST_PROJECT_ID` no `.env`, não do mnemônico. Sem a chave,
+os lotes ancorados aparecem como "cadeia indisponível". Regra e estados em `docs/arquitetura.md` §6.
+
+Se a porta 3000 estiver ocupada, rode o servidor em outra (`SERVIDOR_PORTA=3099`) e o frontend com
+`SERVIDOR_URL=http://localhost:3099 npm run dev`.
 
 ## O simulador e a placa
 

@@ -473,14 +473,15 @@ _Tasks T4.1–T4.3 a detalhar._
 
 ### T5.4 — Verificar um lote contra a root on-chain
 - **Marco:** M5
-- **Status:** todo
-- **Responsável:** —
+- **Status:** done
+- **Responsável:** Davi
 - **Depende de:** T5.3
 - **Descrição:** endpoint `GET /api/lotes/:id/verificacao` (e tela de integridade no frontend) que recalcula a root a partir do banco, busca a da transação na Blockfrost e compara.
 - **Critérios de aceite:**
-  - [ ] Lote íntegro: verificação positiva mostrando as duas roots e o link da tx
-  - [ ] Tela de integridade no frontend lista os lotes e verifica cada um
-- **Evidência:** `docs/entregas/M5/T5.4-verificacao-positiva-simulador.png`
+  - [x] Lote íntegro: verificação positiva mostrando as duas roots e o link da tx
+  - [x] Tela de integridade no frontend lista os lotes e verifica cada um
+- **Observações:** `backend/anchor/verificacao.ts` compara três roots (recalculada das leituras atuais, gravada no lote e a da metadata on-chain) mais a quantidade e o intervalo; resultado `integro | adulterado | nao_ancorado | indisponivel` com a lista de divergências. Blockfrost fora do ar ou sem chave dá `indisponivel`, nunca acusa adulteração; tx inexistente ou sem o label 3003 dá `adulterado` (tx_hash trocado). `anchor/blockfrost.ts` lê a metadata sem o Mesh SDK (o servidor não precisa da carteira); metadata confirmada fica em cache. Servidor ganhou `GET /api/lotes` e `GET /api/lotes/:id/verificacao`; frontend ganhou a aba **Integridade** (`#/integridade`, "Verificar" por lote e "Verificar todos", um de cada vez). `vite.config.ts` aceita `SERVIDOR_URL` (porta 3000 ocupada pelo VS Code nesta máquina). Teste ao vivo em 2026-12-01 numa cópia do banco da T5.3: os 12 lotes saíram íntegros contra a Preprod; alterando o hash de uma leitura na cópia, só o lote #5 saiu adulterado (a demonstração formal é a T5.5). Sem dependência nova. 63 testes.
+- **Evidência:** `docs/entregas/M5/T5.4-verificacao-positiva-simulador.png` + `docs/entregas/M5/T5.4-verificacao-simulador.log` + `docs/entregas/M5/T5.4-npm-test.log`
 
 ### T5.5 — Demonstrar a detecção de adulteração
 - **Marco:** M5
