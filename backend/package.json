@@ -13,10 +13,12 @@
     "simulador": "node --env-file-if-exists=.env simulador/simulador.ts",
     "servidor": "node --env-file-if-exists=.env ingest/servidor.ts",
     "anchor": "node --env-file-if-exists=.env anchor/servico.ts",
-    "test": "node --test ingest/*.test.ts anchor/*.test.ts"
+    "test": "node --test ingest/*.test.ts anchor/*.test.ts",
+    "carteira": "node --env-file-if-exists=.env anchor/carteira.ts"
   },
   "dependencies": {
     "@fastify/websocket": "^11.3.7",
+    "@meshsdk/core": "^1.9.2",
     "better-sqlite3": "^13.2.0",
     "fastify": "^5.12.8",
     "mqtt": "^5.16.1"

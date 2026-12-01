@@ -459,8 +459,8 @@ _Tasks T4.1–T4.3 a detalhar._
 
 ### T5.3 — Registrar a Merkle root na Cardano Preprod e salvar o tx_hash
 - **Marco:** M5
-- **Status:** todo
-- **Responsável:** —
+- **Status:** doing
+- **Responsável:** Davi
 - **Depende de:** T5.2
 - **Descrição:** para cada lote com root, enviar uma transação na Preprod com a root na metadata (Mesh SDK + Blockfrost, ADR 0001) e gravar `tx_hash` no lote. Precisa de chave da Blockfrost e de carteira de teste com tADA no `.env`.
 - **Critérios de aceite:**
