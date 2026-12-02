@@ -12,7 +12,7 @@
 %  - as linhas que começam com "% FATO:" NÃO aparecem no PDF; são dados do
 %    repositório para apoiar a escrita (confira antes de usar);
 %  - "% CONFERIR:" marca valor que pode mudar até a entrega (placa em teste);
-%  - o apêndice de código é gerado por docs/relatorio/montar.sh.
+%  - o apêndice de código é gerado por docs/relatorio/montar.py.
 % =====================================================================
 \documentclass[12pt]{article}
 
@@ -154,8 +154,12 @@ blockchain pública dá prova de integridade sem expor os dados.}
 \subsection{Trabalhos relacionados}
 \escrever{2 a 4 trabalhos de monitoramento de silos/armazéns ou de IoT com
 blockchain, de preferência dos anais do SBCUP e do WCAMA.}
-% Buscar em https://sol.sbc.org.br/index.php/sbcup/ e
-% https://sol.sbc.org.br/index.php/wcama e adicionar a entrada no referencias.bib.
+% Candidatos já no referencias.bib (ler antes de citar; resumo de uma linha lá):
+%   \cite{bascifti:2021}   silo com IoT, temperatura/umidade do grão, painel web;
+%   \cite{barrettino:2021} umidade do grão em silo-bolsa, gateway por satélite;
+%   \cite{monteiro:2021}   SBCUP 2021, IoT + blockchain na cadeia de agroquímicos;
+%   \cite{costa:2026}      SBCUP 2026, nó ESP32 + backend, latência medida.
+% Não foi achado no SOL um trabalho específico de silo; se o grupo achar, somar.
 
 % =====================================================================
 \section{Metodologia}
@@ -242,11 +246,19 @@ Ventoinha 120\,mm, 12\,V & -- & Ventilação do silo (fonte própria) \\
 \label{fig:silo3d}
 \end{figure}
 
-\escrever{Esquemático do circuito (figura exportada do Wokwi/Fritzing).}
-% TODO: exportar schematics/circuito/diagram.json (Wokwi) como PNG e incluir:
-% \begin{figure}[ht]\centering
-% \includegraphics[width=.8\textwidth]{figuras/circuito.png}
-% \caption{Esquemático do circuito.}\label{fig:circuito}\end{figure}
+\escrever{Comentar o esquemático (Figura~\ref{fig:circuito}): divisor do ECHO,
+pull-up interno dos botões, divisor dos NTCs no ADC1.}
+
+% Gerada por docs/relatorio/gerar_circuito.py (schemdraw), com a mesma pinagem
+% da Tabela~\ref{tab:pinagem}. O diagram.json do Wokwi está desatualizado
+% (ainda tem o LED RGB e não tem os NTCs), por isso não foi usado.
+% CONFERIR: resistor do LED amarelo (D22) não está registrado; aparece como "R".
+\begin{figure}[ht]
+\centering
+\includegraphics[width=.9\textwidth]{figuras/circuito.png}
+\caption{Esquemático do circuito do protótipo.}
+\label{fig:circuito}
+\end{figure}
 
 \subsection{Firmware}
 \escrever{Organização em módulos e o padrão ISR $\rightarrow$ semáforo
@@ -448,8 +460,8 @@ e o que os resultados mostram.}
 O código completo está no repositório público
 \url{https://github.com/davimqz/Embarcados}. Este apêndice traz o firmware e
 os módulos principais do backend.
-% Gerado por montar.sh (codigo/ + apendice-codigo.tex).
+% Gerado por montar.py (codigo/ + apendice-codigo.tex).
 \IfFileExists{apendice-codigo.tex}{\input{apendice-codigo}}{%
-  \escrever{Rodar docs/relatorio/montar.sh para gerar o apêndice.}}
+  \escrever{Rodar docs/relatorio/montar.py para gerar o apêndice.}}
 
 \end{document}
