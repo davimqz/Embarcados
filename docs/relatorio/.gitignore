@@ -1,0 +1,12 @@
+# gerados por montar.py
+codigo/
+apendice-codigo.tex
+relatorio-overleaf.zip
+# saída do LaTeX, se alguém compilar localmente
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.toc
+*.synctex.gz

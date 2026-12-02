@@ -572,3 +572,16 @@ _Tasks T4.1–T4.3 a detalhar._
   - [x] `.gitignore`, `CLAUDE.md`, `README.md`, `docs/arquitetura.md` e READMEs das pastas com os caminhos novos
 - **Observações:** feito com `git mv` (histórico preservado). Os caminhos relativos do código (`../.env`, `../dados/silo.db`, proxy do Vite) não mudaram, porque `backend/` e `frontend/` se moveram inteiros. `config.h`, `.env`, `silo.db`, `node_modules/` e `.pio/` foram junto com as pastas. Os logs de bancada da T2.11 (não commitados) ficaram num `git stash` da branch dela. Tasks já fechadas, ADRs e evidências antigas continuam com os caminhos da época (são registro histórico); o mapa acima traduz.
 - **Evidência:** `docs/entregas/M6/T6.5-estrutura.log`
+
+### T6.6 — Montar o esqueleto do relatório CSBC em LaTeX
+- **Marco:** M6
+- **Status:** review
+- **Responsável:** Davi
+- **Depende de:** —
+- **Descrição:** o enunciado pede o relatório no template SBC (introdução, metodologia, resultados, códigos em apêndice), entregue como `Projeto_Embarcados_Grupo3.pdf` até 03/12. Pela regra da disciplina, IA só revisa o texto: aqui entram só o esqueleto, as tabelas e figuras tiradas do repo, o apêndice de código e as referências; o texto corrido é do grupo.
+- **Critérios de aceite:**
+  - [ ] `docs/relatorio/` com o template SBC, seções na ordem do enunciado e marcadores `[A ESCREVER]` visíveis no PDF
+  - [ ] Tabelas (componentes e pinagem, tasks do FreeRTOS, filas e semáforos, tópicos MQTT, resultados) conferidas com o código da `main`
+  - [ ] `docs/relatorio/montar.py` copia o código do apêndice e gera o `.zip` que compila no Overleaf sem erro
+  - [ ] Seção de declaração de uso de IA presente
+- **Evidência:** `docs/relatorio/relatorio-esqueleto.pdf` (compilado no Overleaf)

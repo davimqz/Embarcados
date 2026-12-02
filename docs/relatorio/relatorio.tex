@@ -1,0 +1,455 @@
+% =====================================================================
+% Relatório técnico — Projeto Sistemas Embarcados (CESAR School) · Grupo 3
+% Template SBC (sbc-template.sty / sbc.bst). Compilar com pdfLaTeX + BibTeX.
+%
+% REGRA DA DISCIPLINA: IA só para revisão do texto. Este arquivo é só o
+% ESQUELETO: estrutura, tabelas e figuras tiradas do repositório e o apêndice
+% de código. O texto corrido de cada seção é escrito pelo grupo.
+%
+% Como usar:
+%  - cada caixa vermelha [A ESCREVER] aparece no PDF: substitua pelo texto
+%    do grupo e apague o \escrever{...};
+%  - as linhas que começam com "% FATO:" NÃO aparecem no PDF; são dados do
+%    repositório para apoiar a escrita (confira antes de usar);
+%  - "% CONFERIR:" marca valor que pode mudar até a entrega (placa em teste);
+%  - o apêndice de código é gerado por docs/relatorio/montar.sh.
+% =====================================================================
+\documentclass[12pt]{article}
+
+\usepackage{sbc-template}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[brazil]{babel}
+\usepackage{graphicx,url}
+\usepackage{booktabs,tabularx,array}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit}
+\usepackage[hidelinks]{hyperref}
+
+\sloppy
+
+% ---------- marcador de texto pendente (some quando o grupo escreve) ----------
+\newcommand{\escrever}[1]{%
+  \par\noindent\fcolorbox{red}{red!5}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
+  \small\sffamily\color{red}\textbf{[A ESCREVER]} #1}}\par}
+% versão curta, para dentro de tabela, título, autores e e-mail
+\newcommand{\pendente}[1]{{\sffamily\color{red}[#1]}}
+
+% ---------- listagens do apêndice ----------
+\lstdefinelanguage{TypeScript}{
+  morekeywords={abstract,any,as,async,await,boolean,break,case,catch,class,const,
+    continue,default,delete,do,else,enum,export,extends,false,finally,for,from,
+    function,get,if,implements,import,in,instanceof,interface,let,new,null,number,
+    of,private,protected,public,readonly,return,set,static,string,super,switch,
+    this,throw,true,try,type,typeof,undefined,var,void,while,yield},
+  sensitive=true,
+  morecomment=[l]{//},
+  morecomment=[s]{/*}{*/},
+  morestring=[b]",
+  morestring=[b]',
+  morestring=[b]`
+}
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  columns=fullflexible,
+  keepspaces=true,
+  breaklines=true,
+  breakatwhitespace=false,
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  numbersep=6pt,
+  frame=single,
+  rulecolor=\color{gray!60},
+  keywordstyle=\bfseries,
+  commentstyle=\itshape\color{gray!70!black},
+  stringstyle=\color{black!75},
+  showstringspaces=false,
+  tabsize=4,
+  extendedchars=false
+}
+
+% ---------------------------------------------------------------------
+\title{\pendente{Título do artigo}%
+  % FATO: tema = controle de lotes de um silo de grãos com ESP32 + FreeRTOS + MQTT,
+  % painel web em tempo real e integridade dos dados ancorada na Cardano (testnet Preprod).
+}
+
+% CONFERIR: nomes completos dos 5 a 7 integrantes (enunciado §8).
+\author{Davi Marques Oliveira\inst{1}, Luiz Felipe Andreto Nogueira\inst{1},
+  \pendente{demais integrantes}}
+
+\address{CESAR School -- Recife, PE -- Brasil
+  \email{\pendente{e-mails dos autores}}
+}
+
+\begin{document}
+
+\maketitle
+
+% O template pede resumo e abstract na primeira página, até 10 linhas cada.
+\begin{abstract}
+  \escrever{Abstract (em inglês, até 10 linhas): mesmo conteúdo do resumo.}
+\end{abstract}
+
+\begin{resumo}
+  \escrever{Resumo (até 10 linhas): problema, o que foi construído, como foi
+  avaliado e o principal resultado.}
+  % FATO: ESP32 DevKit V1, 5 tasks FreeRTOS, 6 tópicos MQTT, broker público
+  %   (broker.hivemq.com), backend Node.js/TypeScript (Fastify + SQLite), painel
+  %   React em tempo real via WebSocket.
+  % FATO: cada leitura recebe SHA-256; leituras viram lotes; a raiz de Merkle de
+  %   cada lote vai na metadata (label 3003) de uma transação na Cardano Preprod.
+  % FATO: 12 lotes ancorados ao vivo em 2026-12-01; adulterar 1 leitura no banco
+  %   faz a verificação daquele lote falhar e apontar a leitura (T5.5).
+  % FATO: 67 testes automatizados passando (node:test).
+\end{resumo}
+
+% =====================================================================
+\section{Introdução}
+\label{sec:introducao}
+
+\escrever{Contexto: armazenagem de grãos e por que monitorar o silo
+(temperatura, umidade, nível, entrada e saída de lotes).}
+% Sugestão: buscar dados de perda de grãos na armazenagem (Conab, Embrapa) e
+% citar com fonte. Não inventar número.
+
+\escrever{Problema: além de coletar, provar que os registros não foram
+alterados depois (rastreabilidade, auditoria, seguro, certificação).}
+
+\escrever{Objetivo geral e objetivos específicos.}
+% FATO (objetivos, pelo roadmap do CLAUDE.md):
+%  - firmware ESP32 com FreeRTOS no padrão ISR -> semáforo -> task -> fila -> task de comunicação;
+%  - telemetria e eventos por MQTT com contrato JSON (device_id, ts, seq);
+%  - ingestão validada e persistida em SQLite com SHA-256 por mensagem;
+%  - painel web em tempo real (< 2 s do botão até a tela);
+%  - ancoragem de lotes na blockchain (testnet) e verificação de adulteração.
+
+\escrever{Tema da disciplina escolhido (enunciado, seção 1) e justificativa.}
+% FATO: temas possíveis: Ciências/vida/ambiente, Tecnologias Assistivas,
+%   Elétrica, Mecânica e Desenho Técnico, Computação. O silo foi impresso em 3D.
+
+\escrever{Organização do texto: o que cada seção traz.}
+
+% =====================================================================
+\section{Fundamentação teórica}
+\label{sec:fundamentacao}
+
+\subsection{ESP32 e FreeRTOS}
+\escrever{Microcontrolador, dois núcleos, Wi-Fi; tasks, prioridades, filas,
+semáforos e ISR no FreeRTOS.}
+% Referências: \cite{espressif:esp32}, \cite{freertos:ref}, \cite{barry:freertos}.
+
+\subsection{Protocolo MQTT}
+\escrever{Publicação/assinatura, broker, QoS, retain e LWT (Last Will).}
+% Referência: \cite{oasis:mqtt311}.
+
+\subsection{Integridade com hash, árvore de Merkle e blockchain}
+\escrever{SHA-256, árvore de Merkle e por que registrar só a raiz numa
+blockchain pública dá prova de integridade sem expor os dados.}
+% Referências: \cite{nist:sha2}, \cite{merkle:1987}, \cite{nakamoto:2008},
+%   \cite{cip10}.
+
+\subsection{Trabalhos relacionados}
+\escrever{2 a 4 trabalhos de monitoramento de silos/armazéns ou de IoT com
+blockchain, de preferência dos anais do SBCUP e do WCAMA.}
+% Buscar em https://sol.sbc.org.br/index.php/sbcup/ e
+% https://sol.sbc.org.br/index.php/wcama e adicionar a entrada no referencias.bib.
+
+% =====================================================================
+\section{Metodologia}
+\label{sec:metodologia}
+
+\escrever{Processo de desenvolvimento: marcos M0--M6, tasks com critérios de
+aceite, uma branch por task, Conventional Commits, evidências por marco.
+Divisão de tarefas no grupo.}
+% FATO: marcos M0 (fundação) .. M6 (fechamento); backlog em TASKS.md;
+%   evidências em docs/entregas/M<x>/; decisões em docs/decisoes/ (ADR 0001
+%   rede blockchain, ADR 0002 dashboard).
+% FATO: repositório público https://github.com/davimqz/Embarcados
+
+\subsection{Arquitetura do sistema}
+\escrever{Descrever o fluxo da Figura~\ref{fig:arquitetura}, da placa até a
+blockchain.}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+  node distance=6mm and 8mm,
+  caixa/.style={draw, rounded corners=2pt, align=center, font=\sffamily\scriptsize,
+    minimum height=9mm, inner sep=3pt, text width=24mm},
+  seta/.style={-{Stealth[length=2mm]}, semithick},
+  rotulo/.style={font=\sffamily\tiny, align=center}
+]
+  \node[caixa] (placa) {ESP32 + FreeRTOS\\ DHT11, HC-SR04,\\ botões, LEDs};
+  \node[caixa, right=12mm of placa] (broker) {Broker MQTT\\ (HiveMQ público)};
+  \node[caixa, right=12mm of broker] (ingest) {Serviço \textit{ingest}\\ valida + SHA-256};
+  \node[caixa, below=of ingest] (banco) {SQLite\\ leituras, lotes};
+  \node[caixa, below=of broker] (painel) {Painel web\\ React (WebSocket)};
+  \node[caixa, below=of banco] (anchor) {Serviço \textit{anchor}\\ lote $\rightarrow$ raiz de Merkle};
+  \node[caixa, left=12mm of anchor] (cardano) {Cardano Preprod\\ metadata 3003\\ (via Blockfrost)};
+
+  \draw[seta] (placa) -- node[above, rotulo]{publica} (broker);
+  \draw[seta] (broker) -- node[above, rotulo]{assina} (ingest);
+  \draw[seta] (ingest) -- (banco);
+  \draw[seta] (ingest.south west) -- node[above left, rotulo]{WS /ws} (painel.north east);
+  \draw[seta] (banco) -- (anchor);
+  \draw[seta] (anchor) -- node[above, rotulo]{tx} (cardano);
+  \draw[seta, dashed] (painel.west) -| node[pos=0.25, above, rotulo]{cmd} (placa.south);
+\end{tikzpicture}
+\caption{Arquitetura do sistema.}
+\label{fig:arquitetura}
+\end{figure}
+% CONFERIR: a seta tracejada "cmd" (grupo3/cmd) depende da decisão 14 de
+%   docs/decisoes-pendentes.md (ventilação). Se o comando remoto sair do
+%   projeto, apagar a seta.
+
+\subsection{Hardware}
+\escrever{Componentes do kit usados, montagem na protoboard e o silo impresso
+em 3D (Figura~\ref{fig:silo3d}).}
+
+% CONFERIR: tabela segue as tasks T2.5/T2.8/T2.10/T2.11 (algumas ainda em review).
+\begin{table}[ht]
+\centering
+\caption{Componentes e pinagem do protótipo.}
+\label{tab:pinagem}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}l l X@{}}
+\toprule
+Componente & GPIO & Função no silo \\
+\midrule
+ESP32 DevKit V1 & -- & Controlador, Wi-Fi e MQTT \\
+DHT11 (módulo 3 pinos) & 25 & Temperatura e umidade do ar \\
+HC-SR04 & TRIG 5, ECHO 14 & Distância até o grão (nível); ECHO por divisor 5\,V $\rightarrow$ 3,3\,V \\
+Botão de entrada de lote & 19 & Interrupção (\texttt{INPUT\_PULLUP}, borda de descida) \\
+Botão de saída de lote & 21 & Interrupção (\texttt{INPUT\_PULLUP}, borda de descida) \\
+LED vermelho & 23 & Alerta por limiar de temperatura/umidade \\
+LED amarelo & 22 & Estado da ventilação \\
+Termistores NTC 10\,k$\Omega$ & 34 e 35 & Temperatura (divisor com 10\,k$\Omega$, ADC1) \\
+Ventoinha 120\,mm, 12\,V & -- & Ventilação do silo (fonte própria) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+% CONFERIR: na main hoje o alerta está no GPIO 22 e a ventilação no 23; a T2.10
+%   (em review) troca para 23/22. NTCs: teste de bancada (T2.8/T2.11); entrada
+%   na telemetria depende da T2.9.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=.55\textwidth]{figuras/silo-3d.png}
+\caption{Modelo 3D do silo com a ventoinha na base.}
+\label{fig:silo3d}
+\end{figure}
+
+\escrever{Esquemático do circuito (figura exportada do Wokwi/Fritzing).}
+% TODO: exportar schematics/circuito/diagram.json (Wokwi) como PNG e incluir:
+% \begin{figure}[ht]\centering
+% \includegraphics[width=.8\textwidth]{figuras/circuito.png}
+% \caption{Esquemático do circuito.}\label{fig:circuito}\end{figure}
+
+\subsection{Firmware}
+\escrever{Organização em módulos e o padrão ISR $\rightarrow$ semáforo
+$\rightarrow$ task $\rightarrow$ fila $\rightarrow$ task de comunicação;
+justificar prioridades, núcleos e stacks da Tabela~\ref{tab:tasks}.}
+% FATO: PlatformIO, framework Arduino, bibliotecas PubSubClient 2.8,
+%   ArduinoJson 7, DHT sensor library for ESPx 1.19.
+% FATO: ISR com IRAM_ATTR só faz xSemaphoreGiveFromISR; debounce na task
+%   (confirma 50 ms em LOW, ignora 200 ms depois, ignora os 2 s do boot).
+% FATO: Serial protegido por mutex (log_serial). Toda criação de task/fila/
+%   semáforo tem retorno checado.
+% FATO: alerta com histerese: liga acima de 30 °C ou 70 % UR, desliga abaixo
+%   de 28 °C e 65 % UR.
+% FATO: Wi-Fi/MQTT reconectam a cada 5 s; LWT "offline" em grupo3/status;
+%   horário por NTP para o campo ts.
+
+\begin{table}[ht]
+\centering
+\caption{Tasks do FreeRTOS.}
+\label{tab:tasks}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}l c c c X@{}}
+\toprule
+Task & Prioridade & Núcleo & Stack (B) & Ativação \\
+\midrule
+TaskBotaoEntrada & 2 & 1 & 3072 & Semáforo binário dado pela ISR do GPIO 19 \\
+TaskBotaoSaida & 2 & 1 & 3072 & Semáforo binário dado pela ISR do GPIO 21 \\
+TaskSensores & 1 & 1 & 4096 & Periódica, 5 s (\texttt{vTaskDelayUntil}) \\
+TaskAtuador & 1 & 1 & 3072 & Bloqueia na fila de comandos \\
+TaskComunicacao & 1 & 0 & 8192 & Laço de Wi-Fi/MQTT; esvazia as filas e publica \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{Filas e semáforos entre as tasks.}
+\label{tab:filas}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}l c X X@{}}
+\toprule
+Objeto & Tamanho & Produtor & Consumidor \\
+\midrule
+Semáforo binário (×2) & -- & ISR dos botões & TaskBotao (entrada/saída) \\
+\texttt{xFilaBotao} & 10 & TaskBotao & TaskComunicacao \\
+\texttt{xFilaTelemetria} & 12 & TaskSensores & TaskComunicacao \\
+\texttt{xFilaAlerta} & 4 & TaskSensores (limiar) & TaskComunicacao \\
+\texttt{xFilaComando} & 4 & callback MQTT (\texttt{grupo3/cmd}) & TaskAtuador \\
+\texttt{xFilaVentilacao} & 4 & TaskAtuador & TaskComunicacao \\
+Mutex do Serial & -- & todas & todas \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Comunicação MQTT}
+\escrever{Contrato de tópicos (Tabela~\ref{tab:topicos}) e regras comuns dos
+payloads.}
+% FATO: todo payload é JSON com device_id ("esp32-grupo3-" + MAC), ts (Unix,
+%   null antes do NTP) e seq (um por tópico, começa em 1 no boot). Buraco no
+%   seq = mensagem perdida; seq menor = placa reiniciou.
+% FATO: PubSubClient só publica com QoS 0; QoS 1 vale para o LWT e para a
+%   assinatura de grupo3/cmd.
+% FATO: broker de desenvolvimento local (aedes); na placa, broker.hivemq.com.
+
+\begin{table}[ht]
+\centering
+\caption{Tópicos MQTT.}
+\label{tab:topicos}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}l l c c X@{}}
+\toprule
+Tópico & Direção & QoS & Retain & Conteúdo \\
+\midrule
+\texttt{grupo3/silo/evento} & ESP32 $\rightarrow$ broker & 0 & não & Entrada ou saída de lote (botões) \\
+\texttt{grupo3/status} & ESP32/LWT $\rightarrow$ assinantes & 1 & sim & \texttt{online}/\texttt{offline} \\
+\texttt{grupo3/telemetria} & ESP32 $\rightarrow$ broker & 0 & não & Temperatura, umidade e distância a cada 5 s \\
+\texttt{grupo3/alerta} & ESP32 $\rightarrow$ broker & 0 & sim & Mudança de estado do alerta \\
+\texttt{grupo3/cmd} & backend $\rightarrow$ ESP32 & 1 & não & Comando de ventilação \\
+\texttt{grupo3/ventilacao} & ESP32 $\rightarrow$ broker & 0 & sim & Estado da ventilação \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Backend e persistência}
+\escrever{Serviço de ingestão: validação do contrato, SHA-256 do payload,
+detecção de \texttt{seq} faltante/duplicado, SQLite e API para o painel.}
+% FATO: Node.js 24 + TypeScript, Fastify + @fastify/websocket, mqtt.js,
+%   better-sqlite3, zod (validação).
+% FATO: tabela leituras guarda o payload bruto e o SHA-256 dos bytes recebidos;
+%   tabela ocorrencias_seq registra buracos, duplicatas e reinícios.
+% FATO: endpoints /ws (tempo real), /api/mensagens (histórico), /api/saude,
+%   /api/lotes e /api/lotes/:id/verificacao.
+
+\subsection{Painel web}
+\escrever{Abas de controle, dashboard, histórico e integridade
+(Figura~\ref{fig:dashboard}).}
+% FATO: Vite + React + TypeScript, Tailwind CSS, componentes no estilo
+%   shadcn/ui, gráficos com Recharts. Indicador online/offline pelo LWT e
+%   último seq. Modo demonstração com dados simulados (?dados=demo).
+
+\subsection{Camada de integridade em blockchain}
+\escrever{Lotes, raiz de Merkle, transação na Cardano Preprod e verificação.
+Justificar a escolha da rede (ADR 0001).}
+% FATO: lote fecha a cada N leituras ou T segundos (LOTE_MAX_LEITURAS /
+%   LOTE_MAX_SEGUNDOS); folhas = SHA-256 de cada leitura em ordem de id;
+%   nó = SHA-256(esq || dir); nó ímpar sobe sem duplicar.
+% FATO: 1 transação por lote, metadata label 3003 com sistema, versão, número
+%   do lote, intervalo de ids, quantidade e merkle_root; Mesh SDK + Blockfrost;
+%   custo ~0,17 tADA por transação (moeda de teste, sem valor).
+% FATO: verificação recalcula a raiz a partir do banco (refazendo o SHA-256
+%   de cada payload) e compara com a metadata lida da Blockfrost.
+% FATO: nenhum dado bruto vai on-chain, só a raiz.
+
+% =====================================================================
+\section{Resultados}
+\label{sec:resultados}
+
+\escrever{O que foi testado, como, e o que se observou (Tabela~\ref{tab:resultados}).}
+
+% CONFERIR: completar com os números do teste na placa (M2) antes de entregar.
+\begin{table}[ht]
+\centering
+\caption{Resumo das verificações realizadas.}
+\label{tab:resultados}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}X l X@{}}
+\toprule
+Verificação & Data & Resultado \\
+\midrule
+Pinagem na bancada (DHT11, HC-SR04, botões) & 2026-11-19 & Todos responderam (\texttt{teste-montagem}) \\
+Firmware na placa publicando no broker & 2026-11-19 & Telemetria recebida em \texttt{broker.hivemq.com} \\
+Reconexão Wi-Fi/MQTT e LWT (M1) & 2026-10-20 & Reconecta sem reset; \texttt{offline} visível no broker \\
+Testes automatizados do backend & 2026-12-01 & 67 de 67 passando \\
+Ancoragem na Cardano Preprod & 2026-12-01 & 12 lotes ancorados; tx confirmada em 25 s \\
+Verificação de lote íntegro & 2026-12-01 & Raiz local igual à on-chain \\
+Adulteração de 1 payload / exclusão de 1 leitura & 2026-12-01 & Só o lote afetado reprovado; leitura apontada \\
+Telemetria contínua sem buracos de \texttt{seq} (10 min) & \pendente{data} & \pendente{resultado} \\
+Botão $\rightarrow$ painel em menos de 2 s & \pendente{data} & \pendente{tempo medido} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+% FATO: lote #1 em
+%   https://preprod.cardanoscan.io/transaction/78109c3efceebf1abf08f1805632d843792162dadf8f4d06af4cfa993602c74a
+%   bloco 5477854, taxa 0,173157 tADA, merkle_root 9894d820...9babf2.
+% FATO: os testes de ancoragem/adulteração usaram dados do simulador da placa
+%   (backend/simulador); dizer isso no texto.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=.9\textwidth]{figuras/dashboard.png}
+\caption{Painel web, aba Dashboard.}
+\label{fig:dashboard}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=.48\textwidth]{figuras/verificacao-positiva.png}\hfill
+\includegraphics[width=.48\textwidth]{figuras/verificacao-negativa.png}
+\caption{Verificação de integridade: lote íntegro (esquerda) e lote com uma
+leitura adulterada (direita).}
+\label{fig:verificacao}
+\end{figure}
+
+\escrever{Discussão: limitações (ex.: broker público sem TLS, QoS 0 na
+publicação, sensores de baixo custo, testes de blockchain com dados simulados)
+e o que os resultados mostram.}
+
+% =====================================================================
+\section{Considerações finais}
+\label{sec:conclusao}
+
+\escrever{Conclusão: objetivos atingidos e contribuição.}
+
+\escrever{Trabalhos futuros.}
+% Ideias já levantadas no projeto: alertas por mensageiro (bônus do enunciado),
+%   IPv6, TLS no broker, integrar os NTCs na telemetria (T2.9), ancorar lotes
+%   da placa real.
+
+% =====================================================================
+\section*{Declaração de uso de Inteligência Artificial}
+% Obrigatória pelo enunciado (seção 5). O grupo redige e confere com o que
+% foi de fato feito. Fatos para a declaração: a ferramenta montou a
+% estrutura LaTeX, as tabelas e figuras a partir do repositório e o apêndice
+% de código; a revisão do texto, se usada, também entra aqui.
+\escrever{Declarar a ferramenta usada, para quê e em quais partes.}
+
+% \nocite{*} lista todas as entradas do .bib mesmo sem \cite no texto. Quando o
+% grupo citar as fontes com \cite{...}, apagar esta linha e as não citadas.
+\nocite{*}
+\bibliographystyle{sbc}
+\bibliography{referencias}
+
+% =====================================================================
+\clearpage
+\appendix
+\section{Códigos-fonte}
+\label{ap:codigo}
+
+O código completo está no repositório público
+\url{https://github.com/davimqz/Embarcados}. Este apêndice traz o firmware e
+os módulos principais do backend.
+% Gerado por montar.sh (codigo/ + apendice-codigo.tex).
+\IfFileExists{apendice-codigo.tex}{\input{apendice-codigo}}{%
+  \escrever{Rodar docs/relatorio/montar.sh para gerar o apêndice.}}
+
+\end{document}
