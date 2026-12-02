@@ -14,7 +14,7 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   // App local (ADR 0002 / decisão 7): o bundle único de ~190 kB gzip, quase todo do Recharts, não justifica code-splitting.
   build: { chunkSizeWarningLimit: 800 },
-  // Servidor do painel (backend/ingest/servidor.ts, T4.6): WebSocket em /ws e REST em /api.
+  // Servidor do painel (applications/backend/ingest/servidor.ts, T4.6): WebSocket em /ws e REST em /api.
   server: { proxy: PROXY },
   preview: { proxy: PROXY },
   resolve: {

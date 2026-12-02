@@ -25,10 +25,10 @@ Broker ──► Ingestão (valida + SQLite) ──► Ancoragem (Merkle root �
 
 | Pasta | Conteúdo |
 |---|---|
-| `firmware/` | Projeto PlatformIO do ESP32 |
-| `backend/ingest/` | Serviço que assina o broker, valida e persiste em SQLite |
-| `backend/anchor/` | Serviço que agrupa leituras em lotes e ancora a Merkle root on-chain |
-| `frontend/` | App web: controle, dashboard e histórico (Vite + React + TS) |
+| `esp32-esp8266/` | Projeto PlatformIO do ESP32 |
+| `applications/backend/ingest/` | Serviço que assina o broker, valida e persiste em SQLite |
+| `applications/backend/anchor/` | Serviço que agrupa leituras em lotes e ancora a Merkle root on-chain |
+| `applications/frontend/` | App web: controle, dashboard e histórico (Vite + React + TS) |
 | `scripts/` | Utilitários do repositório (ex.: `verificar-segredos.sh`, rodar antes de cada push importante) |
 | `docs/arquitetura.md` | Arquitetura e decisões de FreeRTOS |
 | `docs/topicos-mqtt.md` | Contrato de tópicos e payloads |

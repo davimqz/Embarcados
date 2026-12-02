@@ -1,5 +1,5 @@
 # --- Segredos (CLAUDE.md §3.1) ---
-firmware/include/config.h
+esp32-esp8266/include/config.h
 .env
 .env.*
 !.env.example

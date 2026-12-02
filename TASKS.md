@@ -556,3 +556,19 @@ _Tasks T4.1–T4.3 a detalhar._
   - [x] Script reexecutável que sai com erro se achar segredo
 - **Observações:** 156 commits de todas as refs (locais e `origin/*`) em 2026-12-01. Senha do Wi-Fi, chave da Blockfrost e mnemônico nunca entraram no git; nenhum padrão de chave nem arquivo sensível commitado. Único achado: o **SSID** do Wi-Fi do M1 continua nos commits anteriores a `85046cb` (já no GitHub). Davi decidiu **não reescrever o histórico** (o SSID é transmitido pela própria rede e a senha nunca vazou; reescrever exigiria force push de tudo). `scripts/verificar-segredos.sh` repete a busca: rodar de novo na véspera da apresentação (ver exceção do M6). Sem dependência nova.
 - **Evidência:** `docs/entregas/M6/T6.4-revisao-segredos.md` + `docs/entregas/M6/T6.4-verificar-segredos.log`
+
+### T6.5 — Reorganizar as pastas na estrutura exigida pelo enunciado
+- **Marco:** M6
+- **Status:** done
+- **Responsável:** Davi
+- **Depende de:** —
+- **Descrição:** o enunciado (seção 6) exige `README.md`, `/docs`, `/applications`, `/esp32-esp8266` e `/schematics`, e a falta delas tira nota em "GitHub (Organização)". Mover as pastas com `git mv` (histórico preservado) e corrigir os caminhos nos docs vivos, scripts e comentários.
+- **Mapa:** `firmware/` → `esp32-esp8266/` · `backend/` → `applications/backend/` · `frontend/` → `applications/frontend/` · `hardware/esquematico/` → `schematics/circuito/` · `hardware/silo-3d/` → `schematics/silo-3d/`
+- **Critérios de aceite:**
+  - [x] As cinco entradas do enunciado existem na raiz e `firmware/`, `backend/`, `frontend/` e `hardware/` não existem mais
+  - [x] `pio run` passa em `esp32-esp8266/` e em `esp32-esp8266/teste-montagem/`
+  - [x] `npm test` passa em `applications/backend/` e `npm run build` em `applications/frontend/`
+  - [x] `scripts/verificar-segredos.sh` acha o `config.h` e o `.env` nos caminhos novos e passa
+  - [x] `.gitignore`, `CLAUDE.md`, `README.md`, `docs/arquitetura.md` e READMEs das pastas com os caminhos novos
+- **Observações:** feito com `git mv` (histórico preservado). Os caminhos relativos do código (`../.env`, `../dados/silo.db`, proxy do Vite) não mudaram, porque `backend/` e `frontend/` se moveram inteiros. `config.h`, `.env`, `silo.db`, `node_modules/` e `.pio/` foram junto com as pastas. Os logs de bancada da T2.11 (não commitados) ficaram num `git stash` da branch dela. Tasks já fechadas, ADRs e evidências antigas continuam com os caminhos da época (são registro histórico); o mapa acima traduz.
+- **Evidência:** `docs/entregas/M6/T6.5-estrutura.log`

@@ -1,4 +1,4 @@
-// Fonte real (T4.6): mensagens da placa pelo servidor do backend (backend/ingest/servidor.ts).
+// Fonte real (T4.6): mensagens da placa pelo servidor do backend (applications/backend/ingest/servidor.ts).
 // /ws e /api passam pelo proxy do Vite (vite.config.ts) até o servidor em localhost:3000.
 import type { FonteDados, Mensagem, Topico } from "./tipos";
 

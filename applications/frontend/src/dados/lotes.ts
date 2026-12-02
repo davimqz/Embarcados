@@ -1,5 +1,5 @@
 // Lotes ancorados na Cardano Preprod e a verificação de cada um (T5.4).
-// REST do servidor do painel (backend/ingest/servidor.ts), pelo proxy do Vite: /api/lotes e /api/lotes/:id/verificacao.
+// REST do servidor do painel (applications/backend/ingest/servidor.ts), pelo proxy do Vite: /api/lotes e /api/lotes/:id/verificacao.
 
 export type Lote = {
   id: number;

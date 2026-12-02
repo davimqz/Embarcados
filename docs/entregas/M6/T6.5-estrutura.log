@@ -1,0 +1,59 @@
+# T6.5 — verificação da estrutura nova (2026-12-02T13:21Z)
+
+## raiz
+applications/
+CLAUDE.md
+docs/
+esp32-esp8266/
+README.md
+schematics/
+scripts/
+TASKS.md
+
+ok: firmware/ não existe
+ok: backend/ não existe
+ok: frontend/ não existe
+ok: hardware/ não existe
+
+## pio run (esp32-esp8266)
+========================= [SUCCESS] Took 31.13 seconds =========================
+
+Environment    Status    Duration
+-------------  --------  ------------
+esp32dev       SUCCESS   00:00:31.125
+========================= 1 succeeded in 00:00:31.125 =========================
+
+## pio run (esp32-esp8266/teste-montagem)
+Creating esp32 image...
+Merged 2 ELF sections
+Successfully created esp32 image.
+========================= [SUCCESS] Took 16.75 seconds =========================
+
+## npm test (applications/backend)
+✔ ocorrência é gravada em ocorrencias_seq (1.3777ms)
+ℹ tests 67
+ℹ suites 0
+ℹ pass 67
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7577.4512
+
+## npm run build (applications/frontend)
+dist/index.html                   0.64 kB │ gzip:   0.40 kB
+dist/assets/index-Ds0rBqHe.css   26.94 kB │ gzip:   5.92 kB
+dist/assets/index-DbG6QJIN.js   730.85 kB │ gzip: 214.87 kB
+
+[32m✓ built in 1.15s[39m
+
+## scripts/verificar-segredos.sh
+  chave privada Cardano/BIP32: nada
+  chave PEM: nada
+  skey em cborHex: nada
+
+3) Arquivos sensíveis que já entraram em algum commit
+  nenhum
+
+RESULTADO: nenhum segredo no histórico (o SSID, se listado, é aviso conhecido).
+saída: 0

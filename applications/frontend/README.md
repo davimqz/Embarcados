@@ -3,7 +3,7 @@
 Aplicação web do monitoramento do silo (ADR 0002): Vite + React + TypeScript, Tailwind CSS com os tokens do design
 system, componentes no estilo shadcn/ui e gráficos com Recharts. A pasta se chamava `dashboard/` até a T4.5.
 
-> **Fonte padrão: a placa real** (T4.6), pelo servidor do backend (`backend/ingest/servidor.ts`), via WebSocket em
+> **Fonte padrão: a placa real** (T4.6), pelo servidor do backend (`applications/backend/ingest/servidor.ts`), via WebSocket em
 > `/ws` e REST em `/api`. O Vite repassa os dois para `localhost:3000` (`vite.config.ts`). Com `?dados=demo`, a
 > classe `FonteSimulada` (`src/dados/fonteSimulada.ts`) gera no navegador as mesmas mensagens do contrato
 > [`docs/topicos-mqtt.md`](../docs/topicos-mqtt.md), e o topo da tela mostra o selo **Simulado**.
@@ -11,7 +11,7 @@ system, componentes no estilo shadcn/ui e gráficos com Recharts. A pasta se cha
 ## Como rodar
 
 ```bash
-# terminal 1: servidor do painel (ver backend/README.md; .env com o broker da placa)
+# terminal 1: servidor do painel (ver applications/backend/README.md; .env com o broker da placa)
 cd backend && npm install && npm run servidor
 
 # terminal 2: frontend

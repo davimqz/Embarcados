@@ -1,6 +1,6 @@
 # Recalcula, fora do Node, o SHA-256 de cada payload e a Merkle root de cada lote (regra da T5.2, em
 # docs/arquitetura.md) e compara com o que está gravado no banco. Só usa a biblioteca padrão do Python.
-# Uso: python backend/anchor/conferir_roots.py backend/dados/silo.db
+# Uso: python applications/backend/anchor/conferir_roots.py applications/backend/dados/silo.db
 import hashlib, sqlite3, sys
 db = sqlite3.connect(sys.argv[1])
 def raiz(folhas):
