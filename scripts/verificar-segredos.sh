@@ -3,7 +3,7 @@
 #
 # Uso (na raiz do repositório, no Git Bash): bash scripts/verificar-segredos.sh
 #
-# 1. Lê os valores reais de firmware/include/config.h e backend/.env (que ficam fora do git)
+# 1. Lê os valores reais de esp32-esp8266/include/config.h e applications/backend/.env (que ficam fora do git)
 #    e procura cada um em todos os commits. Os valores nunca são impressos: só a contagem e os arquivos.
 # 2. Procura padrões genéricos (ID da Blockfrost, chave privada Cardano/BIP32, PEM, skey em cborHex).
 # 3. Lista os arquivos sensíveis (config.h, .env, chaves, .db) que já entraram em algum commit.
@@ -36,8 +36,8 @@ relatar() { # nome, valor, grave(1/0)
   if [ "$((n + msgs))" -gt 0 ] && [ "$grave" = 1 ]; then falhou=1; fi
 }
 
-valor_define() { grep -E "#define $1" firmware/include/config.h 2>/dev/null | sed -E 's/.*"(.*)".*/\1/'; }
-valor_env() { grep -E "^$1=" backend/.env 2>/dev/null | cut -d= -f2- | tr -d '"\r'; }
+valor_define() { grep -E "#define $1" esp32-esp8266/include/config.h 2>/dev/null | sed -E 's/.*"(.*)".*/\1/'; }
+valor_env() { grep -E "^$1=" applications/backend/.env 2>/dev/null | cut -d= -f2- | tr -d '"\r'; }
 
 echo
 echo "1) Valores reais dos arquivos de configuração locais"

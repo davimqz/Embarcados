@@ -74,8 +74,8 @@ O VIN só tem 5 V com a placa ligada pelo USB. Todos os GND são comuns.
 Pinos a evitar: 0, 2, 5, 12 e 15 (boot), 6–11 (flash), 1 e 3 (Serial), 34–39 (só entrada).
 O GPIO 5 é exceção aceita: o TRIG do HC-SR04 é entrada de alta impedância e não muda o nível do pino no boot.
 
-Pinagem conferida na placa em 2026-11-19 com `firmware/teste-montagem/` (botões, DHT11 e HC-SR04 respondendo).
-O esquemático do Wokwi fica em `hardware/esquematico/diagram.json` (o Wokwi não tem DHT11; o desenho usa o DHT22, que tem a mesma pinagem).
+Pinagem conferida na placa em 2026-11-19 com `esp32-esp8266/teste-montagem/` (botões, DHT11 e HC-SR04 respondendo).
+O esquemático do Wokwi fica em `schematics/circuito/diagram.json` (o Wokwi não tem DHT11; o desenho usa o DHT22, que tem a mesma pinagem).
 
 ## 3. Medidas para a impressão 3D
 
@@ -97,7 +97,7 @@ O esquemático do Wokwi fica em `hardware/esquematico/diagram.json` (o Wokwi nã
 
 ### Restrições do silo
 
-Modelo pronto em [`hardware/silo-3d/`](../hardware/silo-3d/) (T0.7): STLs, script paramétrico e instruções de
+Modelo pronto em [`schematics/silo-3d/`](../schematics/silo-3d/) (T0.7): STLs, script paramétrico e instruções de
 impressão e montagem.
 
 - **Volume da impressora: 12 × 12 × 12 cm.** O silo foi dividido em peças que cabem nesse cubo:
@@ -171,7 +171,7 @@ Detalhes e exemplos em [`topicos-mqtt.md`](topicos-mqtt.md).
 
 ## 6. Integridade dos dados (M5)
 
-O serviço `anchor` (`backend/anchor/`) lê a tabela `leituras` do SQLite e agrupa as leituras em **lotes**: intervalos
+O serviço `anchor` (`applications/backend/anchor/`) lê a tabela `leituras` do SQLite e agrupa as leituras em **lotes**: intervalos
 contínuos de `id`, fechados a cada 50 leituras ou 5 minutos, o que vier primeiro (T5.1, decisão 9). Cada lote recebe
 uma **Merkle root**, que é o único dado que vai para a Cardano Preprod (T5.3, ADR 0001).
 
@@ -198,13 +198,13 @@ Qualquer pessoa com o banco consegue recalcular a root de um lote seguindo esta 
 ```
 
 A tabela `lotes` guarda também a **quantidade** de leituras, para que uma leitura apagada apareça na verificação
-mesmo que o intervalo de ids continue o mesmo. A implementação está em `backend/anchor/merkle.ts`. O script
-`backend/anchor/conferir_roots.py` recalcula todas as roots só com a biblioteca padrão do Python, sem depender do
+mesmo que o intervalo de ids continue o mesmo. A implementação está em `applications/backend/anchor/merkle.ts`. O script
+`applications/backend/anchor/conferir_roots.py` recalcula todas as roots só com a biblioteca padrão do Python, sem depender do
 código do backend.
 
 ### Ancoragem na Cardano Preprod (T5.3)
 
-Cada lote com root vira **uma transação** na Preprod, enviada pelo serviço `anchor` (`backend/anchor/ancoragem.ts`
+Cada lote com root vira **uma transação** na Preprod, enviada pelo serviço `anchor` (`applications/backend/anchor/ancoragem.ts`
 e `cardano.ts`, Mesh SDK + Blockfrost) com a carteira de teste do `.env` (`npm run carteira`). A transação só devolve
 o troco para a própria carteira; o que importa é a **metadata**, no label `3003`:
 
@@ -274,5 +274,5 @@ cadeia guarda só a root, não as folhas.
 | `tx_hash` trocado | a tx não existe ou não tem a metadata do label `3003` |
 
 A metadata de uma transação confirmada não muda, então o servidor a guarda em memória depois da primeira leitura. A
-verificação só lê a cadeia: precisa da chave da Blockfrost, mas não da carteira (`backend/anchor/blockfrost.ts`,
+verificação só lê a cadeia: precisa da chave da Blockfrost, mas não da carteira (`applications/backend/anchor/blockfrost.ts`,
 sem o Mesh SDK).

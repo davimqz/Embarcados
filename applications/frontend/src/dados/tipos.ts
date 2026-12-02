@@ -46,7 +46,7 @@ export type Topico = Mensagem["topico"];
 
 /**
  * Fonte de dados do dashboard. Hoje: simulada no navegador (fonteSimulada).
- * No M4 real: WebSocket + REST do backend/ingest, com a mesma interface.
+ * No M4 real: WebSocket + REST do applications/backend/ingest, com a mesma interface.
  */
 export interface FonteDados {
   /** Histórico inicial (T4.4 virá do SQLite). */

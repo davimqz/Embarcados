@@ -1,6 +1,6 @@
 // Carteira de teste da Cardano Preprod usada pelo serviço anchor (T5.3).
 //
-//   npm run carteira -- --nova   gera um mnemônico de 24 palavras e grava em backend/.env (CARDANO_MNEMONICO)
+//   npm run carteira -- --nova   gera um mnemônico de 24 palavras e grava em applications/backend/.env (CARDANO_MNEMONICO)
 //   npm run carteira             mostra o endereço e, com BLOCKFROST_PROJECT_ID, o saldo em tADA
 //
 // O mnemônico nunca é impresso: vai direto para o .env, que está no .gitignore (CLAUDE.md §3.1).
@@ -36,7 +36,7 @@ async function gerarNova(): Promise<void> {
     CAMINHO_ENV,
     `${quebra}\n# Carteira de teste da Preprod (npm run carteira -- --nova). NUNCA commitar.\nCARDANO_MNEMONICO="${palavras.join(" ")}"\n`,
   );
-  console.log("[CARTEIRA] mnemônico de 24 palavras gravado em backend/.env (CARDANO_MNEMONICO)");
+  console.log("[CARTEIRA] mnemônico de 24 palavras gravado em applications/backend/.env (CARDANO_MNEMONICO)");
   console.log(`[CARTEIRA] endereço Preprod: ${await enderecoDe(palavras)}`);
   console.log("[CARTEIRA] próximo passo: pedir tADA no faucet da Preprod para esse endereço");
 }

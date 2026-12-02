@@ -4,7 +4,7 @@
 import { TOPICOS } from '../comum/config.ts';
 import { validar, type Payload } from './contrato.ts';
 
-// Tópicos que o frontend entende (frontend/src/dados/tipos.ts). grupo3/ventilacao saiu da interface na T4.5.
+// Tópicos que o frontend entende (applications/frontend/src/dados/tipos.ts). grupo3/ventilacao saiu da interface na T4.5.
 export const TOPICOS_PAINEL = [TOPICOS.status, TOPICOS.telemetria, TOPICOS.evento, TOPICOS.alerta] as const;
 export type TopicoPainel = (typeof TOPICOS_PAINEL)[number];
 

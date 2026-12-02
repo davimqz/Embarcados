@@ -15,7 +15,7 @@
 - **Rede blockchain:** **Cardano Preprod** (ADR 0001) — nunca mainnet.
 
 ### Ponto de partida
-Já existe uma base funcional da Atividade Prática 02 (`firmware/src/main.cpp`): ISR de botão com debounce → semáforo binário → TaskBotao → fila (10 ints) → TaskComunicacao (Wi-Fi + MQTT) publicando em `/botao/status`. **Essa arquitetura (ISR → semáforo → task → fila → task de comunicação) é o padrão do projeto e deve ser preservada e estendida, não reescrita.**
+Já existe uma base funcional da Atividade Prática 02 (hoje `esp32-esp8266/src/main.cpp`): ISR de botão com debounce → semáforo binário → TaskBotao → fila (10 ints) → TaskComunicacao (Wi-Fi + MQTT) publicando em `/botao/status`. **Essa arquitetura (ISR → semáforo → task → fila → task de comunicação) é o padrão do projeto e deve ser preservada e estendida, não reescrita.**
 
 ---
 
@@ -46,6 +46,8 @@ Já existe uma base funcional da Atividade Prática 02 (`firmware/src/main.cpp`)
 | Blockchain | Cardano Preprod · Mesh SDK · Blockfrost; Merkle root na metadata da tx (ADR 0001) |
 
 ### Estrutura do repositório
+Segue a estrutura exigida pelo enunciado da disciplina (seção 6), adotada na T6.5. Até a T6.5 as pastas eram
+`firmware/`, `backend/`, `frontend/` e `hardware/`; tasks fechadas e evidências antigas usam esses nomes.
 ```
 /
 ├── CLAUDE.md
@@ -54,15 +56,17 @@ Já existe uma base funcional da Atividade Prática 02 (`firmware/src/main.cpp`)
 │   ├── arquitetura.md
 │   ├── decisoes/            # ADRs: 0001-rede-blockchain.md, ...
 │   ├── topicos-mqtt.md      # contrato de tópicos e payloads
+│   ├── relatorio/           # relatório CSBC (LaTeX) e o PDF entregue
 │   └── entregas/            # evidências por marco (prints, vídeos, logs)
-├── firmware/                # projeto PlatformIO
+├── esp32-esp8266/           # firmware: projeto PlatformIO (antes firmware/)
 │   ├── platformio.ini
 │   ├── include/config.example.h
 │   └── src/
-├── backend/
-│   ├── ingest/
-│   └── anchor/
-├── frontend/                # app web (dashboard): Vite + React + TS
+├── applications/
+│   ├── backend/             # ingest/ e anchor/ (antes backend/)
+│   └── frontend/            # app web (dashboard): Vite + React + TS (antes frontend/)
+├── schematics/              # circuito/ (Wokwi) e silo-3d/ (antes hardware/)
+├── scripts/
 └── TASKS.md                 # backlog vivo (ver seção 4)
 ```
 

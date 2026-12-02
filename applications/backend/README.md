@@ -48,7 +48,7 @@ reconectar a cada 3 s:
 **Toda mensagem válida** (os cinco tópicos, inclusive `grupo3/ventilacao`) é gravada no SQLite, na tabela `leituras`:
 tópico, `device_id`, `seq`, `ts` (`null` em `grupo3/status` ou sem NTP), `recebido_em` (ms UTC da chegada), o
 **payload bruto** exatamente como veio do broker e o **SHA-256** desses bytes (base da Merkle root do M5). O banco
-(`backend/dados/silo.db`, ou `BANCO_CAMINHO` no `.env`) é criado sozinho na primeira execução e fica fora do git.
+(`applications/backend/dados/silo.db`, ou `BANCO_CAMINHO` no `.env`) é criado sozinho na primeira execução e fica fora do git.
 Mensagens rejeitadas pelo contrato não são gravadas.
 
 O **`seq`** de cada placa e tópico é conferido com o anterior (`ingest/sequencia.ts`). Cada ocorrência sai no log com
