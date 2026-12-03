@@ -5,7 +5,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/queue.h"
 
-#define LED_VENTILACAO_PIN 23  // canal azul ou verde do LED RGB, com 100 Ω (docs/arquitetura.md §2)
+#define LED_VENTILACAO_PIN 22  // LED amarelo (docs/arquitetura.md §2)
 
 #define FILA_COMANDO_TAMANHO 4
 #define FILA_VENTILACAO_TAMANHO 4

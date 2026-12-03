@@ -236,7 +236,7 @@ descreve outro produto (com o nome e a marca dele). Se ele for de uso restrito, 
 
 ---
 
-## 13. Função e pinos dos dois LEDs RGB 🟡
+## 13. Função e pinos dos dois LEDs RGB ✅
 
 O firmware acende o LED de alerta no GPIO 22 e o LED da ventilação no GPIO 23, que era a montagem antiga, com um LED.
 A montagem nova, testada na T2.6, tem **dois LEDs RGB**: LED 1 em R=15, G=2, B=4 e LED 2 em R=26, G=32, B=33.
@@ -245,6 +245,9 @@ Se a placa for gravada como está, os sensores e os botões funcionam, mas os LE
 **Falta decidir:** o que cada LED (e cada cor) indica, por exemplo LED 1 vermelho = alerta de clima.
 **Depois disso:** trocar `LED_ALERTA_PIN` (`esp32-esp8266/include/alerta.h`) e `LED_VENTILACAO_PIN`
 (`esp32-esp8266/include/atuador.h`) e atualizar `docs/arquitetura.md`. Isso dá para fazer sem a placa; testar, só com ela.
+
+**Decisão (2026-11-26, montagem do grupo):** dois LEDs comuns no lugar dos RGB. **Vermelho no GPIO 23 = alerta** de
+clima · **amarelo no GPIO 22 = ventilação** (comando remoto). Aplicado na T2.10.
 
 ## 14. Ventilação 🟡
 

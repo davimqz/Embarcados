@@ -1,0 +1,30 @@
+# T2.8 — teste de bancada do termistor (NTC) no GPIO34 · 2026-11-26
+# pio run -e teste-termistor -t upload ; pio device monitor -e teste-termistor
+# Sala com ar-condicionado. Repouso -> termistor apertado entre os dedos -> solto.
+# Conclusão: a tensão SOBE ao aquecer, logo a montagem é 3V3 — NTC — GPIO34 — 10k — GND
+# (coluna "NTC no 3V3"): 21,5 °C em repouso, 28,8 °C com o dedo, voltando ao soltar.
+
+## Repouso
+[TERMISTOR] teste de bancada no GPIO34
+[TERMISTOR] bruto=1649  V=1.523  | NTC no GND: R=  8567 ohm T= 28.5 C  | NTC no 3V3: R= 11672 ohm T= 21.6 C
+[TERMISTOR] bruto=1648  V=1.518  | NTC no GND: R=  8523 ohm T= 28.6 C  | NTC no 3V3: R= 11733 ohm T= 21.4 C
+[TERMISTOR] bruto=1648  V=1.523  | NTC no GND: R=  8574 ohm T= 28.5 C  | NTC no 3V3: R= 11663 ohm T= 21.6 C
+[TERMISTOR] bruto=1652  V=1.521  | NTC no GND: R=  8546 ohm T= 28.6 C  | NTC no 3V3: R= 11701 ohm T= 21.5 C
+[TERMISTOR] bruto=1647  V=1.522  | NTC no GND: R=  8560 ohm T= 28.5 C  | NTC no 3V3: R= 11682 ohm T= 21.5 C
+
+## Aquecendo com os dedos e soltando
+[TERMISTOR] bruto=1659  V=1.528  | NTC no GND: R=  8628 ohm T= 28.4 C  | NTC no 3V3: R= 11590 ohm T= 21.7 C
+[TERMISTOR] bruto=1655  V=1.527  | NTC no GND: R=  8614 ohm T= 28.4 C  | NTC no 3V3: R= 11608 ohm T= 21.7 C
+[TERMISTOR] bruto=1654  V=1.522  | NTC no GND: R=  8560 ohm T= 28.5 C  | NTC no 3V3: R= 11683 ohm T= 21.5 C
+[TERMISTOR] bruto=1719  V=1.580  | NTC no GND: R=  9189 ohm T= 26.9 C  | NTC no 3V3: R= 10883 ohm T= 23.1 C
+[TERMISTOR] bruto=1818  V=1.662  | NTC no GND: R= 10145 ohm T= 24.7 C  | NTC no 3V3: R=  9857 ohm T= 25.3 C
+[TERMISTOR] bruto=1872  V=1.706  | NTC no GND: R= 10701 ohm T= 23.5 C  | NTC no 3V3: R=  9345 ohm T= 26.5 C
+[TERMISTOR] bruto=1901  V=1.732  | NTC no GND: R= 11048 ohm T= 22.8 C  | NTC no 3V3: R=  9051 ohm T= 27.3 C
+[TERMISTOR] bruto=1932  V=1.757  | NTC no GND: R= 11392 ohm T= 22.1 C  | NTC no 3V3: R=  8778 ohm T= 28.0 C
+[TERMISTOR] bruto=1945  V=1.772  | NTC no GND: R= 11594 ohm T= 21.7 C  | NTC no 3V3: R=  8625 ohm T= 28.4 C
+[TERMISTOR] bruto=1957  V=1.781  | NTC no GND: R= 11732 ohm T= 21.4 C  | NTC no 3V3: R=  8524 ohm T= 28.6 C
+[TERMISTOR] bruto=1963  V=1.787  | NTC no GND: R= 11812 ohm T= 21.3 C  | NTC no 3V3: R=  8466 ohm T= 28.8 C
+[TERMISTOR] bruto=1931  V=1.758  | NTC no GND: R= 11401 ohm T= 22.1 C  | NTC no 3V3: R=  8771 ohm T= 28.0 C
+[TERMISTOR] bruto=1881  V=1.715  | NTC no GND: R= 10825 ohm T= 23.2 C  | NTC no 3V3: R=  9238 ohm T= 26.8 C
+[TERMISTOR] bruto=1840  V=1.684  | NTC no GND: R= 10426 ohm T= 24.1 C  | NTC no 3V3: R=  9592 ohm T= 25.9 C
+[TERMISTOR] bruto=1806  V=1.655  | NTC no GND: R= 10060 ohm T= 24.9 C  | NTC no 3V3: R=  9940 ohm T= 25.1 C
