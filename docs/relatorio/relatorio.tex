@@ -117,7 +117,7 @@ adulterado.
   %   cada lote vai na metadata (label 3003) de uma transação na Cardano Preprod.
   % FATO: 12 lotes ancorados ao vivo em 2026-12-01; adulterar 1 leitura no banco
   %   faz a verificação daquele lote falhar e apontar a leitura (T5.5).
-  % FATO: 67 testes automatizados passando (node:test).
+  % FATO: 71 testes automatizados passando (node:test).
 \end{resumo}
 
 % =====================================================================
@@ -288,8 +288,8 @@ SQLite; simultaneamente, encaminha as mensagens ao painel web por WebSocket. O
 serviço de ancoragem agrupa as leituras armazenadas em lotes, calcula a raiz de
 Merkle de cada lote e a registra em uma transação na Cardano Preprod por meio
 da API da Blockfrost. No sentido inverso, um comando enviado pelo
-\textit{backend} no tópico \texttt{grupo3/cmd} é recebido pela placa e aciona o
-sistema de ventilação.
+\textit{backend} no tópico \texttt{grupo3/cmd} é recebido pela placa, que
+altera o estado da ventilação e o confirma no tópico \texttt{grupo3/ventilacao}.
 
 \begin{figure}[ht]
 \centering
@@ -319,22 +319,24 @@ sistema de ventilação.
 \caption{Arquitetura do sistema.}
 \label{fig:arquitetura}
 \end{figure}
-% CONFERIR: a seta tracejada "cmd" (grupo3/cmd) depende da decisão 14 de
-%   docs/decisoes-pendentes.md (ventilação). Se o comando remoto sair do
-%   projeto, apagar a seta.
 
 \subsection{Hardware}
 O protótipo emprega uma ESP32 DevKit V1 montada em protoboard, com os
 componentes listados na Tabela~\ref{tab:pinagem}. O DHT11 mede a temperatura e
 a umidade do ar, enquanto o HC-SR04 mede a distância até a superfície do grão,
 a partir da qual se obtém o nível. Dois botões registram a entrada e a saída de
-lotes, um LED vermelho sinaliza alertas por limiar e um LED amarelo indica o
-estado da ventilação. Adicionalmente, dois termistores NTC foram avaliados em
-bancada como medida complementar de temperatura. O silo foi modelado e
-fabricado por impressão 3D, com espaço para uma ventoinha de 120~mm na base
-(Figura~\ref{fig:silo3d}).
+lotes, e um LED da mesma cor de cada botão (amarelo para a entrada e vermelho
+para a saída) acende quando o acionamento é confirmado pelo
+\textit{firmware}. O alerta por limiar e o estado da ventilação não possuem
+indicador físico e são informados apenas por MQTT. O silo foi modelado e
+fabricado por impressão 3D, com uma ventoinha de 120~mm entre a base e o corpo
+(Figura~\ref{fig:silo3d}). Os sensores ficam fixados na tampa do silo, voltados
+para o grão, e a protoboard com a ESP32 fica na base, com os botões e os LEDs
+no painel frontal (Figura~\ref{fig:prototipo}). Um termistor NTC chegou a ser
+montado no fundo do silo, mas, como suas leituras ficaram cerca de 7~°C abaixo
+das do DHT11 sem calibração, foi retirado da versão final.
 
-% CONFERIR: tabela segue as tasks T2.5/T2.8/T2.10/T2.11 (algumas ainda em review).
+% FATO: pinagem conferida com esp32-esp8266/include/*.h da main (T2.5, T2.12).
 \begin{table}[ht]
 \centering
 \caption{Componentes e pinagem do protótipo.}
@@ -349,16 +351,12 @@ DHT11 (módulo 3 pinos) & 25 & Temperatura e umidade do ar \\
 HC-SR04 & TRIG 5, ECHO 14 & Distância até o grão (nível); ECHO por divisor 5\,V $\rightarrow$ 3,3\,V \\
 Botão de entrada de lote & 19 & Interrupção (\texttt{INPUT\_PULLUP}, borda de descida) \\
 Botão de saída de lote & 21 & Interrupção (\texttt{INPUT\_PULLUP}, borda de descida) \\
-LED vermelho & 23 & Alerta por limiar de temperatura/umidade \\
-LED amarelo & 22 & Estado da ventilação \\
-Termistores NTC 10\,k$\Omega$ & 34 e 35 & Temperatura (divisor com 10\,k$\Omega$, ADC1) \\
-Ventoinha 120\,mm, 12\,V & -- & Ventilação do silo (fonte própria) \\
+LED amarelo & 22 & Confirma o acionamento do botão de entrada \\
+LED vermelho & 23 & Confirma o acionamento do botão de saída (220\,$\Omega$) \\
+Ventoinha 120\,mm, 12\,V & -- & Ventilação do silo (fonte própria, sempre ligada) \\
 \bottomrule
 \end{tabularx}
 \end{table}
-% CONFERIR: na main hoje o alerta está no GPIO 22 e a ventilação no 23; a T2.10
-%   (em review) troca para 23/22. NTCs: teste de bancada (T2.8/T2.11); entrada
-%   na telemetria depende da T2.9.
 
 \begin{figure}[ht]
 \centering
@@ -367,15 +365,16 @@ Ventoinha 120\,mm, 12\,V & -- & Ventilação do silo (fonte própria) \\
 \label{fig:silo3d}
 \end{figure}
 
-% FOTO (opcional, recomendada): salvar a foto do protótipo montado em
-%   docs/relatorio/figuras/prototipo.jpg, apagar os "% " das 6 linhas abaixo e
-%   rodar montar.py de novo para o zip levar a foto.
-% \begin{figure}[ht]
-% \centering
-% \includegraphics[width=.7\textwidth]{figuras/prototipo.jpg}
-% \caption{Protótipo montado: ESP32, sensores e botões na protoboard.}
-% \label{fig:prototipo}
-% \end{figure}
+\begin{figure}[ht]
+\centering
+\includegraphics[width=.31\textwidth]{figuras/prototipo.jpg}\hfill
+\includegraphics[width=.31\textwidth]{figuras/prototipo-tampa.jpg}\hfill
+\includegraphics[width=.31\textwidth]{figuras/prototipo-fiacao.jpg}
+\caption{Protótipo montado: silo impresso sobre a ventoinha e a base, com os
+botões e os LEDs no painel frontal (esquerda); tampa com o HC-SR04 e o DHT11
+(centro); ESP32 e fiação na protoboard da base (direita).}
+\label{fig:prototipo}
+\end{figure}
 
 A Figura~\ref{fig:circuito} apresenta o esquemático do circuito. O HC-SR04
 é alimentado em 5~V, e seu pino ECHO retorna um pulso de mesma amplitude; por
@@ -383,18 +382,18 @@ esse motivo, o sinal passa por um divisor resistivo de 1~k$\Omega$ e
 2~k$\Omega$, que o reduz a aproximadamente 3,3~V, limite das entradas da ESP32.
 Os botões conectam o GPIO ao terra e utilizam o resistor de \textit{pull-up}
 interno, de modo que o acionamento da tecla gera uma borda de descida que
-dispara a interrupção. Cada NTC forma um divisor de tensão com um resistor fixo
-de 10~k$\Omega$ conectado a um pino do ADC1 (GPIO 34 e 35), escolhido porque o
-ADC2 da ESP32 não pode ser utilizado enquanto o Wi-Fi está ativo.
+dispara a interrupção. Os LEDs são acionados diretamente pelos GPIO 22 e 23,
+com resistores em série que limitam a corrente. A ventoinha é alimentada por
+uma fonte de 12~V própria, sem ligação elétrica com a ESP32.
 
 % Gerada por docs/relatorio/gerar_circuito.py (schemdraw), com a mesma pinagem
-% da Tabela~\ref{tab:pinagem}. O diagram.json do Wokwi está desatualizado
-% (ainda tem o LED RGB e não tem os NTCs), por isso não foi usado.
-% CONFERIR: resistor do LED amarelo (D22) não está registrado; aparece como "R".
+% da Tabela~\ref{tab:pinagem}. A simulação no Wokwi fica em
+% schematics/circuito/diagram.json.
 \begin{figure}[ht]
 \centering
 \includegraphics[width=.9\textwidth]{figuras/circuito.png}
-\caption{Esquemático do circuito do protótipo.}
+\caption{Esquemático do circuito do protótipo, agrupado pela posição dos
+componentes no silo.}
 \label{fig:circuito}
 \end{figure}
 
@@ -533,7 +532,9 @@ testes nativo do Node.js.
 O painel foi desenvolvido com Vite, React e TypeScript, estilizado com
 Tailwind CSS e componentes no estilo shadcn/ui, com gráficos gerados pela
 biblioteca Recharts. A interface é organizada em abas: controle, que apresenta
-o estado da placa, do alerta e dos botões de entrada e saída de lotes;
+o estado da placa, do alerta e dos botões de entrada e saída de lotes, além
+de um botão que liga e desliga a ventilação por meio do tópico
+\texttt{grupo3/cmd};
 dashboard, que exibe o estado em tempo real e os indicadores do período
 selecionado (Figura~\ref{fig:dashboard}); histórico, que reúne todos os
 registros publicados pela placa, obtidos do SQLite, com recursos de filtragem
@@ -581,22 +582,36 @@ valor real.
 
 A Tabela~\ref{tab:resultados} sintetiza as verificações realizadas. Em
 bancada, todos os sensores e botões responderam corretamente com a pinagem
-final, e o firmware publicou telemetria no \textit{broker} público. A
-reconexão foi avaliada por meio da interrupção do \textit{broker}: a placa
-retomou a publicação sem reinicialização, e a mensagem LWT \texttt{offline}
-foi recebida pelos assinantes. O \textit{backend} foi aprovado nos 67 testes
-automatizados. Para a avaliação da camada de \textit{blockchain}, foram
-utilizados dados provenientes do simulador da placa, que publica nos mesmos
-tópicos e no mesmo formato: 12 lotes foram ancorados na Cardano Preprod, e a
-primeira transação foi confirmada em 25~s. A verificação de um lote íntegro
-resultou em uma raiz local idêntica à registrada na transação
-(Figura~\ref{fig:verificacao}, esquerda). Em seguida, o \textit{payload} de
-uma leitura foi alterado diretamente no banco de dados e, em um segundo teste,
-uma leitura foi removida. Em ambos os casos, apenas o lote afetado foi
-reprovado, e a verificação identificou a leitura alterada
-(Figura~\ref{fig:verificacao}, direita).
+final. A reconexão foi avaliada por meio da interrupção do \textit{broker}: a
+placa retomou a publicação sem reinicialização, e a mensagem LWT
+\texttt{offline} foi recebida pelos assinantes. Com o protótipo montado, a
+placa publicou telemetria por 10 minutos e 50 segundos no \textit{broker}
+público, totalizando 131 mensagens com \texttt{seq} de 4 a 134, sem lacunas e
+sem reinicializações. O tempo entre a leitura na placa e a exibição no painel
+foi de no máximo 1,72~s para a telemetria (37 mensagens) e de 1,74~s para os
+botões (7 acionamentos); desse intervalo, o trecho entre o \textit{broker} e o
+painel não passou de 6~ms. O comando de ventilação enviado pelo painel foi
+confirmado pela placa em cerca de 1~s. O \textit{backend} foi aprovado nos 71
+testes automatizados.
 
-% CONFERIR: completar com os números do teste na placa (M2) antes de entregar.
+A camada de \textit{blockchain} foi avaliada primeiro com dados do simulador
+da placa, que publica nos mesmos tópicos e no mesmo formato: 12 lotes foram
+ancorados na Cardano Preprod, e a primeira transação foi confirmada em 25~s.
+Em seguida, o teste foi repetido com as leituras da placa real, das quais
+dois lotes de 50 leituras foram ancorados. A verificação de um lote íntegro
+resultou em uma raiz local idêntica à registrada na transação
+(Figura~\ref{fig:verificacao}, esquerda). Depois, o \textit{payload} de uma
+leitura foi alterado diretamente no banco de dados e, em outro teste, uma
+leitura foi removida. Em ambos os casos, apenas o lote afetado foi reprovado,
+e a verificação identificou a leitura alterada
+(Figura~\ref{fig:verificacao}, direita). Quando o \textit{hash} da leitura
+alterada também foi recalculado no banco, a verificação continuou reprovando o
+lote, pois a raiz recalculada deixou de coincidir com a registrada na
+transação.
+
+% FATO: números da placa real em docs/entregas/M2/t2.2-telemetria.log,
+%   M4/T4.6-latencia-placa.log, M4/T4.3-ventilacao-placa.log,
+%   M5/T5-placa-real-verificacao.log (todos de 2026-12-03).
 \begin{table}[ht]
 \centering
 \caption{Resumo das verificações realizadas.}
@@ -607,22 +622,23 @@ reprovado, e a verificação identificou a leitura alterada
 Verificação & Data & Resultado \\
 \midrule
 Pinagem na bancada (DHT11, HC-SR04, botões) & 2026-11-19 & Todos responderam (\texttt{teste-montagem}) \\
-Firmware na placa publicando no broker & 2026-11-19 & Telemetria recebida em \texttt{broker.hivemq.com} \\
 Reconexão Wi-Fi/MQTT e LWT (M1) & 2026-10-20 & Reconecta sem reset; \texttt{offline} visível no broker \\
-Testes automatizados do backend & 2026-12-01 & 67 de 67 aprovados \\
-Ancoragem na Cardano Preprod & 2026-12-01 & 12 lotes ancorados; tx confirmada em 25 s \\
-Verificação de lote íntegro & 2026-12-01 & Raiz local igual à on-chain \\
-Adulteração de 1 payload / exclusão de 1 leitura & 2026-12-01 & Apenas o lote afetado reprovado; leitura identificada \\
-Telemetria contínua sem lacunas de \texttt{seq} (10 min) & -- & Não concluído até a entrega \\
-Botão $\rightarrow$ painel em menos de 2 s & -- & Não medido até a entrega \\
+Telemetria contínua sem lacunas de \texttt{seq} & 2026-12-03 & 10 min 50 s; \texttt{seq} 4 a 134, sem lacunas \\
+Placa $\rightarrow$ painel (telemetria e botões) & 2026-12-03 & Máximo de 1,74 s ($<$ 2 s) \\
+Comando de ventilação pelo painel & 2026-12-03 & Confirmado pela placa em $\approx$ 1 s \\
+Testes automatizados do backend & 2026-12-03 & 71 de 71 aprovados \\
+Ancoragem na Cardano Preprod (simulador) & 2026-12-01 & 12 lotes ancorados; tx confirmada em 25 s \\
+Ancoragem na Cardano Preprod (placa real) & 2026-12-03 & 2 lotes de 50 leituras ancorados \\
+Verificação de lote íntegro & 2026-12-03 & Raiz local igual à on-chain \\
+Adulteração de 1 payload / exclusão de 1 leitura & 2026-12-03 & Apenas o lote afetado reprovado; leitura identificada \\
 \bottomrule
 \end{tabularx}
 \end{table}
 % FATO: lote #1 em
 %   https://preprod.cardanoscan.io/transaction/78109c3efceebf1abf08f1805632d843792162dadf8f4d06af4cfa993602c74a
 %   bloco 5477854, taxa 0,173157 tADA, merkle_root 9894d820...9babf2.
-% FATO: os testes de ancoragem/adulteração usaram dados do simulador da placa
-%   (backend/simulador); dizer isso no texto.
+% FATO: lote #1 da placa real em
+%   https://preprod.cardanoscan.io/transaction/9f6053dfdf44ef0762978f7475f24a1e5ab54a022bd4b6bbcfb60cdef2b65c08
 
 \begin{figure}[ht]
 \centering
@@ -648,11 +664,11 @@ nem autenticação, de modo que qualquer cliente poderia publicar nos tópicos d
 grupo; assim, a integridade é garantida a partir da ingestão, e não a partir
 do sensor. A publicação com QoS 0 está sujeita à perda de mensagens, que o
 sistema detecta por meio do campo \texttt{seq}, mas não recupera. O DHT11 e o
-HC-SR04 são sensores de baixo custo e precisão limitada. Os testes da camada
-de \textit{blockchain} foram realizados com dados simulados, e o teste de
-telemetria contínua por 10 minutos, bem como a medição do tempo entre o
-acionamento do botão e a atualização do painel na placa real, não foram
-concluídos até a data de entrega.
+HC-SR04 são sensores de baixo custo e precisão limitada, e o termistor NTC
+foi retirado por falta de calibração. Por fim, a ventoinha permanece sempre
+ligada: o comando de ventilação altera e confirma o estado no sistema, mas não
+aciona a ventoinha, o que exigiria um transistor de potência entre a ESP32 e a
+fonte de 12~V.
 
 % =====================================================================
 \section{Considerações finais}
@@ -669,14 +685,14 @@ principal contribuição consiste em demonstrar que essa garantia pode ser obtid
 com \textit{hardware} de baixo custo e uma única transação por lote, sem a
 exposição dos dados.
 
-Como trabalhos futuros, propõe-se: ancorar lotes provenientes da placa real
-em operação contínua; adotar TLS e autenticação no \textit{broker}; assinar as
+Como trabalhos futuros, propõe-se: manter a ancoragem em operação contínua;
+acionar a ventoinha pela ESP32 por meio de um transistor de potência; adotar TLS e autenticação no \textit{broker}; assinar as
 mensagens na própria placa, de modo a estender a garantia de integridade até o
-sensor; incorporar os termistores NTC à telemetria; implementar o envio de
+sensor; calibrar o termistor NTC e incorporá-lo à telemetria; implementar o envio de
 alertas por aplicativo de mensagens; e avaliar a adoção de IPv6.
 % Ideias já levantadas no projeto: alertas por mensageiro (bônus do enunciado),
-%   IPv6, TLS no broker, integrar os NTCs na telemetria (T2.9), ancorar lotes
-%   da placa real.
+%   IPv6, TLS no broker, integrar o NTC na telemetria (T2.9), acionar a
+%   ventoinha (MOSFET).
 
 % =====================================================================
 \section*{Declaração de uso de Inteligência Artificial}
