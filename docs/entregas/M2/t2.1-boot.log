@@ -1,0 +1,35 @@
+# Boot da placa com o firmware da m2/t2.9-ntc-telemetria (reset pelo RTS da serial) · 2026-12-03, horário local
+# Mostra: folga de stack da TaskSensores (2240 de 4096 bytes) e as leituras 1-3, feitas antes do MQTT conectar, publicadas em ordem na conexão.
+12:17:26 ets Jul 29 2019 12:21:46
+12:17:26 
+12:17:26 rst:0x1 (POWERON_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+12:17:26 configsip: 0, SPIWP:0xee
+12:17:26 clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+12:17:26 mode:DIO, clock div:2
+12:17:26 load:0x3fff0030,len:1184
+12:17:26 load:0x40078000,len:13232
+12:17:26 load:0x40080400,len:3028
+12:17:26 entry 0x400805e4
+12:17:27 [WiFi] Conectando a <rede>...
+12:17:27 [APP] Sistema iniciado com FreeRTOS.
+12:17:28 [SENSOR] seq=1 temperatura=22 C umidade=94% distancia=11.4 cm nivel=7%
+12:17:28 [ALERTA] ATIVO (temperatura=22 C umidade=94%)
+12:17:28 [SENSOR] Folga de stack da TaskSensores: 2240 bytes
+12:17:31 [WiFi] Sem conexao, status = 0
+12:17:33 [SENSOR] seq=2 temperatura=22 C umidade=94% distancia=11.4 cm nivel=7%
+12:17:33 [WiFi] Conectado. IP local: 172.26.64.241
+12:17:33 [MQTT] Conectando ao broker: broker.hivemq.com
+12:17:38 [SENSOR] seq=3 temperatura=22 C umidade=94% distancia=11.4 cm nivel=7%
+12:17:41 [MQTT] Conectado ao broker.
+12:17:41 [MQTT] Assinado: grupo3/cmd
+12:17:41 [MQTT] Publicado em grupo3/alerta: {"device_id":"esp32-grupo3-84f49529e748","ts":null,"seq":1,"alerta":"ATIVO","motivos":["UMIDADE"],"temperatura":22,"umidade":94}
+12:17:41 [MQTT] Publicado em grupo3/ventilacao: {"device_id":"esp32-grupo3-84f49529e748","ts":null,"seq":1,"ventilacao":"DESLIGADA","cmd_seq":null}
+12:17:41 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":null,"seq":1,"temperatura":22,"umidade":94,"distancia_cm":11.4,"nivel_pct":7}
+12:17:41 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":null,"seq":2,"temperatura":22,"umidade":94,"distancia_cm":11.4,"nivel_pct":7}
+12:17:41 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":null,"seq":3,"temperatura":22,"umidade":94,"distancia_cm":11.4,"nivel_pct":7}
+12:17:43 [SENSOR] seq=4 temperatura=22 C umidade=94% distancia=11.4 cm nivel=7%
+12:17:43 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":null,"seq":4,"temperatura":22,"umidade":94,"distancia_cm":11.4,"nivel_pct":7}
+12:17:48 [SENSOR] seq=5 temperatura=22 C umidade=94% distancia=11.4 cm nivel=7%
+12:17:48 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":null,"seq":5,"temperatura":22,"umidade":94,"distancia_cm":11.4,"nivel_pct":7}
+12:17:53 [SENSOR] seq=6 temperatura=22 C umidade=94% distancia=11.4 cm nivel=7%
+12:17:53 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796311072,"seq":6,"temperatura":22,"umidade":94,"distancia_cm":11.4,"nivel_pct":7}

@@ -1,0 +1,28 @@
+# T2.4 — comando remoto na placa real (broker.hivemq.com) · 2026-12-03
+# Resultado: LIGAR/DESLIGAR confirmados em grupo3/ventilacao com cmd_seq em ~850 ms; JSON inválido, outra placa,
+# valor e comando desconhecidos descartados com log. Sem LED desde a T2.12 (decisão 14: ventilação só pelo MQTT).
+
+## Broker (horário UTC)
+15:06:33.843 [retido] grupo3/ventilacao {"device_id":"esp32-grupo3-84f49529e748","ts":null,"seq":1,"ventilacao":"DESLIGADA","cmd_seq":null}
+15:06:33.844 [retido] grupo3/status {"device_id":"esp32-grupo3-84f49529e748","status":"online"}
+15:06:33.844 [retido] grupo3/alerta {"device_id":"esp32-grupo3-84f49529e748","ts":null,"seq":1,"alerta":"ATIVO","motivos":["UMIDADE"],"temperatura":24,"umidade":82}
+15:06:35.597 ENVIADO grupo3/cmd {"device_id":"esp32-grupo3-84f49529e748","ts":1796310395,"seq":901,"comando":"VENTILACAO","valor":"LIGAR"}
+15:06:36.452 RECEBIDO grupo3/ventilacao {"device_id":"esp32-grupo3-84f49529e748","ts":1796310395,"seq":2,"ventilacao":"LIGADA","cmd_seq":901} (855 ms após o comando)
+15:06:39.607 ENVIADO grupo3/cmd {"device_id":"esp32-grupo3-84f49529e748","ts":1796310399,"seq":902,"comando":"VENTILACAO","valor":"DESLIGAR"}
+15:06:40.440 RECEBIDO grupo3/ventilacao {"device_id":"esp32-grupo3-84f49529e748","ts":1796310399,"seq":3,"ventilacao":"DESLIGADA","cmd_seq":902} (833 ms após o comando)
+15:06:43.611 ENVIADO grupo3/cmd {isto nao e json
+15:06:46.618 ENVIADO grupo3/cmd {"device_id":"esp32-grupo3-outraplaca","ts":1796310406,"seq":904,"comando":"VENTILACAO","valor":"LIGAR"}
+15:06:49.619 ENVIADO grupo3/cmd {"device_id":"esp32-grupo3-84f49529e748","ts":1796310409,"seq":905,"comando":"VENTILACAO","valor":"TALVEZ"}
+15:06:52.625 ENVIADO grupo3/cmd {"device_id":"esp32-grupo3-84f49529e748","ts":1796310412,"seq":906,"comando":"BOMBA","valor":"LIGAR"}
+
+## Monitor serial (horário local, sem as linhas de telemetria)
+12:06:35 [ATUADOR] Ventilacao LIGADA.
+12:06:35 [CMD] Recebido: VENTILACAO LIGAR (seq 901)
+12:06:35 [MQTT] Publicado em grupo3/ventilacao: {"device_id":"esp32-grupo3-84f49529e748","ts":1796310395,"seq":2,"ventilacao":"LIGADA","cmd_seq":901}
+12:06:39 [ATUADOR] Ventilacao DESLIGADA.
+12:06:39 [CMD] Recebido: VENTILACAO DESLIGAR (seq 902)
+12:06:39 [MQTT] Publicado em grupo3/ventilacao: {"device_id":"esp32-grupo3-84f49529e748","ts":1796310399,"seq":3,"ventilacao":"DESLIGADA","cmd_seq":902}
+12:06:43 [CMD] Descartado: JSON invalido (InvalidInput).
+12:06:46 [CMD] Descartado: device_id de outra placa.
+12:06:49 [CMD] Descartado: valor desconhecido.
+12:06:52 [CMD] Descartado: comando desconhecido.

@@ -36,7 +36,8 @@ seguindo o mesmo padrão: **ISR/periódico → task → fila → TaskComunicacao
 | Qtd | Componente | Papel no silo |
 |---|---|---|
 | 1 | ESP32 DevKit V1 (módulo ESP-WROOM-32, 30 pinos) | Controlador |
-| 1 | DHT11 (módulo de 3 pinos) | Temperatura e umidade do grão |
+| 1 | DHT11 (módulo de 3 pinos) | Temperatura e umidade no topo do silo |
+| 1 | Termistor NTC 10 kΩ (β 3950) + resistor 10 kΩ | Montado no fundo do silo, mas fora da telemetria: deixado de lado em 2026-12-03 (T2.9) |
 | 1 | HC-SR04 | Nível de grão (distância do topo até a superfície) |
 | 2 | Botão táctil | Amarelo = entrada de lote · vermelho = saída de lote |
 | 1 | LED RGB 5 mm, cátodo comum (só o canal vermelho) | Alerta local de temperatura/umidade |
@@ -57,8 +58,11 @@ Ficam de fora: TCRT5000 (reserva) e potenciômetro. A escotilha **abre com a mã
 | Botão saída (vermelho) | um lado / outro lado | GPIO 21 / GND (`INPUT_PULLUP`) |
 | DHT11 (módulo de 3 pinos) | `+` · `out` · `-` | 3V3 · **GPIO 25** · GND (o pull-up de 10 kΩ já vem no módulo) |
 | HC-SR04 | VCC · TRIG · ECHO · GND | **VIN (5 V)** · **GPIO 5** · divisor → **GPIO 14** · GND |
-| LED alerta (RGB) | perna R · perna mais longa (cátodo) | **GPIO 22** → 220 Ω → R · cátodo → GND · G e B sem ligação |
-| LED ventilação (RGB) | perna B (ou G) · perna mais longa (cátodo) | **GPIO 23** → 100 Ω → B · cátodo → GND · R e G sem ligação |
+| NTC do fundo do silo | duas pernas | 3V3 — NTC — **GPIO 34** — 10 kΩ — GND (montagem conferida na T2.8; a tensão sobe quando esquenta) |
+| LED do botão de saída (vermelho) | ânodo (perna longa) · cátodo (perna curta) | **GPIO 23** → 220 Ω → ânodo · cátodo → GND · aceso enquanto a saída está apertada (T2.12) |
+| LED do botão de entrada (amarelo) | ânodo (perna longa) · cátodo (perna curta) | **GPIO 22** → resistor → ânodo · cátodo → GND · aceso enquanto a entrada está apertada (T2.12) |
+
+Desde a T2.12, alerta e ventilação **não têm LED**: continuam publicados em `grupo3/alerta` e `grupo3/ventilacao` e aparecem no painel.
 
 **Divisor do ECHO** (o HC-SR04 responde com 5 V e o ESP32 aceita até 3,3 V):
 
@@ -73,6 +77,7 @@ ECHO ──[ 1 kΩ ]──┬── GPIO 14
 O VIN só tem 5 V com a placa ligada pelo USB. Todos os GND são comuns.
 Pinos a evitar: 0, 2, 5, 12 e 15 (boot), 6–11 (flash), 1 e 3 (Serial), 34–39 (só entrada).
 O GPIO 5 é exceção aceita: o TRIG do HC-SR04 é entrada de alta impedância e não muda o nível do pino no boot.
+O GPIO 34 serve ao NTC justamente por ser só entrada: é ADC1, que continua funcionando com o Wi-Fi ligado (o ADC2 não).
 
 Pinagem conferida na placa em 2026-11-19 com `esp32-esp8266/teste-montagem/` (botões, DHT11 e HC-SR04 respondendo).
 O esquemático do Wokwi fica em `schematics/circuito/diagram.json` (o Wokwi não tem DHT11; o desenho usa o DHT22, que tem a mesma pinagem).
@@ -162,10 +167,10 @@ na stack da `TaskComunicacao` (8192).
 |---|---|---|
 | `grupo3/silo/evento` | ESP32 → broker | ✅ M1 |
 | `grupo3/status` (LWT) | ESP32/broker → assinantes | ✅ M1 |
-| `grupo3/telemetria` | ESP32 → broker | M2 (T2.2) código pronto, falta testar na placa: leitura a cada 5 s |
-| `grupo3/alerta` (retido) | ESP32 → broker | M2 (T2.3) código pronto, falta testar na placa: mudança de estado do alerta |
-| `grupo3/cmd` | backend → ESP32 | M2 (T2.4) código pronto, falta testar na placa: ligar/desligar a ventilação |
-| `grupo3/ventilacao` (retido) | ESP32 → broker | M2 (T2.4) código pronto, falta testar na placa: estado do LED, confirma o comando |
+| `grupo3/telemetria` | ESP32 → broker | ✅ M2 (T2.2): leitura a cada 5 s |
+| `grupo3/alerta` (retido) | ESP32 → broker | ✅ M2 (T2.3): mudança de estado do alerta |
+| `grupo3/cmd` | backend → ESP32 | ✅ M2 (T2.4), painel na T4.3: ligar/desligar a ventilação (só MQTT, decisão 14) |
+| `grupo3/ventilacao` (retido) | ESP32 → broker | ✅ M2 (T2.4), painel na T4.3: estado da ventilação, confirma o comando |
 
 Detalhes e exemplos em [`topicos-mqtt.md`](topicos-mqtt.md).
 

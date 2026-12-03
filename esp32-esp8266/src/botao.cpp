@@ -45,6 +45,9 @@ void TaskBotao(void *pvParameters) {
                 continue;
             }
 
+            // Só o aperto confirmado acende; cada task mexe apenas no LED do seu botão.
+            digitalWrite(b->led, HIGH);
+
             EventoSilo ev = {b->evento, time(nullptr)};
 
             if (xQueueSend(xFilaBotao, &ev, pdMS_TO_TICKS(10)) == pdPASS) {
@@ -58,6 +61,7 @@ void TaskBotao(void *pvParameters) {
             }
 
             vTaskDelay(pdMS_TO_TICKS(DEBOUNCE_MS));
+            digitalWrite(b->led, LOW);
             xSemaphoreTake(b->sem, 0);
         }
     }

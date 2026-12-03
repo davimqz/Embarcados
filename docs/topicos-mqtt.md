@@ -8,10 +8,10 @@ Todo tópico ou payload novo é registrado aqui antes de ser implementado.
 |---|---|---|---|---|
 | `grupo3/silo/evento` | ESP32 → broker | 0 | não | ✅ M1 |
 | `grupo3/status` | ESP32 / broker (LWT) → assinantes | 1 | sim | ✅ M1 |
-| `grupo3/telemetria` | ESP32 → broker | 0 | não | M2 (T2.2), falta testar na placa |
-| `grupo3/alerta` | ESP32 → broker | 0 | sim | M2 (T2.3), falta testar na placa |
-| `grupo3/cmd` | backend → ESP32 | 1 | não | M2 (T2.4), falta testar na placa |
-| `grupo3/ventilacao` | ESP32 → broker | 0 | sim | M2 (T2.4), falta testar na placa |
+| `grupo3/telemetria` | ESP32 → broker | 0 | não | ✅ M2 (T2.2) |
+| `grupo3/alerta` | ESP32 → broker | 0 | sim | ✅ M2 (T2.3) |
+| `grupo3/cmd` | backend → ESP32 | 1 | não | ✅ M2 (T2.4) · painel na T4.3 |
+| `grupo3/ventilacao` | ESP32 → broker | 0 | sim | ✅ M2 (T2.4) · painel na T4.3 |
 
 **Regras comuns:**
 
@@ -77,7 +77,8 @@ Não tem `ts` nem `seq`: o LWT é fixado no momento da conexão e não pode carr
 
 ## `grupo3/telemetria`
 
-Leitura periódica do silo: temperatura e umidade (DHT11) e nível de grão (HC-SR04). Publicada a cada 5 s.
+Leitura periódica do silo: temperatura e umidade no topo (DHT11) e nível de grão (HC-SR04). Publicada a cada 5 s.
+O NTC do GPIO34 (fundo do silo) não entra na telemetria: o grupo o deixou de lado em 2026-12-03 (T2.9).
 
 - **Direção:** ESP32 → broker
 - **QoS:** 0 · **Retain:** não
@@ -100,8 +101,8 @@ Leitura periódica do silo: temperatura e umidade (DHT11) e nível de grão (HC-
 | `device_id` | string | Mesmo valor de `grupo3/silo/evento`. |
 | `ts` | inteiro \| `null` | Momento da leitura (não o da publicação). |
 | `seq` | inteiro | Número da leitura desde o boot. Sobe mesmo quando um sensor falha, para que só a perda de mensagem crie buraco. |
-| `temperatura` | inteiro \| `null` | °C. O DHT11 tem passo de 1 °C e precisão de ±2 °C. `null` se a leitura falhou. |
-| `umidade` | inteiro \| `null` | Umidade relativa em %. `null` se a leitura falhou. |
+| `temperatura` | inteiro \| `null` | °C no topo do silo (DHT11). O DHT11 tem passo de 1 °C e precisão de ±2 °C. `null` se a leitura falhou. |
+| `umidade` | inteiro \| `null` | Umidade relativa em %, no topo do silo. `null` se a leitura falhou. |
 | `distancia_cm` | número \| `null` | Distância do HC-SR04 (na tampa) até a superfície do grão, com 1 casa decimal. `null` se o eco não voltou (timeout) ou está fora da faixa do sensor. |
 | `nivel_pct` | inteiro \| `null` | Nível de grão de 0 (vazio) a 100 (cheio), calculado pela placa a partir de `distancia_cm` e das distâncias de silo vazio e cheio do `config.h`. Limitado a 0–100. `null` quando `distancia_cm` é `null`. |
 
@@ -151,10 +152,11 @@ sem rede, e publica neste tópico **só quando o estado muda**. É retido, entã
 
 ## `grupo3/cmd`
 
-Comando remoto para a placa. Hoje o único comando é ligar/desligar o LED de ventilação, que fica **sempre em manual**:
-a placa nunca liga a ventilação sozinha (decisão 2).
+Comando remoto para a placa. Hoje o único comando é ligar/desligar a ventilação, que fica **sempre em manual**: a placa
+nunca liga a ventilação sozinha (decisão 2). Desde a T2.12 não há LED nem atuador: a ventilação existe só no MQTT
+(decisão 14).
 
-- **Direção:** backend → ESP32 (o dashboard pede ao backend, e o backend publica)
+- **Direção:** backend → ESP32 (o painel pede ao backend por `POST /api/cmd/ventilacao`, e o backend publica — T4.3)
 - **QoS:** 1 (assinatura da placa) · **Retain:** não
 - **Payload:** JSON
 
@@ -182,7 +184,7 @@ sempre começa desligada.
 
 ## `grupo3/ventilacao`
 
-Estado atual do LED de ventilação. É a confirmação de que um comando de `grupo3/cmd` foi executado. É retido.
+Estado atual da ventilação (só no MQTT, sem LED desde a T2.12). É a confirmação de que um comando de `grupo3/cmd` foi executado. É retido.
 
 - **Direção:** ESP32 → broker
 - **QoS:** 0 · **Retain:** sim

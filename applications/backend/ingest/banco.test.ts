@@ -159,3 +159,14 @@ test('histórico continua igual depois de fechar e reabrir o banco', () => {
     rmSync(pasta, { recursive: true, force: true });
   }
 });
+
+test('maior cmd_seq confirmado em grupo3/ventilacao, ou null sem confirmação', () => {
+  const banco = new Banco(':memory:');
+  assert.equal(banco.maiorCmdSeq(), null);
+  gravarValida(banco, 'grupo3/ventilacao', '{"device_id":"esp32-t","ts":null,"seq":1,"ventilacao":"DESLIGADA","cmd_seq":null}');
+  assert.equal(banco.maiorCmdSeq(), null);
+  gravarValida(banco, 'grupo3/ventilacao', '{"device_id":"esp32-t","ts":1796310395,"seq":2,"ventilacao":"LIGADA","cmd_seq":901}');
+  gravarValida(banco, 'grupo3/ventilacao', '{"device_id":"esp32-t","ts":1796310399,"seq":3,"ventilacao":"DESLIGADA","cmd_seq":902}');
+  assert.equal(banco.maiorCmdSeq(), 902);
+  banco.fechar();
+});

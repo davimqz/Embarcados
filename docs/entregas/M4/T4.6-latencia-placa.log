@@ -1,0 +1,53 @@
+# T4.6 — placa real → broker.hivemq.com → servidor (ingest) → WebSocket pelo proxy do Vite (o mesmo caminho do painel) · 2026-12-03
+# 'ts da placa->painel' é limite superior: o ts da placa é truncado em segundos (até +1 s) e marca a leitura, não a publicação.
+# Resultado: telemetria máx. 1719 ms (37 msgs, broker->painel ≤ 6 ms); botões máx. 1737 ms (7 apertos). Todos < 2 s.
+
+## Telemetria (3 min)
+2026-12-03T15:23:14.678Z WS conectado pelo proxy do painel
+2026-12-03T15:23:18.321Z grupo3/telemetria seq=71 | broker->painel: 0 ms | ts da placa->painel: 1321 ms
+2026-12-03T15:23:23.719Z grupo3/telemetria seq=72 | broker->painel: 1 ms | ts da placa->painel: 1719 ms
+2026-12-03T15:23:28.349Z grupo3/telemetria seq=73 | broker->painel: 0 ms | ts da placa->painel: 1349 ms
+2026-12-03T15:23:33.331Z grupo3/telemetria seq=74 | broker->painel: 1 ms | ts da placa->painel: 1331 ms
+2026-12-03T15:23:38.324Z grupo3/telemetria seq=75 | broker->painel: 2 ms | ts da placa->painel: 1324 ms
+2026-12-03T15:23:43.354Z grupo3/telemetria seq=76 | broker->painel: 1 ms | ts da placa->painel: 1354 ms
+2026-12-03T15:23:48.346Z grupo3/telemetria seq=77 | broker->painel: 2 ms | ts da placa->painel: 1346 ms
+2026-12-03T15:23:53.324Z grupo3/telemetria seq=78 | broker->painel: 1 ms | ts da placa->painel: 1324 ms
+2026-12-03T15:23:58.310Z grupo3/telemetria seq=79 | broker->painel: 1 ms | ts da placa->painel: 1310 ms
+2026-12-03T15:24:03.342Z grupo3/telemetria seq=80 | broker->painel: 1 ms | ts da placa->painel: 1342 ms
+2026-12-03T15:24:08.361Z grupo3/telemetria seq=81 | broker->painel: 1 ms | ts da placa->painel: 1361 ms
+2026-12-03T15:24:13.316Z grupo3/telemetria seq=82 | broker->painel: 1 ms | ts da placa->painel: 1316 ms
+2026-12-03T15:24:18.355Z grupo3/telemetria seq=83 | broker->painel: 1 ms | ts da placa->painel: 1355 ms
+2026-12-03T15:24:23.345Z grupo3/telemetria seq=84 | broker->painel: 3 ms | ts da placa->painel: 1345 ms
+2026-12-03T15:24:28.325Z grupo3/telemetria seq=85 | broker->painel: 1 ms | ts da placa->painel: 1325 ms
+2026-12-03T15:24:33.359Z grupo3/telemetria seq=86 | broker->painel: 6 ms | ts da placa->painel: 1359 ms
+2026-12-03T15:24:38.350Z grupo3/telemetria seq=87 | broker->painel: 2 ms | ts da placa->painel: 1350 ms
+2026-12-03T15:24:43.338Z grupo3/telemetria seq=88 | broker->painel: 0 ms | ts da placa->painel: 1338 ms
+2026-12-03T15:24:48.317Z grupo3/telemetria seq=89 | broker->painel: 1 ms | ts da placa->painel: 1317 ms
+2026-12-03T15:24:53.319Z grupo3/telemetria seq=90 | broker->painel: 1 ms | ts da placa->painel: 1319 ms
+2026-12-03T15:24:58.346Z grupo3/telemetria seq=91 | broker->painel: 1 ms | ts da placa->painel: 1346 ms
+2026-12-03T15:25:03.329Z grupo3/telemetria seq=92 | broker->painel: 1 ms | ts da placa->painel: 1329 ms
+2026-12-03T15:25:08.382Z grupo3/telemetria seq=93 | broker->painel: 1 ms | ts da placa->painel: 1382 ms
+2026-12-03T15:25:13.468Z grupo3/telemetria seq=94 | broker->painel: 1 ms | ts da placa->painel: 1468 ms
+2026-12-03T15:25:18.415Z grupo3/telemetria seq=95 | broker->painel: 0 ms | ts da placa->painel: 1415 ms
+2026-12-03T15:25:23.411Z grupo3/telemetria seq=96 | broker->painel: 1 ms | ts da placa->painel: 1411 ms
+2026-12-03T15:25:28.319Z grupo3/telemetria seq=97 | broker->painel: 1 ms | ts da placa->painel: 1319 ms
+2026-12-03T15:25:33.426Z grupo3/telemetria seq=98 | broker->painel: 0 ms | ts da placa->painel: 1426 ms
+2026-12-03T15:25:38.349Z grupo3/telemetria seq=99 | broker->painel: 1 ms | ts da placa->painel: 1349 ms
+2026-12-03T15:25:43.346Z grupo3/telemetria seq=100 | broker->painel: 4 ms | ts da placa->painel: 1346 ms
+2026-12-03T15:25:48.330Z grupo3/telemetria seq=101 | broker->painel: 1 ms | ts da placa->painel: 1330 ms
+2026-12-03T15:25:53.327Z grupo3/telemetria seq=102 | broker->painel: 2 ms | ts da placa->painel: 1327 ms
+2026-12-03T15:25:58.346Z grupo3/telemetria seq=103 | broker->painel: 1 ms | ts da placa->painel: 1346 ms
+2026-12-03T15:26:03.343Z grupo3/telemetria seq=104 | broker->painel: 5 ms | ts da placa->painel: 1343 ms
+2026-12-03T15:26:08.539Z grupo3/telemetria seq=105 | broker->painel: 1 ms | ts da placa->painel: 1539 ms
+2026-12-03T15:26:13.357Z grupo3/telemetria seq=106 | broker->painel: 1 ms | ts da placa->painel: 1357 ms
+2026-12-03T15:26:18.341Z grupo3/telemetria seq=107 | broker->painel: 1 ms | ts da placa->painel: 1341 ms
+
+## Botões de entrada e saída (60 s)
+2026-12-03T15:29:46.062Z WS conectado pelo proxy do painel
+2026-12-03T15:30:23.351Z ENTRADA seq=3 saldo=-1 | ts da placa->painel: 1351 ms
+2026-12-03T15:30:25.604Z ENTRADA seq=4 saldo=0 | ts da placa->painel: 1604 ms
+2026-12-03T15:30:27.737Z ENTRADA seq=5 saldo=1 | ts da placa->painel: 1737 ms
+2026-12-03T15:30:30.084Z ENTRADA seq=6 saldo=2 | ts da placa->painel: 1084 ms
+2026-12-03T15:30:32.381Z SAIDA seq=7 saldo=1 | ts da placa->painel: 1381 ms
+2026-12-03T15:30:34.272Z SAIDA seq=8 saldo=0 | ts da placa->painel: 1272 ms
+2026-12-03T15:30:36.908Z SAIDA seq=9 saldo=-1 | ts da placa->painel: 908 ms

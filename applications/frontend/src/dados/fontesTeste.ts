@@ -20,6 +20,10 @@ class FonteFixa implements FonteDados {
       return ts !== null && ts >= desde && ts <= ate;
     });
   }
+  /** Dados fixos: o comando nunca é confirmado (serve para ver o aviso de 5 s sem confirmação). */
+  async comandarVentilacao() {
+    return 1;
+  }
 }
 
 const agora = () => Math.floor(Date.now() / 1000);

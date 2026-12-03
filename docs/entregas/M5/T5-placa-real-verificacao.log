@@ -1,0 +1,33 @@
+# M5 com a placa real · 2026-12-03 — lote #1 = leituras 1–50 da placa, ancorado na Cardano Preprod
+# Explorer: https://preprod.cardanoscan.io/transaction/9f6053dfdf44ef0762978f7475f24a1e5ab54a022bd4b6bbcfb60cdef2b65c08
+
+## Serviço anchor
+2026-12-03 12:22:49 [LOTE] Banco em C:/Users/Davi Oliveira/CESAR/embarcados-main/applications/backend/dados/silo-placa-2026-12-03.db: 0 lote(s), 11 leitura(s) pendente(s)
+2026-12-03 12:22:49 [LOTE] Fecha a cada 50 leituras ou 300 s de espera
+2026-12-03 12:22:49 [CHAIN] Ancoragem na Preprod ligada, label 3003, carteira addr_test1qp75s5uk6vq84rlh9y2903vldjamzejttf242twtsaks07q579j9pdxkayzz0tqdyuy7uw2uc9z0rndq98rqgc2w5fxq9hph68
+2026-12-03 12:26:04 [LOTE] #1 fechado por quantidade: leituras 1–50 (50) root=5a7c19f58da87917c8eb815f988017263b740686b335c70557050276f908acd1
+2026-12-03 12:26:12 [CHAIN] #1 enviado: tx 9f6053dfdf44ef0762978f7475f24a1e5ab54a022bd4b6bbcfb60cdef2b65c08
+2026-12-03 12:26:30 [CHAIN] #1 esperando bloco: tx 9f6053dfdf44ef0762978f7475f24a1e5ab54a022bd4b6bbcfb60cdef2b65c08
+2026-12-03 12:26:50 [CHAIN] #1 esperando bloco: tx 9f6053dfdf44ef0762978f7475f24a1e5ab54a022bd4b6bbcfb60cdef2b65c08
+2026-12-03 12:27:10 [CHAIN] #1 esperando bloco: tx 9f6053dfdf44ef0762978f7475f24a1e5ab54a022bd4b6bbcfb60cdef2b65c08
+2026-12-03 12:27:30 [CHAIN] #1 esperando bloco: tx 9f6053dfdf44ef0762978f7475f24a1e5ab54a022bd4b6bbcfb60cdef2b65c08
+2026-12-03 12:27:50 [CHAIN] #1 esperando bloco: tx 9f6053dfdf44ef0762978f7475f24a1e5ab54a022bd4b6bbcfb60cdef2b65c08
+2026-12-03 12:28:10 [CHAIN] #1 esperando bloco: tx 9f6053dfdf44ef0762978f7475f24a1e5ab54a022bd4b6bbcfb60cdef2b65c08
+2026-12-03 12:28:30 [CHAIN] #1 esperando bloco: tx 9f6053dfdf44ef0762978f7475f24a1e5ab54a022bd4b6bbcfb60cdef2b65c08
+2026-12-03 12:28:51 [CHAIN] #1 ancorado em 2026-12-03T15:28:14.000Z: https://preprod.cardanoscan.io/transaction/9f6053dfdf44ef0762978f7475f24a1e5ab54a022bd4b6bbcfb60cdef2b65c08
+2026-12-03 12:30:15 [LOTE] #2 fechado por quantidade: leituras 51–100 (50) root=dbba7f12efe78acb46cd5736c0f3e813bf9d8197708a8d7cfd4b2c5976e1ffcc
+2026-12-03 12:30:30 [CHAIN] #2 enviado: tx d7fbd00a15109a56494273e169aec02f45ea495f64f5ade16cfcf226e9d38db6
+2026-12-03 12:30:50 [CHAIN] #2 esperando bloco: tx d7fbd00a15109a56494273e169aec02f45ea495f64f5ade16cfcf226e9d38db6
+2026-12-03 12:31:11 [CHAIN] #2 esperando bloco: tx d7fbd00a15109a56494273e169aec02f45ea495f64f5ade16cfcf226e9d38db6
+2026-12-03 12:31:30 [CHAIN] #2 ancorado em 2026-12-03T15:31:07.000Z: https://preprod.cardanoscan.io/transaction/d7fbd00a15109a56494273e169aec02f45ea495f64f5ade16cfcf226e9d38db6
+
+## Verificação positiva (banco original): GET /api/lotes/1/verificacao
+{"lote":1,"situacao":"integro","intervalo":[1,50],"recalculado":{"quantidade":50,"merkle_root":"5a7c19f58da87917c8eb815f988017263b740686b335c70557050276f908acd1","hash_divergente":[],"faltando":[]},"gravado":{"merkle_root":"5a7c19f58da87917c8eb815f988017263b740686b335c70557050276f908acd1","quantidade":50},"onchain":{"sistema":"grupo3-silo","versao":1,"lote":1,"leituras":[1,50],"quantidade":50,"merkle_root":"5a7c19f58da87917c8eb815f988017263b740686b335c70557050276f908acd1"},"tx_hash":"9f6053dfdf44ef0762978f7475f24a1e5ab54a022bd4b6bbcfb60cdef2b65c08","ancorado_em":1796311694000,"divergencias":[],"verificado_em":1796311940681,"explorer":"https://preprod.cardanoscan.io/transaction/9f6053dfdf44ef0762978f7475f24a1e5ab54a022bd4b6bbcfb60cdef2b65c08"}
+
+## Verificação negativa 1: cópia do banco com o payload da leitura #20 alterado (hash não refeito)
+npm run adulterar -- dados/silo-placa-2026-12-03.db <copia> payload 20
+Resultado: situacao=adulterado, hash_divergente=[20], divergencias: payload alterado (não bate com o SHA-256 gravado): #20
+
+## Verificação negativa 2: cópia com o payload da leitura #21 alterado E o SHA-256 refeito
+npm run adulterar -- dados/silo-placa-2026-12-03.db <copia> payload-e-hash 21
+Resultado: situacao=adulterado, root recalculada d2d5f5ffc2bc4cd5… ≠ root on-chain 5a7c19f58da87917… (root recalculada das leituras difere da on-chain)

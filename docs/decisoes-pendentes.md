@@ -32,7 +32,7 @@
 | 11 | Integrantes do grupo | 🟢 antes do M6 | README, apresentação |
 | 12 | ~~Design system~~ ✅ só os tokens | — | M4 |
 | 13 | Função e pinos dos dois LEDs RGB no firmware | 🟡 antes de ligar a placa | T2.3, T2.4, T2.6 |
-| 14 | Ventilação: fica, sai ou vira outro comando | 🟡 antes de ligar a placa | T2.4, T4.3, T0.7 |
+| 14 | ~~Ventilação: fica, sai ou vira outro comando~~ ✅ decidido em 2026-12-03 | — | T2.4, T4.3, T0.7 |
 
 ---
 
@@ -236,7 +236,7 @@ descreve outro produto (com o nome e a marca dele). Se ele for de uso restrito, 
 
 ---
 
-## 13. Função e pinos dos dois LEDs RGB 🟡
+## 13. Função e pinos dos dois LEDs RGB ✅
 
 O firmware acende o LED de alerta no GPIO 22 e o LED da ventilação no GPIO 23, que era a montagem antiga, com um LED.
 A montagem nova, testada na T2.6, tem **dois LEDs RGB**: LED 1 em R=15, G=2, B=4 e LED 2 em R=26, G=32, B=33.
@@ -246,7 +246,10 @@ Se a placa for gravada como está, os sensores e os botões funcionam, mas os LE
 **Depois disso:** trocar `LED_ALERTA_PIN` (`esp32-esp8266/include/alerta.h`) e `LED_VENTILACAO_PIN`
 (`esp32-esp8266/include/atuador.h`) e atualizar `docs/arquitetura.md`. Isso dá para fazer sem a placa; testar, só com ela.
 
-## 14. Ventilação 🟡
+**Decisão (2026-11-26, montagem do grupo):** dois LEDs comuns no lugar dos RGB. **Vermelho no GPIO 23 = alerta** de
+clima · **amarelo no GPIO 22 = ventilação** (comando remoto). Aplicado na T2.10.
+
+## 14. Ventilação ✅
 
 Hoje cada parte do projeto diz uma coisa diferente:
 
@@ -261,6 +264,11 @@ Hoje cada parte do projeto diz uma coisa diferente:
 | c) O comando vira outra coisa | Mesmo tópico `grupo3/cmd`, outro atuador (ex.: LED de "silo em manutenção") |
 
 O contrato MQTT (`docs/topicos-mqtt.md`) só muda depois da decisão.
+
+**Decisão (2026-12-03, Davi):** **a) só pelo MQTT, sem atuador físico.** A placa continua assinando `grupo3/cmd`,
+aceita `LIGAR`/`DESLIGAR` e confirma o estado em `grupo3/ventilacao` (retido), o que cumpre o comando remoto do
+roteiro (T2.4/T4.3). Desde a T2.12 nenhum LED representa a ventilação, e a ventoinha de 120 mm do modelo 3D fica
+ligada direto na fonte própria, sempre ligada. O contrato MQTT não muda. O botão da ventilação volta ao painel na T4.3.
 
 ---
 
