@@ -482,6 +482,21 @@ Resumo e evidências: [`docs/entregas/M1/README.md`](docs/entregas/M1/README.md)
 - **Observações:** testado em 2026-11-19 com broker local + simulador (WebSocket e REST) e contra o broker.hivemq.com, recebendo o alerta e o status retidos da placa real. Teste com a placa ligada em 2026-12-03 (prints do dashboard e do controle com a placa online).
 - **Evidência:** `docs/entregas/M4/T4.6-dashboard-placa.png` e `docs/entregas/M4/T4.6-servidor.log`
 
+### T4.3 — Ligar e desligar a ventilação pelo painel
+- **Marco:** M4
+- **Status:** doing
+- **Responsável:** Davi
+- **Depende de:** T2.4, T4.6
+- **Descrição:** decisão 14 (2026-12-03): a ventilação fica só no MQTT, e o botão volta ao painel. O painel pede ao backend (`POST /api/cmd/ventilacao`), o backend publica em `grupo3/cmd` (contrato já previa: "o dashboard pede ao backend, e o backend publica") e repassa `grupo3/ventilacao` ao painel, que só muda o estado quando chega o `cmd_seq` do comando.
+- **Critérios de aceite:**
+  - [ ] `POST /api/cmd/ventilacao` com `{ "valor": "LIGAR" | "DESLIGAR" }` publica em `grupo3/cmd` o payload do contrato (`device_id` da placa vista por último, `ts`, `seq` crescente, `comando`, `valor`) e devolve o `seq`; valor inválido → 400, sem placa vista → 409, broker fora → 503
+  - [ ] O `seq` do comando continua crescendo depois de reiniciar o servidor (retomado do maior `cmd_seq` gravado)
+  - [ ] `grupo3/ventilacao` chega ao painel pelo WebSocket e o estado retido aparece ao abrir
+  - [ ] Aba Controle: card da ventilação com estado e botão; o estado só muda com o `cmd_seq` de volta; sem confirmação em 5 s, avisa
+  - [ ] Na placa real: clicar no painel liga e desliga a ventilação, confirmado em `grupo3/ventilacao` em < 2 s
+  - [ ] `npm test` no backend e `npm run build` no frontend sem erros nem avisos
+- **Evidência:** `docs/entregas/M4/T4.3-ventilacao-placa.log` + print da aba Controle
+
 ### T4.4 — Servir o histórico do painel a partir do SQLite
 - **Marco:** M4
 - **Status:** done
