@@ -7,7 +7,9 @@
 
 #include "sensores.h"
 
-#define LED_ALERTA_PIN 23  // LED vermelho, com 220 Ω (docs/arquitetura.md §2)
+// Sem LED desde a T2.12: os GPIO 22/23 confirmam os botões. O alerta segue indo para grupo3/alerta.
+// Para voltar a ter LED de alerta, defina LED_ALERTA_PIN com um GPIO livre.
+// #define LED_ALERTA_PIN <gpio>
 
 // Limiar com histerese: decisão 5 de docs/decisoes-pendentes.md.
 #define ALERTA_TEMP_LIGA    30  // °C: acima disso, ATIVO

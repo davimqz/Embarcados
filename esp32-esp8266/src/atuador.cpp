@@ -9,8 +9,10 @@ QueueHandle_t xFilaComando = NULL;
 QueueHandle_t xFilaVentilacao = NULL;
 
 void atuadorIniciar() {
+#ifdef LED_VENTILACAO_PIN
     pinMode(LED_VENTILACAO_PIN, OUTPUT);
     digitalWrite(LED_VENTILACAO_PIN, LOW);
+#endif
 }
 
 void atuadorReceberComando(char* topico, uint8_t* payload, unsigned int tamanho) {
@@ -79,7 +81,9 @@ void TaskAtuador(void *pvParameters) {
             continue;
         }
 
+#ifdef LED_VENTILACAO_PIN
         digitalWrite(LED_VENTILACAO_PIN, cmd.ligar ? HIGH : LOW);
+#endif
         logSerial("[ATUADOR] Ventilacao %s.\n", cmd.ligar ? "LIGADA" : "DESLIGADA");
 
         // Confirma mesmo sem mudança de estado: o backend espera o cmd_seq de volta.

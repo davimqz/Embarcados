@@ -5,7 +5,8 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/queue.h"
 
-#define LED_VENTILACAO_PIN 22  // LED amarelo (docs/arquitetura.md §2)
+// Sem LED desde a T2.12: os GPIO 22/23 confirmam os botões. O estado segue indo para grupo3/ventilacao.
+// #define LED_VENTILACAO_PIN <gpio>
 
 #define FILA_COMANDO_TAMANHO 4
 #define FILA_VENTILACAO_TAMANHO 4

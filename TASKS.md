@@ -304,17 +304,32 @@ Resumo e evidências: [`docs/entregas/M1/README.md`](docs/entregas/M1/README.md)
   - [ ] Na placa: aquecer o DHT11 acima de 30 °C (ou umidade > 70%) acende o LED vermelho e publica em `grupo3/alerta`
 - **Evidência:** `docs/entregas/M2/t2.10-leds.log` (monitor serial) + foto dos LEDs
 
-### T2.11 — Testar na bancada o segundo termistor (GPIO35) e a montagem completa
+### T2.11 — Testar na bancada a montagem completa do checkpoint
 - **Marco:** M2
-- **Status:** doing
+- **Status:** review
 - **Responsável:** Davi
 - **Depende de:** T2.8, T2.10
-- **Descrição:** o grupo ligou um segundo NTC no GPIO35 (ADC1, só entrada, funciona com Wi-Fi), além do NTC do GPIO34. O `firmware/teste-montagem` passa a ler os dois NTCs, e assim um único upload confere todo o hardware do checkpoint: DHT11, HC-SR04, botões, LEDs e os dois NTCs. A integração dos NTCs na telemetria continua na T2.9.
+- **Descrição:** o `esp32-esp8266/teste-montagem` confere num único upload todo o hardware do checkpoint: DHT11, HC-SR04, botões, LEDs e o NTC do GPIO34. O grupo chegou a ligar um segundo NTC no GPIO35, mas decidiu (2026-12-03) deixá-lo fora do projeto; o teste voltou a ler só o D34. A integração do NTC na telemetria é a T2.9.
 - **Critérios de aceite:**
   - [ ] `pio run` do `teste-montagem` sem warnings
-  - [ ] NTC D34 e NTC D35 mostram temperatura ambiente plausível e cada um sobe ao ser aquecido com os dedos, sem mexer no outro
+  - [ ] NTC D34 com temperatura ambiente plausível, que sobe ao ser aquecido com os dedos
   - [ ] DHT11, HC-SR04, botões e LEDs (D22/D23) respondendo no mesmo log
+- **Observações:** o log de 2026-12-01 (`t2.11-bancada.log`) foi feito com os dois NTCs ainda sem alimentação (leitura 0 V) e não vale como evidência final.
 - **Evidência:** `docs/entregas/M2/t2.11-bancada.log`
+
+### T2.12 — Usar os LEDs dos GPIO 22/23 como confirmação dos botões
+- **Marco:** M2
+- **Status:** review
+- **Responsável:** Davi
+- **Depende de:** T2.10
+- **Descrição:** no teste na placa de 2026-12-03, os dois LEDs ficaram acesos direto (alerta pela umidade de 95% e ventilação ligada por comando). Davi decidiu que os LEDs servem para confirmar o aperto: amarelo (GPIO 22) com o botão de entrada (amarelo), vermelho (GPIO 23) com o de saída (vermelho). Repete a lógica da T2.7 (que usava os GPIO 33/32) na pinagem montada. Alerta e ventilação ficam sem LED e continuam no MQTT.
+- **Critérios de aceite:**
+  - [x] `pio run -e esp32dev` sem warnings novos
+  - [ ] Na placa: apertar a entrada acende o amarelo e apertar a saída acende o vermelho, junto com a linha `[BOTAO]`; soltar apaga (após o debounce de 200 ms)
+  - [ ] Na placa: alerta ativo e comando `LIGAR` em `grupo3/cmd` não acendem LED, mas continuam publicando em `grupo3/alerta` / `grupo3/ventilacao`
+  - [x] `docs/arquitetura.md` §2 com a função nova dos LEDs
+- **Observações:** a `TaskBotao` acende o LED do próprio botão ao confirmar o aperto e apaga depois do debounce; a ISR não muda. `LED_ALERTA_PIN` e `LED_VENTILACAO_PIN` deixaram de ser definidos, e o código dos dois LEDs fica sob `#ifdef` (basta definir um GPIO livre para voltar). Substitui a T2.7 (GPIO 33/32, branch não mesclada).
+- **Evidência:** `docs/entregas/M2/t2.12-leds.log` (monitor serial) + vídeo dos LEDs com os botões
 
 ## M3 — Ingestão e persistência · tag `v0.3.0`
 
