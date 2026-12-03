@@ -278,16 +278,17 @@ Resumo e evidências: [`docs/entregas/M1/README.md`](docs/entregas/M1/README.md)
 
 ### T2.9 — Integrar o termistor do fundo do silo na TaskSensores e na telemetria
 - **Marco:** M2
-- **Status:** doing
+- **Status:** review
 - **Responsável:** Davi
 - **Depende de:** T2.8
 - **Descrição:** a `TaskSensores` passa a ler o NTC (GPIO34, montagem da T2.8) a cada 5 s, junto com o DHT11 e o HC-SR04, e a leitura vai no campo novo `temperatura_fundo` de `grupo3/telemetria`. Decisão do grupo (2026-12-03): o NTC do D34 fica no fundo do silo e o DHT11 no topo; o NTC do GPIO35 (T2.11) fica fora. Alerta por limiar do NTC fica fora desta task.
 - **Critérios de aceite:**
-  - [ ] Campo novo registrado em `docs/topicos-mqtt.md` (tipo número \| `null`, °C com 1 casa) **antes** do código; `docs/arquitetura.md` §2 com o GPIO34
-  - [ ] Pino em `sensores.h`; resistor fixo, R nominal e beta com padrão em `sensores.h` e sobrescrevíveis no `config.h` (documentados no `config.example.h`); leitura com média de amostras e `analogReadMilliVolts`
-  - [ ] NTC desconectado ou em curto (ADC perto de 0 ou de 4095) sai como `null`, sem travar a task
+  - [x] Campo novo registrado em `docs/topicos-mqtt.md` (tipo número \| `null`, °C com 1 casa) **antes** do código; `docs/arquitetura.md` §2 com o GPIO34
+  - [x] Pino em `sensores.h`; resistor fixo, R nominal e beta com padrão em `sensores.h` e sobrescrevíveis no `config.h` (documentados no `config.example.h`); leitura com média de amostras e `analogReadMilliVolts`
+  - [ ] NTC desconectado ou em curto (ADC perto de 0 ou de 4095) sai como `null`, sem travar a task (no código; falta ver na placa tirando o NTC)
   - [ ] Na placa, linha `[SENSOR]` com a temperatura do NTC; segurar o NTC sobe o valor; payload no broker com o campo novo
-  - [ ] Validador do `ingest` aceita o campo (`npm test` passando) e o simulador publica o campo; `pio run` sem warnings novos
+  - [x] Validador do `ingest` aceita o campo (`npm test` passando, 68 testes) e o simulador publica o campo; `pio run` sem warnings novos
+- **Em review:** código compilado (`docs/entregas/M2/t2.9-pio-run.log`) e simulador publicando (`docs/entregas/M2/t2.9-telemetria-simulador.log`). O campo é opcional no validador para aceitar payloads do firmware anterior. Falta gravar na placa. O painel ainda não mostra o campo.
 - **Evidência:** `docs/entregas/M2/t2.9-termistor.log` (monitor serial + mensagens do broker)
 
 ### T2.10 — Trocar os pinos dos LEDs para a fiação montada
