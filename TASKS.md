@@ -708,7 +708,7 @@ _Tasks T4.1–T4.3 a detalhar._
     - [x] Fotos do protótipo (`figuras/prototipo*.jpg`, Figura do protótipo); esquemático redesenhado sem o NTC
   - **Entrega (até 03/12, 23h59)**
     - [ ] `python docs/relatorio/montar.py` → subir o zip no Overleaf → baixar o PDF
-    - [ ] Salvar o PDF como `docs/Projeto_Embarcados_Grupo3.pdf` (o enunciado pede o PDF em `/docs`)
+    - [x] Salvar o PDF como `docs/Projeto_Embarcados_Grupo3.pdf` (o enunciado pede o PDF em `/docs`)
     - [ ] Merge na `main` e push (o repositório precisa estar público com o relatório)
     - [ ] Enviar no Classroom: o PDF + o link do GitHub
 
