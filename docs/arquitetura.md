@@ -167,10 +167,10 @@ na stack da `TaskComunicacao` (8192).
 |---|---|---|
 | `grupo3/silo/evento` | ESP32 → broker | ✅ M1 |
 | `grupo3/status` (LWT) | ESP32/broker → assinantes | ✅ M1 |
-| `grupo3/telemetria` | ESP32 → broker | M2 (T2.2) código pronto, falta testar na placa: leitura a cada 5 s |
-| `grupo3/alerta` (retido) | ESP32 → broker | M2 (T2.3) código pronto, falta testar na placa: mudança de estado do alerta |
-| `grupo3/cmd` | backend → ESP32 | M2 (T2.4) código pronto, falta testar na placa: ligar/desligar a ventilação |
-| `grupo3/ventilacao` (retido) | ESP32 → broker | M2 (T2.4) código pronto, falta testar na placa: estado do LED, confirma o comando |
+| `grupo3/telemetria` | ESP32 → broker | ✅ M2 (T2.2): leitura a cada 5 s |
+| `grupo3/alerta` (retido) | ESP32 → broker | ✅ M2 (T2.3): mudança de estado do alerta |
+| `grupo3/cmd` | backend → ESP32 | ✅ M2 (T2.4), painel na T4.3: ligar/desligar a ventilação (só MQTT, decisão 14) |
+| `grupo3/ventilacao` (retido) | ESP32 → broker | ✅ M2 (T2.4), painel na T4.3: estado da ventilação, confirma o comando |
 
 Detalhes e exemplos em [`topicos-mqtt.md`](topicos-mqtt.md).
 
