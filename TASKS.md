@@ -431,9 +431,13 @@ Resumo e evidências: [`docs/entregas/M1/README.md`](docs/entregas/M1/README.md)
 > - evidências feitas com dados simulados ficam marcadas como `-simulador` no nome do arquivo;
 > - a fonte simulada segue o contrato (`docs/topicos-mqtt.md`); se divergirem, vale o contrato.
 
+> **Fechado em 2026-12-03 (tag `v0.4.0`), com a placa real:** botões e telemetria no painel em < 2 s (T4.6), ventilação
+> ligada e desligada pelo painel com confirmação da placa em ~1 s (T4.3), histórico do SQLite (T4.4). T4.0 e T4.5
+> (protótipo e abas, do Luiz) fechadas junto, com os critérios já marcados.
+
 ### T4.0 — Criar o protótipo do dashboard com dados simulados
 - **Marco:** M4
-- **Status:** review
+- **Status:** done
 - **Responsável:** Luiz Felipe
 - **Depende de:** T0.4, T0.6
 - **Descrição:** projeto `dashboard/` (Vite + React + TS + Tailwind + Recharts, ADR 0002) com a tela de visão geral alimentada por uma fonte simulada que segue o contrato MQTT, atrás de uma interface (`FonteDados`) que o WebSocket do backend vai implementar depois. Pedida pela exceção acima.
@@ -450,7 +454,7 @@ Resumo e evidências: [`docs/entregas/M1/README.md`](docs/entregas/M1/README.md)
 
 ### T4.5 — Organizar o frontend em abas de controle, dashboard e histórico
 - **Marco:** M4
-- **Status:** review
+- **Status:** done
 - **Responsável:** Luiz Felipe
 - **Depende de:** T4.0
 - **Descrição:** pedido do grupo em 2026-11-19 para cobrir o "visualização, interação e gestão" do enunciado: renomear `dashboard/` para `frontend/` e dividir a tela em três abas (**Controle**, **Dashboard** com mais gráficos e indicadores, **Histórico** em forma de log). Ainda com dados simulados, na mesma exceção da T4.0.
@@ -484,18 +488,19 @@ Resumo e evidências: [`docs/entregas/M1/README.md`](docs/entregas/M1/README.md)
 
 ### T4.3 — Ligar e desligar a ventilação pelo painel
 - **Marco:** M4
-- **Status:** doing
+- **Status:** done
 - **Responsável:** Davi
 - **Depende de:** T2.4, T4.6
 - **Descrição:** decisão 14 (2026-12-03): a ventilação fica só no MQTT, e o botão volta ao painel. O painel pede ao backend (`POST /api/cmd/ventilacao`), o backend publica em `grupo3/cmd` (contrato já previa: "o dashboard pede ao backend, e o backend publica") e repassa `grupo3/ventilacao` ao painel, que só muda o estado quando chega o `cmd_seq` do comando.
 - **Critérios de aceite:**
-  - [ ] `POST /api/cmd/ventilacao` com `{ "valor": "LIGAR" | "DESLIGAR" }` publica em `grupo3/cmd` o payload do contrato (`device_id` da placa vista por último, `ts`, `seq` crescente, `comando`, `valor`) e devolve o `seq`; valor inválido → 400, sem placa vista → 409, broker fora → 503
-  - [ ] O `seq` do comando continua crescendo depois de reiniciar o servidor (retomado do maior `cmd_seq` gravado)
-  - [ ] `grupo3/ventilacao` chega ao painel pelo WebSocket e o estado retido aparece ao abrir
-  - [ ] Aba Controle: card da ventilação com estado e botão; o estado só muda com o `cmd_seq` de volta; sem confirmação em 5 s, avisa
-  - [ ] Na placa real: clicar no painel liga e desliga a ventilação, confirmado em `grupo3/ventilacao` em < 2 s
-  - [ ] `npm test` no backend e `npm run build` no frontend sem erros nem avisos
-- **Evidência:** `docs/entregas/M4/T4.3-ventilacao-placa.log` + print da aba Controle
+  - [x] `POST /api/cmd/ventilacao` com `{ "valor": "LIGAR" | "DESLIGAR" }` publica em `grupo3/cmd` o payload do contrato (`device_id` da placa vista por último, `ts`, `seq` crescente, `comando`, `valor`) e devolve o `seq`; valor inválido → 400, sem placa vista → 409, broker fora → 503
+  - [x] O `seq` do comando continua crescendo depois de reiniciar o servidor (retomado do maior `cmd_seq` gravado)
+  - [x] `grupo3/ventilacao` chega ao painel pelo WebSocket e o estado retido aparece ao abrir
+  - [x] Aba Controle: card da ventilação com estado e botão; o estado só muda com o `cmd_seq` de volta; sem confirmação em 5 s, avisa
+  - [x] Na placa real: clicar no painel liga e desliga a ventilação, confirmado em `grupo3/ventilacao` em < 2 s (~1,0 s ligar, ~0,9 s desligar, 2026-12-03)
+  - [x] `npm test` no backend e `npm run build` no frontend sem erros nem avisos
+- **Observações:** o card do alerta deixou de falar em LED (saiu na T2.12). O Histórico ganhou o tipo **Ventilação**.
+- **Evidência:** `docs/entregas/M4/T4.3-ventilacao-placa.log`, `T4.3-controle-{antes,aguardando,ligada,celular}.png`, `T4.3-npm-test.log` (71 testes), `T4.3-npm-run-build.log`
 
 ### T4.4 — Servir o histórico do painel a partir do SQLite
 - **Marco:** M4
@@ -519,7 +524,9 @@ _Tasks T4.1–T4.3 a detalhar._
 
 > **Repetido com a placa real em 2026-12-03:** lote #1 (leituras 1–50 da placa) ancorado na Preprod
 > (tx `9f6053df…b65c08`), verificação positiva `integro` e as duas negativas (payload alterado; payload e hash
-> alterados) apontando adulteração (`docs/entregas/M5/T5-placa-real-verificacao.log`). A tag `v0.5.0` espera o M4.
+> alterados) apontando adulteração (`docs/entregas/M5/T5-placa-real-verificacao.log`).
+>
+> **Fechado em 2026-12-03 (tag `v0.5.0`)**, depois do M4.
 
 > **Exceção à regra "não pular marco" (pedida por Davi em 2026-11-26, a referendar pelo grupo):** o M5 começa com
 > M2 e M4 ainda em review, porque a ingestão já persiste no SQLite (T3.2) e o serviço `anchor` só lê o banco, sem
