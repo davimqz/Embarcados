@@ -342,6 +342,10 @@ Resumo e evidências: [`docs/entregas/M1/README.md`](docs/entregas/M1/README.md)
 
 **Critério do marco:** 100% das mensagens do M2 persistidas; testes passando.
 
+> **Fechado em 2026-12-03 (tag `v0.3.0`), com a placa real:** banco novo só com dados da placa; telemetria `seq` 58–176
+> (119 de 119) e eventos `seq` 3–9 (7 de 7) gravados, 0 ocorrências de seq; `npm test` 67/67
+> (`docs/entregas/M3/m3-placa-real-banco.txt`, `docs/entregas/M3/m3-placa-real-servidor.log`).
+
 > **Exceção à regra "não pular marco" (decidida pelo grupo em 2026-10-27):** o M3 começou antes de o M2 ser testado
 > na placa, porque o protótipo ainda não foi montado e o backend não depende do hardware, só do contrato MQTT
 > (`docs/topicos-mqtt.md`). Até a placa ficar pronta, um **simulador** (T3.0) publica as mesmas mensagens que o firmware
@@ -464,7 +468,7 @@ Resumo e evidências: [`docs/entregas/M1/README.md`](docs/entregas/M1/README.md)
 
 ### T4.6 — Ligar o frontend à placa real por WebSocket
 - **Marco:** M4
-- **Status:** review
+- **Status:** done
 - **Responsável:** Davi
 - **Depende de:** T3.0, T4.5
 - **Descrição:** servidor mínimo em `backend/ingest/` (Fastify) que assina os tópicos da placa no broker e repassa cada mensagem `{ topico, payload }` por WebSocket, com um buffer em memória para o histórico; no frontend, uma `FonteWebSocket` no lugar da `FonteSimulada`. Ainda sem SQLite nem validação completa (T3.1–T3.2 entram depois neste mesmo servidor). Mesma exceção de ordem dos marcos da T4.0.
@@ -473,9 +477,9 @@ Resumo e evidências: [`docs/entregas/M1/README.md`](docs/entregas/M1/README.md)
   - [x] Navegador recebe por `ws://localhost:3000/ws` o buffer ao conectar e as mensagens novas em tempo real
   - [x] `GET /api/mensagens?desde=&ate=&topicos=` responde a consulta do histórico a partir do buffer
   - [x] Frontend abre com a fonte real por padrão (sem selo **Simulado**); `?dados=demo` volta ao simulado
-  - [ ] Com a placa ligada, apertar um botão ou mexer no HC-SR04 aparece no dashboard em < 2 s
+  - [x] Com a placa ligada, apertar um botão ou mexer no HC-SR04 aparece no dashboard em < 2 s (2026-12-03: botões máx. 1,74 s e telemetria máx. 1,72 s contando do `ts` da placa; broker → painel ≤ 6 ms; `docs/entregas/M4/T4.6-latencia-placa.log`)
   - [x] `npm test` e `npm run build` passam no `backend/` e `npm run build` no `frontend/`
-- **Observações:** testado em 2026-11-19 com broker local + simulador (WebSocket e REST) e contra o broker.hivemq.com, recebendo o alerta e o status retidos da placa real. Falta o teste com a placa ligada.
+- **Observações:** testado em 2026-11-19 com broker local + simulador (WebSocket e REST) e contra o broker.hivemq.com, recebendo o alerta e o status retidos da placa real. Teste com a placa ligada em 2026-12-03 (prints do dashboard e do controle com a placa online).
 - **Evidência:** `docs/entregas/M4/T4.6-dashboard-placa.png` e `docs/entregas/M4/T4.6-servidor.log`
 
 ### T4.4 — Servir o histórico do painel a partir do SQLite
@@ -497,6 +501,10 @@ _Tasks T4.1–T4.3 a detalhar._
 ## M5 — Camada Blockchain · tag `v0.5.0`
 
 **Critério do marco:** lote ancorado visível no explorer; verificação positiva e negativa funcionando.
+
+> **Repetido com a placa real em 2026-12-03:** lote #1 (leituras 1–50 da placa) ancorado na Preprod
+> (tx `9f6053df…b65c08`), verificação positiva `integro` e as duas negativas (payload alterado; payload e hash
+> alterados) apontando adulteração (`docs/entregas/M5/T5-placa-real-verificacao.log`). A tag `v0.5.0` espera o M4.
 
 > **Exceção à regra "não pular marco" (pedida por Davi em 2026-11-26, a referendar pelo grupo):** o M5 começa com
 > M2 e M4 ainda em review, porque a ingestão já persiste no SQLite (T3.2) e o serviço `anchor` só lê o banco, sem
