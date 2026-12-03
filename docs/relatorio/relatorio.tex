@@ -109,7 +109,7 @@ record.
   Este artigo apresenta um sistema IoT para a rastreabilidade de lotes
 armazenados em um silo de grãos, complementado por uma camada de
 \textit{blockchain} que permite verificar a integridade dos registros
-armazenados. Uma ESP32 com FreeRTOS realiza a aquisição de temperatura, umidade
+armazenados. Uma ESP32 com FreeRTOS mede temperatura, umidade
 e nível do grão, detecta a entrada e a saída de lotes por meio de botões e
 publica mensagens JSON via MQTT. Um \textit{backend} em Node.js valida cada
 mensagem e a armazena em SQLite juntamente com seu \textit{hash} SHA-256,
