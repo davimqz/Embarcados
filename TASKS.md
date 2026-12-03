@@ -627,15 +627,16 @@ _Tasks T4.1–T4.3 a detalhar._
 
 ### T6.2 — Desenhar o diagrama final e justificar as decisões de FreeRTOS
 - **Marco:** M6
-- **Status:** todo
-- **Responsável:** —
+- **Status:** review
+- **Responsável:** Davi
 - **Depende de:** T2.10
 - **Descrição:** diagrama da arquitetura como ela ficou (placa → broker → ingest/SQLite → painel e anchor → Preprod) e uma tabela com cada task do firmware: prioridade, stack, núcleo, período e o porquê. É o material que a banca cobra da disciplina.
 - **Critérios de aceite:**
-  - [ ] Diagrama em `docs/arquitetura.md` (Mermaid ou imagem versionada) batendo com o código da `main`
-  - [ ] Tabela de tasks com prioridade, stack, núcleo e justificativa, conferida com os `xTaskCreatePinnedToCore` do firmware
-  - [ ] Filas, semáforos e ISRs listados com quem produz e quem consome
-- **Evidência:** `docs/entregas/M6/T6.2-diagrama.png`
+  - [x] Diagrama em `docs/arquitetura.md` (Mermaid ou imagem versionada) batendo com o código da `main`
+  - [x] Tabela de tasks com prioridade, stack, núcleo e justificativa, conferida com os `xTaskCreatePinnedToCore` do firmware
+  - [x] Filas, semáforos e ISRs listados com quem produz e quem consome
+- **Observações:** `docs/arquitetura.md` §1 tem um diagrama Mermaid do sistema (placa/simulador → broker → `servidor` + SQLite → painel; `anchor` → Blockfrost → Preprod), mais a tabela de protocolos por trecho. A §4 tem um diagrama Mermaid do firmware por núcleo (ISRs, semáforos, 5 tasks, 5 filas, ordem de esvaziamento) e as tabelas de tasks (núcleo, prioridade, stack, ativação, justificativa) e de objetos (ISR, semáforos, filas, mutex: tipo, tamanho, produtor, consumidor, o que acontece se encher). Tudo conferido com `main.cpp`, `botao.cpp`, `sensores.cpp`, `alerta.cpp` e `atuador.cpp` da `main` em 2026-12-03. **Pendente:** (1) o PNG da evidência: a renderização com o mermaid-cli (Chrome headless) foi bloqueada pela política de permissões da sessão; dá para exportar no <https://mermaid.live> ou pelo próprio GitHub; (2) com a placa, a folga real das stacks (`uxTaskGetStackHighWaterMark`) e a pinagem final dos LEDs (T2.10 troca 22/23; T2.7 põe LEDs nos botões, GPIO 32/33), que estão fora da `main`. Nenhuma das duas muda tasks, filas ou prioridades.
+- **Evidência:** `docs/entregas/M6/T6.2-diagrama.png` (pendente) · diagramas Mermaid em `docs/arquitetura.md` §1 e §4
 
 ### T6.3 — Escrever o roteiro da demo de 5 min e o checklist pré-apresentação
 - **Marco:** M6
