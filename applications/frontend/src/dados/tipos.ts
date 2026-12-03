@@ -30,6 +30,17 @@ export type Alerta = {
   umidade: number | null;
 };
 
+export type Ventilacao = {
+  device_id: string;
+  ts: number | null;
+  seq: number;
+  ventilacao: "LIGADA" | "DESLIGADA";
+  /** seq do comando que causou o estado; null no estado do boot. */
+  cmd_seq: number | null;
+};
+
+export type ValorVentilacao = "LIGAR" | "DESLIGAR";
+
 export type StatusPlaca = {
   device_id: string;
   status: "online" | "offline";
@@ -40,7 +51,8 @@ export type Mensagem =
   | { topico: "grupo3/telemetria"; payload: Telemetria }
   | { topico: "grupo3/silo/evento"; payload: EventoSilo }
   | { topico: "grupo3/alerta"; payload: Alerta }
-  | { topico: "grupo3/status"; payload: StatusPlaca };
+  | { topico: "grupo3/status"; payload: StatusPlaca }
+  | { topico: "grupo3/ventilacao"; payload: Ventilacao };
 
 export type Topico = Mensagem["topico"];
 
@@ -55,4 +67,6 @@ export interface FonteDados {
   assinar(aoReceber: (m: Mensagem) => void): () => void;
   /** Consulta o histórico gravado (T4.4: REST do backend sobre o SQLite). ts em segundos UTC. */
   consultar(filtro: { desde: number; ate: number; topicos?: Topico[] }): Promise<Mensagem[]>;
+  /** Pede ao backend para publicar o comando em grupo3/cmd (T4.3); devolve o seq, que volta como cmd_seq. */
+  comandarVentilacao(valor: ValorVentilacao): Promise<number>;
 }

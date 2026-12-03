@@ -1,9 +1,9 @@
 // Fonte SIMULADA: imita, no navegador, o que a placa publica (firmware do M2) e o que o backend repassaria.
 // Segue docs/topicos-mqtt.md: seq por tópico, ts em segundos UTC, alerta com histerese.
-// Sem ventilação: o grupo não tem como ligar/desligar o ventilador (decisão de 2026-11-19).
+// Ventilação só pelo MQTT (decisão 14, T4.3): o comando volta como grupo3/ventilacao com o cmd_seq, sem atuador físico.
 // Some quando o backend (M3) expuser o WebSocket — basta trocar a fonte em App.tsx.
 
-import type { FonteDados, Mensagem, Telemetria } from "./tipos";
+import type { FonteDados, Mensagem, Telemetria, ValorVentilacao } from "./tipos";
 
 const DEVICE_ID = "esp32-grupo3-simulado";
 const PERIODO_MS = 5000; // telemetria a cada 5 s (decisão 4)
@@ -16,7 +16,9 @@ type Controle = "aquecer" | "esfriar" | "umedecer" | "secar" | "entrada" | "said
 export class FonteSimulada implements FonteDados {
   private ouvintes = new Set<(m: Mensagem) => void>();
   private timer: ReturnType<typeof setInterval> | null = null;
-  private seq = { telemetria: 0, evento: 0, alerta: 0 };
+  private seq = { telemetria: 0, evento: 0, alerta: 0, ventilacao: 0 };
+  private cmdSeq = 0;
+  private ventilacaoLigada = false;
 
   private temperatura = 26;
   private umidade = 58;
@@ -47,6 +49,7 @@ export class FonteSimulada implements FonteDados {
       this.hist.push({ topico: "grupo3/telemetria", payload: this.leitura(agora - i * 5) });
     }
     this.hist.push({ topico: "grupo3/status", payload: { device_id: DEVICE_ID, status: "online" } });
+    this.hist.push({ topico: "grupo3/ventilacao", payload: this.ventilacao(agora, null) });
     this.avaliarAlerta(agora, true);
     this.arquivo.push(...this.hist);
   }
@@ -75,6 +78,27 @@ export class FonteSimulada implements FonteDados {
         clearInterval(this.timer);
         this.timer = null;
       }
+    };
+  }
+
+  /** Como a placa: aplica o comando e confirma em grupo3/ventilacao com o cmd_seq (offline, não confirma). */
+  async comandarVentilacao(valor: ValorVentilacao) {
+    const seq = ++this.cmdSeq;
+    setTimeout(() => {
+      if (!this.online) return;
+      this.ventilacaoLigada = valor === "LIGAR";
+      this.emitir({ topico: "grupo3/ventilacao", payload: this.ventilacao(agoraS(), seq) });
+    }, 400);
+    return seq;
+  }
+
+  private ventilacao(ts: number, cmdSeq: number | null) {
+    return {
+      device_id: DEVICE_ID,
+      ts,
+      seq: ++this.seq.ventilacao,
+      ventilacao: this.ventilacaoLigada ? ("LIGADA" as const) : ("DESLIGADA" as const),
+      cmd_seq: cmdSeq,
     };
   }
 

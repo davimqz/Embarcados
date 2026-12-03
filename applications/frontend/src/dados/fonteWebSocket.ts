@@ -1,6 +1,6 @@
 // Fonte real (T4.6): mensagens da placa pelo servidor do backend (applications/backend/ingest/servidor.ts).
 // /ws e /api passam pelo proxy do Vite (vite.config.ts) até o servidor em localhost:3000.
-import type { FonteDados, Mensagem, Topico } from "./tipos";
+import type { FonteDados, Mensagem, Topico, ValorVentilacao } from "./tipos";
 
 const RECONEXAO_MS = 2000;
 
@@ -45,5 +45,16 @@ export class FonteWebSocket implements FonteDados {
     const r = await fetch(`/api/mensagens?${q}`);
     if (!r.ok) throw new Error(`Falha ao consultar o histórico (HTTP ${r.status})`);
     return (await r.json()) as Mensagem[];
+  }
+
+  async comandarVentilacao(valor: ValorVentilacao): Promise<number> {
+    const r = await fetch("/api/cmd/ventilacao", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ valor }),
+    });
+    const corpo = (await r.json().catch(() => ({}))) as { seq?: number; erro?: string };
+    if (!r.ok || typeof corpo.seq !== "number") throw new Error(corpo.erro ?? `Falha ao enviar o comando (HTTP ${r.status})`);
+    return corpo.seq;
   }
 }
