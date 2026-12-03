@@ -117,7 +117,7 @@ adulterado.
   %   cada lote vai na metadata (label 3003) de uma transação na Cardano Preprod.
   % FATO: 12 lotes ancorados ao vivo em 2026-12-01; adulterar 1 leitura no banco
   %   faz a verificação daquele lote falhar e apontar a leitura (T5.5).
-  % FATO: 71 testes automatizados passando (node:test).
+  % FATO: 81 testes automatizados passando (node:test).
 \end{resumo}
 
 % =====================================================================
@@ -519,8 +519,12 @@ distinta registra as ocorrências relativas ao campo \texttt{seq}: lacunas,
 duplicatas e reinicializações da placa. Um servidor Fastify disponibiliza um
 WebSocket para a comunicação em tempo real e uma API que fornece o histórico de
 mensagens, o estado do serviço, a lista de lotes e a verificação de cada lote.
-O \textit{backend} conta com testes automatizados executados pelo executor de
-testes nativo do Node.js.
+Um terceiro serviço, o notificador, assina os tópicos de alerta e de estado
+da placa e envia uma mensagem por um \textit{bot} do Telegram sempre que o
+silo entra em alerta ou volta ao normal e quando a placa fica
+\textit{offline} ou volta a se conectar; mensagens retidas e estados
+repetidos não geram avisos duplicados. O \textit{backend} conta com testes
+automatizados executados pelo executor de testes nativo do Node.js.
 % FATO: Node.js 24 + TypeScript, Fastify + @fastify/websocket, mqtt.js,
 %   better-sqlite3, zod (validação).
 % FATO: tabela leituras guarda o payload bruto e o SHA-256 dos bytes recebidos;
@@ -591,8 +595,9 @@ sem reinicializações. O tempo entre a leitura na placa e a exibição no paine
 foi de no máximo 1,72~s para a telemetria (37 mensagens) e de 1,74~s para os
 botões (7 acionamentos); desse intervalo, o trecho entre o \textit{broker} e o
 painel não passou de 6~ms. O comando de ventilação enviado pelo painel foi
-confirmado pela placa em cerca de 1~s. O \textit{backend} foi aprovado nos 71
-testes automatizados.
+confirmado pela placa em cerca de 1~s. O \textit{backend} foi aprovado nos 81
+testes automatizados. Os avisos do notificador foram entregues por um
+	extit{bot} real do Telegram.
 
 A camada de \textit{blockchain} foi avaliada primeiro com dados do simulador
 da placa, que publica nos mesmos tópicos e no mesmo formato: 12 lotes foram
@@ -626,7 +631,8 @@ Reconexão Wi-Fi/MQTT e LWT (M1) & 2026-10-20 & Reconecta sem reset; \texttt{off
 Telemetria contínua sem lacunas de \texttt{seq} & 2026-12-03 & 10 min 50 s; \texttt{seq} 4 a 134, sem lacunas \\
 Placa $\rightarrow$ painel (telemetria e botões) & 2026-12-03 & Máximo de 1,74 s ($<$ 2 s) \\
 Comando de ventilação pelo painel & 2026-12-03 & Confirmado pela placa em $\approx$ 1 s \\
-Testes automatizados do backend & 2026-12-03 & 71 de 71 aprovados \\
+Testes automatizados do backend & 2026-12-03 & 81 de 81 aprovados \
+Avisos pelo Telegram (alerta e queda da placa) & 2026-12-03 & Mensagens entregues pelo 	extit{bot} \\
 Ancoragem na Cardano Preprod (simulador) & 2026-12-01 & 12 lotes ancorados; tx confirmada em 25 s \\
 Ancoragem na Cardano Preprod (placa real) & 2026-12-03 & 2 lotes de 50 leituras ancorados \\
 Verificação de lote íntegro & 2026-12-03 & Raiz local igual à on-chain \\
@@ -688,8 +694,7 @@ exposição dos dados.
 Como trabalhos futuros, propõe-se: manter a ancoragem em operação contínua;
 acionar a ventoinha pela ESP32 por meio de um transistor de potência; adotar TLS e autenticação no \textit{broker}; assinar as
 mensagens na própria placa, de modo a estender a garantia de integridade até o
-sensor; calibrar o termistor NTC e incorporá-lo à telemetria; implementar o envio de
-alertas por aplicativo de mensagens; e avaliar a adoção de IPv6.
+sensor; calibrar o termistor NTC e incorporá-lo à telemetria; e avaliar a adoção de IPv6.
 % Ideias já levantadas no projeto: alertas por mensageiro (bônus do enunciado),
 %   IPv6, TLS no broker, integrar o NTC na telemetria (T2.9), acionar a
 %   ventoinha (MOSFET).
