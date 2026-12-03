@@ -10,6 +10,10 @@
 #define BOTAO_ENTRADA_PIN 19   // amarelo: entrada de lote no silo
 #define BOTAO_SAIDA_PIN   21   // vermelho: saída de lote do silo
 
+// LED da mesma cor que confirma o aperto de cada botão (T2.12).
+#define LED_ENTRADA_PIN 22     // amarelo: aceso do aperto confirmado até o fim do debounce
+#define LED_SAIDA_PIN   23     // vermelho: idem, para a saída
+
 #define FILA_TAMANHO 10
 
 // Tipos de evento.
@@ -26,6 +30,7 @@ struct EventoSilo {
 struct Botao {
     const char* nome;
     uint8_t pino;
+    uint8_t led;   // LED aceso do aperto confirmado até o fim do debounce
     int evento;
     SemaphoreHandle_t sem;
 };
