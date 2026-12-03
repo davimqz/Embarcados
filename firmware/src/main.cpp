@@ -30,8 +30,8 @@ const char* MQTT_TOPIC_VENTILACAO = "grupo" NUMERO_GRUPO "/ventilacao";
 // Antes disso o relógio ainda não foi acertado pelo NTP (2023-11-14).
 #define TS_MINIMO_VALIDO 1700000000
 
-Botao botaoEntrada = {"ENTRADA", BOTAO_ENTRADA_PIN, EVENTO_ENTRADA, NULL};
-Botao botaoSaida   = {"SAIDA",   BOTAO_SAIDA_PIN,   EVENTO_SAIDA,   NULL};
+Botao botaoEntrada = {"ENTRADA", BOTAO_ENTRADA_PIN, LED_ENTRADA_PIN, EVENTO_ENTRADA, NULL};
+Botao botaoSaida   = {"SAIDA",   BOTAO_SAIDA_PIN,   LED_SAIDA_PIN,   EVENTO_SAIDA,   NULL};
 
 // Só a TaskComunicacao consome as filas, então os contadores não precisam de mutex.
 struct EstadoEventos {
@@ -265,6 +265,10 @@ void setup() {
 
     pinMode(BOTAO_ENTRADA_PIN, INPUT_PULLUP);
     pinMode(BOTAO_SAIDA_PIN, INPUT_PULLUP);
+    pinMode(LED_ENTRADA_PIN, OUTPUT);
+    digitalWrite(LED_ENTRADA_PIN, LOW);
+    pinMode(LED_SAIDA_PIN, OUTPUT);
+    digitalWrite(LED_SAIDA_PIN, LOW);
     sensoresIniciar();
     alertaIniciar();
     atuadorIniciar();
