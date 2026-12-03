@@ -1,5 +1,5 @@
-// Teste de montagem: HC-SR04, DHT11, dois termistores (NTC), dois botões e dois LEDs.
-// Imprime no serial a cada 2 s a distância, temperatura/umidade e os dois NTCs,
+// Teste de montagem: HC-SR04, DHT11, um termistor (NTC no D34), dois botões e dois LEDs.
+// Imprime no serial a cada 2 s a distância, temperatura/umidade e o NTC,
 // e na hora em que cada botão é apertado/solto. Enquanto um botão está
 // apertado, o LED da mesma cor fica aceso (só neste teste: no firmware do
 // silo os botões não acendem LED).
@@ -13,8 +13,7 @@
 #define PINO_AMARELO   19
 #define LED_VERMELHO   23   // LED -> resistor -> GPIO; outra perna no GND
 #define LED_AMARELO    22
-#define PINO_NTC_A     34   // ADC1, só entrada (funciona com Wi-Fi ligado)
-#define PINO_NTC_B     35   // ADC1, só entrada
+#define PINO_NTC       34   // ADC1, só entrada (funciona com Wi-Fi ligado)
 
 // NTC 10k / beta 3950 com resistor fixo de 10k (T2.8). Montagem medida na T2.8:
 // 3V3 — NTC — GPIO — 10k — GND (a tensão sobe quando o NTC esquenta).
@@ -88,8 +87,7 @@ void setup() {
   digitalWrite(LED_VERMELHO, LOW);
   digitalWrite(LED_AMARELO, LOW);
   analogReadResolution(12);
-  analogSetPinAttenuation(PINO_NTC_A, ADC_11db);  // faixa até ~3,1 V
-  analogSetPinAttenuation(PINO_NTC_B, ADC_11db);
+  analogSetPinAttenuation(PINO_NTC, ADC_11db);  // faixa até ~3,1 V
 
   // Diagnóstico do DHT: sem pull-up interno, a linha DATA em repouso tem que estar HIGH.
   pinMode(PINO_DHT, INPUT);
@@ -120,8 +118,7 @@ void loop() {
     float h = dht.readHumidity();
     if (isnan(t) || isnan(h)) Serial.print("  |  [DHT11] falha na leitura (confira D25, 3V3, GND, pull-up)");
     else                      Serial.printf("  |  [DHT11] %.1f C  %.1f %%", t, h);
-    imprimirNtc(PINO_NTC_A);
-    imprimirNtc(PINO_NTC_B);
+    imprimirNtc(PINO_NTC);
     Serial.println();
   }
 }

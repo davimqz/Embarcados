@@ -1,0 +1,58 @@
+ets Jul 29 2019 12:21:46
+
+rst:0x1 (POWERON_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:2
+load:0x3fff0030,len:1184
+load:0x40078000,len:13232
+load:0x40080400,len:3028
+entry 0x400805e4
+
+[DHT11] linha DATA em repouso (sem pull-up interno): HIGH (ok)
+
+=== Teste de montagem ===
+Botões em repouso: vermelho=HIGH amarelo=HIGH (esperado: HIGH/HIGH)
+[HCSR04] 12.0 cm  |  [DHT11] 25.9 C  94.0 %  |  [NTC D34] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND  |  [NTC D35] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND
+[HCSR04] 12.0 cm  |  [DHT11] 25.8 C  89.0 %  |  [NTC D34] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND  |  [NTC D35] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND
+[HCSR04] 12.0 cm  |  [DHT11] 25.7 C  94.0 %  |  [NTC D34] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND  |  [NTC D35] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND
+[HCSR04] 12.0 cm  |  [DHT11] 25.8 C  94.0 %  |  [NTC D34] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND  |  [NTC D35] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND
+[HCSR04] 12.0 cm  |  [DHT11] 25.8 C  94.0 %  |  [NTC D34] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND  |  [NTC D35] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND
+[HCSR04] 12.0 cm  |  [DHT11] 25.9 C  94.0 %  |  [NTC D34] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND  |  [NTC D35] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND
+[HCSR04] 12.0 cm  |  [DHT11] 25.8 C  94.0 %  |  [NTC D34] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND  |  [NTC D35] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND
+[HCSR04] 12.0 cm  |  [DHT11] 25.8 C  94.0 %  |  [NTC D34] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND  |  [NTC D35] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND
+[HCSR04] 12.0 cm  |  [DHT11] 25.8 C  94.0 %  |  [NTC D34] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND  |  [NTC D35] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND
+[HCSR04] 12.0 cm  |  [DHT11] 25.8 C  94.0 %  |  [NTC D34] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND  |  [NTC D35] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND
+[HCSR04] 12.0 cm  |  [DHT11] 25.8 C  95.0 %  |  [NTC D34] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND  |  [NTC D35] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND
+[HCSR04] 12.0 cm  |  [DHT11] 25.8 C  95.0 %  |  [NTC D34] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND  |  [NTC D35] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND
+[HCSR04] 12.0 cm  |  [DHT11] 25.8 C  94.0 %  |  [NTC D34] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND  |  [NTC D35] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND
+[HCSR04] 12.0 cm  |  [DHT11] 25.8 C  94.0 %  |  [NTC D34] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND  |  [NTC D35] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND
+[HCSR04] 12.0 cm  |  [DHT11] 25.8 C  94.0 %  |  [NTC D34] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND  |  [NTC D35] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND
+[HCSR04] 12.0 cm  |  [DHT11] 25.8 C  94.0 %  |  [NTC D34] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND  |  [NTC D35] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND
+[HCSR04] 12.0 cm  |  [DHT11] 25.8 C  94.0 %  |  [NTC D34] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND  |  [NTC D35] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND
+[HCSR04] 12.0 cm  |  [DHT11] 25.9 C  95.0 %  |  [NTC D34] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND  |  [NTC D35] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND
+[HCSR04] 12.0 cm  |  [DHT11] 25.8 C  95.0 %  |  [NTC D34] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND  |  [NTC D35] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND
+[HCSR04] 12.0 cm  |  [DHT11] 25.9 C  95.0 %  |  [NTC D34] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND  |  [NTC D35] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND
+[HCSR04] 12.0 cm  |  [DHT11] 25.8 C  95.0 %  |  [NTC D34] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND  |  [NTC D35] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND
+[HCSR04] 12.0 cm  |  [DHT11] 25.8 C  94.0 %  |  [NTC D34] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND  |  [NTC D35] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND
+[HCSR04] 12.0 cm  |  [DHT11] 25.8 C  95.0 %  |  [NTC D34] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND  |  [NTC D35] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND
+[HCSR04] 12.0 cm  |  [DHT11] 25.7 C  94.0 %  |  [NTC D34] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND  |  [NTC D35] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND
+[HCSR04] 12.0 cm  |  [DHT11] 25.8 C  94.0 %  |  [NTC D34] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND  |  [NTC D35] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND
+[HCSR04] 12.0 cm  |  [DHT11] 25.9 C  94.0 %  |  [NTC D34] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND  |  [NTC D35] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND
+[HCSR04] 12.0 cm  |  [DHT11] 25.8 C  94.0 %  |  [NTC D34] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND  |  [NTC D35] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND
+[HCSR04] 12.0 cm  |  [DHT11] 25.9 C  94.0 %  |  [NTC D34] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND  |  [NTC D35] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND
+[HCSR04] 12.0 cm  |  [DHT11] 25.8 C  94.0 %  |  [NTC D34] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND  |  [NTC D35] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND
+[HCSR04] 12.0 cm  |  [DHT11] 25.8 C  94.0 %  |  [NTC D34] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND  |  [NTC D35] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND
+[HCSR04] 12.0 cm  |  [DHT11] 25.8 C  94.0 %  |  [NTC D34] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND  |  [NTC D35] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND
+[HCSR04] 12.0 cm  |  [DHT11] 25.8 C  94.0 %  |  [NTC D34] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND  |  [NTC D35] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND
+[HCSR04] 12.0 cm  |  [DHT11] 25.7 C  94.0 %  |  [NTC D34] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND  |  [NTC D35] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND
+[HCSR04] 12.0 cm  |  [DHT11] 25.8 C  94.0 %  |  [NTC D34] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND  |  [NTC D35] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND
+[HCSR04] 12.0 cm  |  [DHT11] 25.8 C  94.0 %  |  [NTC D34] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND  |  [NTC D35] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND
+[HCSR04] 12.0 cm  |  [DHT11] 25.8 C  94.0 %  |  [NTC D34] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND  |  [NTC D35] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND
+[HCSR04] 12.0 cm  |  [DHT11] 25.8 C  94.0 %  |  [NTC D34] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND  |  [NTC D35] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND
+[HCSR04] 12.0 cm  |  [DHT11] falha na leitura (confira D25, 3V3, GND, pull-up)  |  [NTC D34] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND  |  [NTC D35] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND
+[HCSR04] 12.0 cm  |  [DHT11] falha na leitura (confira D25, 3V3, GND, pull-up)  |  [NTC D34] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND  |  [NTC D35] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND
+[HCSR04] 12.0 cm  |  [DHT11] falha na leitura (confira D25, 3V3, GND, pull-up)  |  [NTC D34] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND  |  [NTC D35] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND
+[HCSR04] 12.0 cm  |  [DHT11] falha na leitura (confira D25, 3V3, GND, pull-up)  |  [NTC D34] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND  |  [NTC D35] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND
+[HCSR04] 12.0 cm  |  [DHT11] falha na leitura (confira D25, 3V3, GND, pull-up)  |  [NTC D34] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND  |  [NTC D35] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND
+[HCSR04] 12.0 cm  |  [DHT11] falha na leitura (confira D25, 3V3, GND, pull-up)  |  [NTC D34] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND  |  [NTC D35] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND
