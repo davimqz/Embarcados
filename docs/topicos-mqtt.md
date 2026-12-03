@@ -77,8 +77,8 @@ Não tem `ts` nem `seq`: o LWT é fixado no momento da conexão e não pode carr
 
 ## `grupo3/telemetria`
 
-Leitura periódica do silo: temperatura e umidade no topo (DHT11), temperatura no fundo (NTC no GPIO34, T2.9) e nível
-de grão (HC-SR04). Publicada a cada 5 s.
+Leitura periódica do silo: temperatura e umidade no topo (DHT11) e nível de grão (HC-SR04). Publicada a cada 5 s.
+O NTC do GPIO34 (fundo do silo) não entra na telemetria: o grupo o deixou de lado em 2026-12-03 (T2.9).
 
 - **Direção:** ESP32 → broker
 - **QoS:** 0 · **Retain:** não
@@ -91,7 +91,6 @@ de grão (HC-SR04). Publicada a cada 5 s.
   "seq": 42,
   "temperatura": 27,
   "umidade": 61,
-  "temperatura_fundo": 24.3,
   "distancia_cm": 5.8,
   "nivel_pct": 62
 }
@@ -104,7 +103,6 @@ de grão (HC-SR04). Publicada a cada 5 s.
 | `seq` | inteiro | Número da leitura desde o boot. Sobe mesmo quando um sensor falha, para que só a perda de mensagem crie buraco. |
 | `temperatura` | inteiro \| `null` | °C no topo do silo (DHT11). O DHT11 tem passo de 1 °C e precisão de ±2 °C. `null` se a leitura falhou. |
 | `umidade` | inteiro \| `null` | Umidade relativa em %, no topo do silo. `null` se a leitura falhou. |
-| `temperatura_fundo` | número \| `null` \| ausente | °C no fundo do silo (NTC 10 kΩ, β 3950, no GPIO34), com 1 casa decimal. `null` se o NTC está solto ou em curto. Ausente só em payloads de firmware anterior à T2.9: o ingest aceita os dois. |
 | `distancia_cm` | número \| `null` | Distância do HC-SR04 (na tampa) até a superfície do grão, com 1 casa decimal. `null` se o eco não voltou (timeout) ou está fora da faixa do sensor. |
 | `nivel_pct` | inteiro \| `null` | Nível de grão de 0 (vazio) a 100 (cheio), calculado pela placa a partir de `distancia_cm` e das distâncias de silo vazio e cheio do `config.h`. Limitado a 0–100. `null` quando `distancia_cm` é `null`. |
 

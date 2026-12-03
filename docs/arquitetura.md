@@ -37,7 +37,7 @@ seguindo o mesmo padrão: **ISR/periódico → task → fila → TaskComunicacao
 |---|---|---|
 | 1 | ESP32 DevKit V1 (módulo ESP-WROOM-32, 30 pinos) | Controlador |
 | 1 | DHT11 (módulo de 3 pinos) | Temperatura e umidade no topo do silo |
-| 1 | Termistor NTC 10 kΩ (β 3950) + resistor 10 kΩ | Temperatura no fundo do silo (T2.9) |
+| 1 | Termistor NTC 10 kΩ (β 3950) + resistor 10 kΩ | Montado no fundo do silo, mas fora da telemetria: deixado de lado em 2026-12-03 (T2.9) |
 | 1 | HC-SR04 | Nível de grão (distância do topo até a superfície) |
 | 2 | Botão táctil | Amarelo = entrada de lote · vermelho = saída de lote |
 | 1 | LED RGB 5 mm, cátodo comum (só o canal vermelho) | Alerta local de temperatura/umidade |

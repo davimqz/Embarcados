@@ -278,7 +278,7 @@ Resumo e evidências: [`docs/entregas/M1/README.md`](docs/entregas/M1/README.md)
 
 ### T2.9 — Integrar o termistor do fundo do silo na TaskSensores e na telemetria
 - **Marco:** M2
-- **Status:** review
+- **Status:** blocked
 - **Responsável:** Davi
 - **Depende de:** T2.8
 - **Descrição:** a `TaskSensores` passa a ler o NTC (GPIO34, montagem da T2.8) a cada 5 s, junto com o DHT11 e o HC-SR04, e a leitura vai no campo novo `temperatura_fundo` de `grupo3/telemetria`. Decisão do grupo (2026-12-03): o NTC do D34 fica no fundo do silo e o DHT11 no topo; o NTC do GPIO35 (T2.11) fica fora. Alerta por limiar do NTC fica fora desta task.
@@ -288,7 +288,7 @@ Resumo e evidências: [`docs/entregas/M1/README.md`](docs/entregas/M1/README.md)
   - [x] NTC desconectado ou em curto (ADC perto de 0 ou de 4095) sai como `null`, sem travar a task (placa em 2026-12-03, NTC solto no começo do teste: `fundo=falha` e `"temperatura_fundo":null`)
   - [ ] Na placa, linha `[SENSOR]` com a temperatura do NTC; segurar o NTC sobe o valor; payload no broker com o campo novo (em 2026-12-03 o campo chegou ao broker, mas o NTC leu 15–18 °C com o DHT11 em 24 °C e oscilando ±1 °C: conferir fiação/resistor e repetir)
   - [x] Validador do `ingest` aceita o campo (`npm test` passando, 68 testes) e o simulador publica o campo; `pio run` sem warnings novos
-- **Em review:** código compilado (`docs/entregas/M2/t2.9-pio-run.log`) e simulador publicando (`docs/entregas/M2/t2.9-telemetria-simulador.log`). O campo é opcional no validador para aceitar payloads do firmware anterior. Falta gravar na placa. O painel ainda não mostra o campo.
+- **Bloqueio (2026-12-03):** na placa o NTC leu 15–18 °C com o DHT11 em 24 °C, oscilando ±1 °C. Davi decidiu deixar o NTC de lado: a função `sensoresLerNtcCelsius()` fica no firmware, mas sem chamada, e o campo `temperatura_fundo` saiu da telemetria, do log `[SENSOR]`, do contrato, do validador e do simulador (o painel nunca chegou a mostrá-lo). Destrava quando o grupo conferir a fiação/resistor e decidir trazer o NTC de volta.
 - **Evidência:** `docs/entregas/M2/t2.9-termistor.log` (monitor serial + mensagens do broker)
 
 ### T2.10 — Trocar os pinos dos LEDs para a fiação montada
