@@ -1,0 +1,22 @@
+# T2.11 — teste de montagem (esp32-esp8266/teste-montagem) na placa · 2026-12-03, colado pelo Davi (trecho)
+# HC-SR04 ok (10,3 cm em repouso, muda com objeto); DHT11 ok com falhas intermitentes (~1 em 3 logo após ligar);
+# NTC D34 sem 3V3 (bruto 0) — o NTC foi deixado de lado na mesma data (T2.9 blocked).
+# Botões e LEDs D22/D23 conferidos no firmware principal no mesmo dia (m2-placa-2026-12-03-serial.log, confirmação visual do Davi).
+
+[DHT11] linha DATA em repouso (sem pull-up interno): HIGH (ok)
+
+=== Teste de montagem ===
+Botões em repouso: vermelho=HIGH amarelo=HIGH (esperado: HIGH/HIGH)
+[HCSR04] 13.1 cm  |  [DHT11] falha na leitura (confira D25, 3V3, GND, pull-up)  |  [NTC D34] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND
+[HCSR04] 11.3 cm  |  [DHT11] falha na leitura (confira D25, 3V3, GND, pull-up)  |  [NTC D34] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND
+[HCSR04] 10.3 cm  |  [DHT11] falha na leitura (confira D25, 3V3, GND, pull-up)  |  [NTC D34] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND
+[HCSR04] 11.3 cm  |  [DHT11] 24.4 C  89.0 %  |  [NTC D34] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND
+[HCSR04] 10.3 cm  |  [DHT11] 24.6 C  82.0 %  |  [NTC D34] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND
+[HCSR04] 10.3 cm  |  [DHT11] 24.5 C  88.0 %  |  [NTC D34] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND
+[HCSR04] 10.3 cm  |  [DHT11] 24.6 C  88.0 %  |  [NTC D34] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND
+[HCSR04] 10.3 cm  |  [DHT11] falha na leitura (confira D25, 3V3, GND, pull-up)  |  [NTC D34] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND
+[HCSR04] 8.2 cm  |  [DHT11] 24.5 C  85.0 %  |  [NTC D34] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND
+[HCSR04] sem eco (confira VCC 5V, TRIG D5, ECHO D14)  |  [DHT11] 24.5 C  84.0 %  |  [NTC D34] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND
+[HCSR04] 29.9 cm  |  [DHT11] 24.5 C  84.0 %  |  [NTC D34] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND
+[HCSR04] 26.2 cm  |  [DHT11] 24.5 C  89.0 %  |  [NTC D34] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND
+[HCSR04] 10.3 cm  |  [DHT11] 24.5 C  89.0 %  |  [NTC D34] bruto=   0 V=0.142 ~0 V: sem 3V3 no NTC, NTC solto ou pino no GND

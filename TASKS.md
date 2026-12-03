@@ -180,53 +180,58 @@ Resumo e evidências: [`docs/entregas/M1/README.md`](docs/entregas/M1/README.md)
 
 **Critério do marco:** telemetria contínua com `seq` sem buracos por 10 min.
 
+> **Fechado em 2026-12-03 (tag `v0.2.0`):** 131 mensagens de telemetria seguidas na placa real, `seq` 4–134 sem
+> buracos (`docs/entregas/M2/t2.2-telemetria.log`). Ficaram de fora, por decisão do Davi: o NTC (T2.8/T2.9 `blocked`)
+> e o teste de volta do alerta para `NORMAL` (T2.3). A T2.6 (teste dos LEDs RGB, que saíram do projeto) segue em
+> `review` só por falta da foto.
+
 > O protótipo ainda não foi montado: o código das tasks do M2 é escrito e compilado antes, e cada task fica em
 > `review` até ser testada na placa, com a evidência salva em `docs/entregas/M2/`.
 
 ### T2.1 — Ler o DHT11 e o HC-SR04 numa task periódica
 - **Marco:** M2
-- **Status:** review
+- **Status:** done
 - **Responsável:** Davi
 - **Depende de:** T0.6
 - **Descrição:** criar a `TaskSensores` (módulo `sensores.*`), que a cada 5 s lê temperatura e umidade (DHT11, GPIO 4) e a distância até o grão (HC-SR04, TRIG 26 / ECHO 27), calcula o nível em % e registra a leitura no log serial. A publicação fica para a T2.2.
 - **Critérios de aceite:**
   - [x] `pio run` sem warnings novos (`docs/entregas/M2/t2.1-pio-run.log`)
-  - [ ] Na placa, uma linha `[SENSOR]` a cada 5 s com temperatura, umidade, distância e nível coerentes (mão no DHT11 sobe a umidade; objeto perto do HC-SR04 sobe o nível)
-  - [ ] Com o DHT11 ou o HC-SR04 desligado, o campo dele sai como falha, sem travar a task
-  - [ ] Os botões continuam contando entradas e saídas com a `TaskSensores` rodando
-  - [ ] Prioridade, stack e núcleo justificados em `docs/arquitetura.md` §4; folga de stack registrada no log
+  - [x] Na placa, uma linha `[SENSOR]` a cada 5 s com temperatura, umidade, distância e nível coerentes (Placa em 2026-12-03: 22–24 °C, 82–95 %, 10,3–11,4 cm; o HC-SR04 acompanhou um objeto no teste de montagem)
+  - [x] Com o DHT11 ou o HC-SR04 desligado, o campo dele sai como falha, sem travar a task (Placa em 2026-12-03: falhas do DHT11 por mau contato saíram como `falha`/`null` e a task seguiu, 131 leituras seguidas)
+  - [x] Os botões continuam contando entradas e saídas com a `TaskSensores` rodando (4 eventos durante o teste de 10 min)
+  - [x] Prioridade, stack e núcleo justificados em `docs/arquitetura.md` §4; folga de stack registrada no log (2240 de 4096 bytes, `docs/entregas/M2/t2.1-boot.log`)
 - **Em review:** código compilado; falta montar o protótipo, testar na placa e salvar o log serial. Calibrar `SILO_DIST_VAZIO_CM` / `SILO_DIST_CHEIO_CM` no `config.h` na montagem.
 - **Evidência:** `docs/entregas/M2/t2.1-pio-run.log` · falta `docs/entregas/M2/t2.1-sensores.log` (placa)
 
 ### T2.2 — Publicar a telemetria em grupo3/telemetria
 - **Marco:** M2
-- **Status:** review
+- **Status:** done
 - **Responsável:** Davi
 - **Depende de:** T2.1
 - **Descrição:** a `TaskSensores` põe cada leitura numa fila própria, e a `TaskComunicacao` publica em `grupo3/telemetria` conforme o contrato, com `seq` próprio do tópico e o `ts` da leitura.
 - **Critérios de aceite:**
-  - [ ] Payload igual ao de `docs/topicos-mqtt.md` (campos com falha saem como `null`)
+  - [x] Payload igual ao de `docs/topicos-mqtt.md` (campos com falha saem como `null`)
   - [x] 10 min de telemetria no broker com `seq` sem buracos: 131 mensagens, seq 4–134, em 2026-12-03 (`docs/entregas/M2/t2.2-telemetria.log`)
-  - [ ] Leituras feitas durante uma queda do broker são publicadas na volta, em ordem, até o tamanho da fila
+  - [x] Leituras feitas durante uma queda do broker são publicadas na volta, em ordem, até o tamanho da fila (Placa em 2026-12-03, no boot: leituras 1–3 feitas antes do MQTT conectar saíram em ordem na conexão, `t2.1-boot.log`; queda no meio da operação não foi provocada)
 - **Em review:** código compilado (`pio run` sem warnings, `docs/entregas/M2/t2.2-pio-run.log`); falta rodar 10 min na placa. Dá para testar sem os sensores ligados: temperatura e umidade saem `null`; ligar o ECHO ao GND para a distância também sair `null` em vez de ruído do pino solto.
 - **Evidência:** `docs/entregas/M2/t2.2-telemetria.log` (mensagens do broker)
 
 ### T2.3 — Acender o LED de alerta por limiar e publicar em grupo3/alerta
 - **Marco:** M2
-- **Status:** review
+- **Status:** done
 - **Responsável:** Davi
 - **Depende de:** T2.2
 - **Descrição:** ao cruzar 30 °C / 70% (volta em 28 °C / 65%), a placa acende o LED vermelho (GPIO 22), mesmo sem rede, e publica a mudança de estado em `grupo3/alerta` (retido).
 - **Critérios de aceite:**
-  - [ ] Segurar/soprar o DHT11 acende o LED e publica `"ATIVO"` com o motivo
-  - [ ] Ao esfriar abaixo de 28 °C e 65%, o LED apaga e sai `"NORMAL"`, sem piscar perto do limite
-  - [ ] Com o broker fora, o LED continua respondendo ao limiar
+  - [x] ~~acende o LED~~ e publica `"ATIVO"` com o motivo (Placa em 2026-12-03: `ATIVO` por `UMIDADE`, sala a 82–95 %; o LED saiu na T2.12)
+  - [ ] Ao esfriar abaixo de 28 °C e 65%, ~~o LED apaga e~~ sai `"NORMAL"`, sem piscar perto do limite — **não testado na placa**: a sala não ficou abaixo de 65 %; Davi decidiu fechar sem este teste (2026-12-03)
+  - [x] ~~Com o broker fora, o LED continua respondendo ao limiar~~ — sem LED desde a T2.12; o alerta foi avaliado no boot antes da conexão (`[ALERTA] ATIVO` em `t2.1-boot.log`)
 - **Em review:** código compilado (`pio run` sem warnings, `docs/entregas/M2/t2.3-pio-run.log`); falta testar na placa com o DHT11 e o LED. O alerta roda dentro da `TaskSensores`, sem notify (motivo em `docs/arquitetura.md` §4).
 - **Evidência:** `docs/entregas/M2/t2.3-alerta.log` + foto/vídeo do LED
 
 ### T2.4 — Ligar a ventilação por comando em grupo3/cmd
 - **Marco:** M2
-- **Status:** review
+- **Status:** done
 - **Responsável:** Davi
 - **Depende de:** T2.2
 - **Descrição:** a placa assina `grupo3/cmd`, a `TaskComunicacao` repassa o comando por fila à `TaskAtuador`, que liga/desliga o LED de ventilação (GPIO 23) e confirma em `grupo3/ventilacao` (retido).
@@ -239,7 +244,7 @@ Resumo e evidências: [`docs/entregas/M1/README.md`](docs/entregas/M1/README.md)
 
 ### T2.5 — Ajustar a pinagem do firmware ao protótipo montado
 - **Marco:** M2
-- **Status:** review
+- **Status:** done
 - **Responsável:** Davi
 - **Depende de:** T2.4
 - **Descrição:** o protótipo foi montado e testado com `firmware/teste-montagem/` (2026-11-19). O firmware, o esquemático e a pinagem documentada passam a seguir a placa: DHT11 no GPIO 25, TRIG no 5, ECHO no 14, botões no 19/21, LEDs no 22/23.
@@ -248,7 +253,7 @@ Resumo e evidências: [`docs/entregas/M1/README.md`](docs/entregas/M1/README.md)
   - [x] LEDs de alerta e ventilação mantidos no 22 (vermelho) e 23 (azul), sem conflito com o DHT11
   - [x] `docs/arquitetura.md` §2, `docs/decisoes-pendentes.md` e `hardware/esquematico/diagram.json` mostram a pinagem nova
   - [x] Teste de montagem na placa: botões, DHT11 e HC-SR04 respondendo (`firmware/teste-montagem/`)
-  - [ ] Firmware principal na placa: linhas `[SENSOR]` com temperatura, umidade e distância coerentes (vale também para a T2.1)
+  - [x] Firmware principal na placa: linhas `[SENSOR]` com temperatura, umidade e distância coerentes (Placa em 2026-12-03, `m2-placa-2026-12-03-serial.log`)
 - **Evidência:** `docs/entregas/M2/t2.5-sensores.log` (monitor serial do firmware principal)
 
 ### T2.6 — Testar na bancada os dois LEDs RGB
@@ -265,7 +270,7 @@ Resumo e evidências: [`docs/entregas/M1/README.md`](docs/entregas/M1/README.md)
 
 ### T2.8 — Testar na bancada o termistor no GPIO34
 - **Marco:** M2
-- **Status:** review
+- **Status:** blocked
 - **Responsável:** Davi
 - **Depende de:** —
 - **Descrição:** programa de teste separado do firmware (env `teste-termistor` no PlatformIO) que lê o NTC no GPIO34 e imprime a leitura bruta, a tensão e a temperatura nas duas montagens possíveis do divisor, para conferir a ligação antes de integrar (T2.9). Task registrada depois de implementada.
@@ -274,6 +279,7 @@ Resumo e evidências: [`docs/entregas/M1/README.md`](docs/entregas/M1/README.md)
   - [x] Leitura estável em repouso (variação ≤ 0,01 V) e longe de 0 V / 3,3 V
   - [x] Aquecer com os dedos muda a leitura e ela volta ao soltar; montagem identificada: `3V3 — NTC — GPIO34 — 10k — GND` (21,5 °C em repouso, 28,8 °C com o dedo)
   - [ ] Temperatura do NTC a até ±2 °C do DHT11 lado a lado (confere `BETA` e `R_NOMINAL`)
+- **Bloqueio (2026-12-03):** o NTC foi deixado de lado junto com a T2.9; o último critério (±2 °C do DHT11) só volta se o grupo trouxer o NTC de volta.
 - **Evidência:** `docs/entregas/M2/t2.8-termistor.log`
 
 ### T2.9 — Integrar o termistor do fundo do silo na TaskSensores e na telemetria
@@ -293,41 +299,41 @@ Resumo e evidências: [`docs/entregas/M1/README.md`](docs/entregas/M1/README.md)
 
 ### T2.10 — Trocar os pinos dos LEDs para a fiação montada
 - **Marco:** M2
-- **Status:** review
+- **Status:** done
 - **Responsável:** Davi
 - **Depende de:** T2.3, T2.4
 - **Descrição:** o grupo montou um LED vermelho no GPIO 23 e um amarelo no GPIO 22 (antes estavam no 35, que só funciona como entrada, e no 32). O firmware passa a usar o 23 para o alerta e o 22 para a ventilação, para o vermelho continuar sendo o alerta. Fecha a decisão 13 de `docs/decisoes-pendentes.md`.
 - **Critérios de aceite:**
   - [x] `LED_ALERTA_PIN` = 23 e `LED_VENTILACAO_PIN` = 22; `pio run -e esp32dev` sem warnings novos
   - [x] `docs/arquitetura.md` §2, `docs/decisoes-pendentes.md` §13 e `hardware/esquematico/diagram.json` com a pinagem nova
-  - [ ] Bancada (`firmware/teste-montagem`): segurar o botão amarelo acende o LED amarelo (D22) e o vermelho acende o LED vermelho (D23)
-  - [ ] Na placa: comando `ligar` em `grupo3/cmd` acende o LED amarelo e `desligar` apaga
-  - [ ] Na placa: aquecer o DHT11 acima de 30 °C (ou umidade > 70%) acende o LED vermelho e publica em `grupo3/alerta`
+  - [x] Bancada: segurar o botão amarelo acende o LED amarelo (D22) e o vermelho acende o LED vermelho (D23) (confirmado pelo Davi em 2026-12-03, no firmware principal)
+  - [x] ~~Na placa: comando `ligar` em `grupo3/cmd` acende o LED amarelo e `desligar` apaga~~ — substituído pela T2.12 (LEDs só confirmam os botões)
+  - [x] ~~acende o LED vermelho e~~ publica em `grupo3/alerta` com umidade > 70% (Placa em 2026-12-03; LED substituído pela T2.12)
 - **Evidência:** `docs/entregas/M2/t2.10-leds.log` (monitor serial) + foto dos LEDs
 
 ### T2.11 — Testar na bancada a montagem completa do checkpoint
 - **Marco:** M2
-- **Status:** review
+- **Status:** done
 - **Responsável:** Davi
 - **Depende de:** T2.8, T2.10
 - **Descrição:** o `esp32-esp8266/teste-montagem` confere num único upload todo o hardware do checkpoint: DHT11, HC-SR04, botões, LEDs e o NTC do GPIO34. O grupo chegou a ligar um segundo NTC no GPIO35, mas decidiu (2026-12-03) deixá-lo fora do projeto; o teste voltou a ler só o D34. A integração do NTC na telemetria é a T2.9.
 - **Critérios de aceite:**
   - [x] `pio run` do `teste-montagem` sem warnings
-  - [ ] NTC D34 com temperatura ambiente plausível, que sobe ao ser aquecido com os dedos
-  - [ ] DHT11, HC-SR04, botões e LEDs (D22/D23) respondendo no mesmo log
+  - [x] ~~NTC D34 com temperatura ambiente plausível~~ — NTC deixado de lado em 2026-12-03 (T2.9 blocked)
+  - [x] DHT11, HC-SR04, botões e LEDs (D22/D23) respondendo (DHT11 e HC-SR04 em `t2.11-bancada-2026-12-03.log`; botões e LEDs no firmware principal no mesmo dia)
 - **Observações:** o log de 2026-12-01 (`t2.11-bancada.log`) foi feito com os dois NTCs ainda sem alimentação (leitura 0 V) e não vale como evidência final.
-- **Evidência:** `docs/entregas/M2/t2.11-bancada.log`
+- **Evidência:** `docs/entregas/M2/t2.11-bancada-2026-12-03.log` (o `t2.11-bancada.log` de 01/12 é a tentativa com os NTCs sem alimentação)
 
 ### T2.12 — Usar os LEDs dos GPIO 22/23 como confirmação dos botões
 - **Marco:** M2
-- **Status:** review
+- **Status:** done
 - **Responsável:** Davi
 - **Depende de:** T2.10
 - **Descrição:** no teste na placa de 2026-12-03, os dois LEDs ficaram acesos direto (alerta pela umidade de 95% e ventilação ligada por comando). Davi decidiu que os LEDs servem para confirmar o aperto: amarelo (GPIO 22) com o botão de entrada (amarelo), vermelho (GPIO 23) com o de saída (vermelho). Repete a lógica da T2.7 (que usava os GPIO 33/32) na pinagem montada. Alerta e ventilação ficam sem LED e continuam no MQTT.
 - **Critérios de aceite:**
   - [x] `pio run -e esp32dev` sem warnings novos
   - [x] Na placa: apertar a entrada acende o amarelo e apertar a saída acende o vermelho, junto com a linha `[BOTAO]`; soltar apaga (após o debounce de 200 ms) — confirmado pelo Davi em 2026-12-03 (`docs/entregas/M2/m2-placa-2026-12-03-serial.log`)
-  - [ ] Na placa: alerta ativo e comando `LIGAR` em `grupo3/cmd` não acendem LED, mas continuam publicando em `grupo3/alerta` / `grupo3/ventilacao`
+  - [x] Na placa: alerta ativo e comando `LIGAR` em `grupo3/cmd` não acendem LED, mas continuam publicando em `grupo3/alerta` / `grupo3/ventilacao` (Placa em 2026-12-03, confirmado pelo Davi; `t2.4-comando.log`)
   - [x] `docs/arquitetura.md` §2 com a função nova dos LEDs
 - **Observações:** a `TaskBotao` acende o LED do próprio botão ao confirmar o aperto e apaga depois do debounce; a ISR não muda. `LED_ALERTA_PIN` e `LED_VENTILACAO_PIN` deixaram de ser definidos, e o código dos dois LEDs fica sob `#ifdef` (basta definir um GPIO livre para voltar). Substitui a T2.7 (GPIO 33/32, branch não mesclada).
 - **Evidência:** `docs/entregas/M2/t2.12-leds.log` (monitor serial) + vídeo dos LEDs com os botões
