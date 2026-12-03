@@ -121,6 +121,12 @@ static bool publicarTelemetria() {
         doc["temperatura"] = nullptr;
         doc["umidade"] = nullptr;
     }
+    if (l.ntcOk) {
+        // Mesmo cuidado da distância: arredondar em double para o JSON sair com 1 casa.
+        doc["temperatura_fundo"] = round(l.temperaturaFundo * 10.0) / 10.0;
+    } else {
+        doc["temperatura_fundo"] = nullptr;
+    }
     if (l.sonarOk) {
         // Arredondado em double: o float 5.8f sairia como 5.800000191 no JSON.
         doc["distancia_cm"] = round(l.distanciaCm * 10.0) / 10.0;

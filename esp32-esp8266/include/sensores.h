@@ -9,6 +9,7 @@
 #define DHT_PIN        25  // DATA do módulo DHT11 (o módulo já tem o pull-up)
 #define SONAR_TRIG_PIN 5   // TRIG do HC-SR04 (pino de boot, mas só saída: o TRIG não força nível)
 #define SONAR_ECHO_PIN 14  // ECHO do HC-SR04, pelo divisor de tensão (5 V → 3,3 V)
+#define NTC_PIN        34  // NTC do fundo do silo: 3V3 — NTC — GPIO34 — R fixo — GND (ADC1, funciona com Wi-Fi)
 
 #define LEITURA_INTERVALO_MS 5000  // decisão 4 de docs/decisoes-pendentes.md
 #define FILA_TELEMETRIA_TAMANHO 12  // 1 min de leituras guardadas enquanto o broker está fora
@@ -22,6 +23,18 @@
 #define SILO_DIST_CHEIO_CM 3.0f
 #endif
 
+// NTC do fundo do silo (T2.9). Valores do NTC 10k / beta 3950 conferido na T2.8;
+// para outro NTC ou resistor, sobrescrever no config.h.
+#ifndef NTC_R_FIXO
+#define NTC_R_FIXO 10000.0f    // resistor do divisor, ohms
+#endif
+#ifndef NTC_R_NOMINAL
+#define NTC_R_NOMINAL 10000.0f // resistência do NTC a 25 °C, ohms
+#endif
+#ifndef NTC_BETA
+#define NTC_BETA 3950.0f
+#endif
+
 // Uma leitura dos sensores. O ts é o da leitura, não o da publicação.
 struct LeituraSilo {
     uint32_t seq;        // numerado na leitura: uma leitura descartada vira buraco no seq publicado
@@ -32,6 +45,8 @@ struct LeituraSilo {
     bool sonarOk;        // false: distância e nível inválidos (sem eco ou fora da faixa)
     float distanciaCm;
     int nivelPct;        // 0 (vazio) a 100 (cheio)
+    bool ntcOk;          // false: NTC solto ou em curto, temperaturaFundo inválida
+    float temperaturaFundo;  // °C no fundo do silo, 1 casa decimal
 };
 
 // Fila de leituras da TaskSensores para a TaskComunicacao; criada no setup().
@@ -40,5 +55,5 @@ extern QueueHandle_t xFilaTelemetria;
 // Configura os pinos e o DHT11; chamado no setup(), antes de criar a TaskSensores.
 void sensoresIniciar();
 
-// Lê o DHT11 e o HC-SR04 a cada LEITURA_INTERVALO_MS e põe a leitura na xFilaTelemetria.
+// Lê o DHT11, o HC-SR04 e o NTC a cada LEITURA_INTERVALO_MS e põe a leitura na xFilaTelemetria.
 void TaskSensores(void *pvParameters);

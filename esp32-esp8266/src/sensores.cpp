@@ -4,7 +4,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 
-#include "config.h"  // pode sobrescrever SILO_DIST_VAZIO_CM / SILO_DIST_CHEIO_CM
+#include "config.h"  // pode sobrescrever SILO_DIST_VAZIO_CM / SILO_DIST_CHEIO_CM e os NTC_*
 #include "sensores.h"
 #include "log_serial.h"
 #include "alerta.h"
@@ -15,6 +15,12 @@
 #define SONAR_MIN_CM 2.0f         // abaixo disso o HC-SR04 não mede
 #define SONAR_MAX_CM 400.0f
 
+#define NTC_AMOSTRAS 16           // média de 16 leituras tira o ruído do ADC (~1 ms no total)
+#define NTC_BRUTO_MIN 20          // ADC perto de 0: NTC solto (sem 3V3) ou pino em curto com o GND
+#define NTC_BRUTO_MAX 4075        // ADC perto de 4095: resistor fixo solto ou pino em curto com o 3V3
+#define NTC_VCC_MV 3300.0f
+#define NTC_T_NOMINAL_K 298.15f   // 25 °C, temperatura em que o NTC vale NTC_R_NOMINAL
+
 QueueHandle_t xFilaTelemetria = NULL;
 
 static DHTesp dht;
@@ -24,6 +30,8 @@ void sensoresIniciar() {
     digitalWrite(SONAR_TRIG_PIN, LOW);
     pinMode(SONAR_ECHO_PIN, INPUT);
     dht.setup(DHT_PIN, DHTesp::DHT11);
+    analogReadResolution(12);
+    analogSetPinAttenuation(NTC_PIN, ADC_11db);  // faixa até ~3,1 V
 }
 
 // Uma medida em cm, ou NAN se não houve eco.
@@ -80,6 +88,30 @@ static int calcularNivelPct(float distanciaCm) {
     return (int)lroundf(pct);
 }
 
+// Temperatura do NTC em °C, ou NAN se o NTC está solto ou em curto.
+static float lerNtcCelsius() {
+    uint32_t somaBruto = 0;
+    uint32_t somaMv = 0;
+    for (int i = 0; i < NTC_AMOSTRAS; i++) {
+        somaBruto += analogRead(NTC_PIN);
+        somaMv += analogReadMilliVolts(NTC_PIN);  // já usa a calibração de fábrica do ADC
+    }
+    // A falha é vista pelo bruto: a calibração nunca devolve menos de ~140 mV, nem com o pino no GND.
+    uint32_t bruto = somaBruto / NTC_AMOSTRAS;
+    if (bruto < NTC_BRUTO_MIN || bruto > NTC_BRUTO_MAX) {
+        return NAN;
+    }
+    float mv = somaMv / (float)NTC_AMOSTRAS;
+    if (mv <= 0.0f || mv >= NTC_VCC_MV) {
+        return NAN;
+    }
+    // NTC em cima do divisor: a tensão no pino sobe quando o NTC esquenta (a resistência cai).
+    float rNtc = NTC_R_FIXO * (NTC_VCC_MV - mv) / mv;
+    // Equação beta: 1/T = 1/T0 + ln(R/R0)/beta.
+    float invT = 1.0f / NTC_T_NOMINAL_K + logf(rNtc / NTC_R_NOMINAL) / NTC_BETA;
+    return 1.0f / invT - 273.15f;
+}
+
 static void lerSensores(LeituraSilo *l) {
     l->ts = time(nullptr);
 
@@ -99,6 +131,13 @@ static void lerSensores(LeituraSilo *l) {
     if (!l->sonarOk) {
         logSerial("[SENSOR] Falha no HC-SR04: sem eco valido.\n");
     }
+
+    float tf = lerNtcCelsius();
+    l->ntcOk = !isnan(tf);
+    l->temperaturaFundo = l->ntcOk ? roundf(tf * 10.0f) / 10.0f : 0.0f;
+    if (!l->ntcOk) {
+        logSerial("[SENSOR] Falha no NTC do fundo: solto ou em curto.\n");
+    }
 }
 
 void TaskSensores(void *pvParameters) {
@@ -117,6 +156,7 @@ void TaskSensores(void *pvParameters) {
         char umid[8] = "falha";
         char dist[12] = "falha";
         char nivel[8] = "falha";
+        char fundo[12] = "falha";
         if (leitura.dhtOk) {
             snprintf(temp, sizeof(temp), "%d C", leitura.temperatura);
             snprintf(umid, sizeof(umid), "%d%%", leitura.umidade);
@@ -125,8 +165,11 @@ void TaskSensores(void *pvParameters) {
             snprintf(dist, sizeof(dist), "%.1f cm", leitura.distanciaCm);
             snprintf(nivel, sizeof(nivel), "%d%%", leitura.nivelPct);
         }
-        logSerial("[SENSOR] seq=%u temperatura=%s umidade=%s distancia=%s nivel=%s\n",
-                  (unsigned)leitura.seq, temp, umid, dist, nivel);
+        if (leitura.ntcOk) {
+            snprintf(fundo, sizeof(fundo), "%.1f C", leitura.temperaturaFundo);
+        }
+        logSerial("[SENSOR] seq=%u temperatura=%s umidade=%s fundo=%s distancia=%s nivel=%s\n",
+                  (unsigned)leitura.seq, temp, umid, fundo, dist, nivel);
 
         // O LED de alerta responde aqui, sem depender da rede.
         alertaAvaliar(&leitura);

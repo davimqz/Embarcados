@@ -22,3 +22,9 @@
 // Sem estas linhas valem os padrões de sensores.h (12 cm e 3 cm).
 // #define SILO_DIST_VAZIO_CM 12.0f
 // #define SILO_DIST_CHEIO_CM 3.0f
+
+// --- NTC do fundo do silo (opcional) ---
+// Sem estas linhas valem os padrões de sensores.h (NTC 10k, beta 3950, resistor de 10k).
+// #define NTC_R_FIXO    10000.0f
+// #define NTC_R_NOMINAL 10000.0f
+// #define NTC_BETA      3950.0f
