@@ -206,7 +206,7 @@ Resumo e evidências: [`docs/entregas/M1/README.md`](docs/entregas/M1/README.md)
 - **Descrição:** a `TaskSensores` põe cada leitura numa fila própria, e a `TaskComunicacao` publica em `grupo3/telemetria` conforme o contrato, com `seq` próprio do tópico e o `ts` da leitura.
 - **Critérios de aceite:**
   - [ ] Payload igual ao de `docs/topicos-mqtt.md` (campos com falha saem como `null`)
-  - [ ] 10 min de telemetria no broker com `seq` sem buracos (~120 mensagens)
+  - [x] 10 min de telemetria no broker com `seq` sem buracos: 131 mensagens, seq 4–134, em 2026-12-03 (`docs/entregas/M2/t2.2-telemetria.log`)
   - [ ] Leituras feitas durante uma queda do broker são publicadas na volta, em ordem, até o tamanho da fila
 - **Em review:** código compilado (`pio run` sem warnings, `docs/entregas/M2/t2.2-pio-run.log`); falta rodar 10 min na placa. Dá para testar sem os sensores ligados: temperatura e umidade saem `null`; ligar o ECHO ao GND para a distância também sair `null` em vez de ruído do pino solto.
 - **Evidência:** `docs/entregas/M2/t2.2-telemetria.log` (mensagens do broker)
@@ -285,8 +285,8 @@ Resumo e evidências: [`docs/entregas/M1/README.md`](docs/entregas/M1/README.md)
 - **Critérios de aceite:**
   - [x] Campo novo registrado em `docs/topicos-mqtt.md` (tipo número \| `null`, °C com 1 casa) **antes** do código; `docs/arquitetura.md` §2 com o GPIO34
   - [x] Pino em `sensores.h`; resistor fixo, R nominal e beta com padrão em `sensores.h` e sobrescrevíveis no `config.h` (documentados no `config.example.h`); leitura com média de amostras e `analogReadMilliVolts`
-  - [ ] NTC desconectado ou em curto (ADC perto de 0 ou de 4095) sai como `null`, sem travar a task (no código; falta ver na placa tirando o NTC)
-  - [ ] Na placa, linha `[SENSOR]` com a temperatura do NTC; segurar o NTC sobe o valor; payload no broker com o campo novo
+  - [x] NTC desconectado ou em curto (ADC perto de 0 ou de 4095) sai como `null`, sem travar a task (placa em 2026-12-03, NTC solto no começo do teste: `fundo=falha` e `"temperatura_fundo":null`)
+  - [ ] Na placa, linha `[SENSOR]` com a temperatura do NTC; segurar o NTC sobe o valor; payload no broker com o campo novo (em 2026-12-03 o campo chegou ao broker, mas o NTC leu 15–18 °C com o DHT11 em 24 °C e oscilando ±1 °C: conferir fiação/resistor e repetir)
   - [x] Validador do `ingest` aceita o campo (`npm test` passando, 68 testes) e o simulador publica o campo; `pio run` sem warnings novos
 - **Em review:** código compilado (`docs/entregas/M2/t2.9-pio-run.log`) e simulador publicando (`docs/entregas/M2/t2.9-telemetria-simulador.log`). O campo é opcional no validador para aceitar payloads do firmware anterior. Falta gravar na placa. O painel ainda não mostra o campo.
 - **Evidência:** `docs/entregas/M2/t2.9-termistor.log` (monitor serial + mensagens do broker)
