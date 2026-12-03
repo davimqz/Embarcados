@@ -231,10 +231,10 @@ Resumo e evidências: [`docs/entregas/M1/README.md`](docs/entregas/M1/README.md)
 - **Depende de:** T2.2
 - **Descrição:** a placa assina `grupo3/cmd`, a `TaskComunicacao` repassa o comando por fila à `TaskAtuador`, que liga/desliga o LED de ventilação (GPIO 23) e confirma em `grupo3/ventilacao` (retido).
 - **Critérios de aceite:**
-  - [ ] `LIGAR`/`DESLIGAR` publicado à mão no broker muda o LED em < 1 s e volta em `grupo3/ventilacao` com o `cmd_seq`
-  - [ ] Comando com JSON inválido, `device_id` de outra placa ou valor desconhecido é descartado com log
-  - [ ] Depois de um reboot a ventilação começa desligada e publica `"DESLIGADA"`
-- **Em review:** código compilado (`pio run` sem warnings, `docs/entregas/M2/t2.4-pio-run.log`); falta testar na placa com o LED. Dá para testar só com a ESP32: o `cmd_seq` volta em `grupo3/ventilacao` mesmo sem o LED ligado.
+  - [x] `LIGAR`/`DESLIGAR` publicado à mão no broker volta em `grupo3/ventilacao` com o `cmd_seq` em < 1 s (~850 ms na placa, 2026-12-03). O LED saiu na T2.12 (decisão 14: ventilação só pelo MQTT)
+  - [x] Comando com JSON inválido, `device_id` de outra placa ou valor desconhecido é descartado com log (também comando desconhecido)
+  - [x] Depois de um reboot a ventilação começa desligada e publica `"DESLIGADA"`
+- **Em review:** todos os critérios testados na placa em 2026-12-03 (`docs/entregas/M2/t2.4-comando.log`); falta só o merge na `main`.
 - **Evidência:** `docs/entregas/M2/t2.4-comando.log` + vídeo do LED
 
 ### T2.5 — Ajustar a pinagem do firmware ao protótipo montado
@@ -326,7 +326,7 @@ Resumo e evidências: [`docs/entregas/M1/README.md`](docs/entregas/M1/README.md)
 - **Descrição:** no teste na placa de 2026-12-03, os dois LEDs ficaram acesos direto (alerta pela umidade de 95% e ventilação ligada por comando). Davi decidiu que os LEDs servem para confirmar o aperto: amarelo (GPIO 22) com o botão de entrada (amarelo), vermelho (GPIO 23) com o de saída (vermelho). Repete a lógica da T2.7 (que usava os GPIO 33/32) na pinagem montada. Alerta e ventilação ficam sem LED e continuam no MQTT.
 - **Critérios de aceite:**
   - [x] `pio run -e esp32dev` sem warnings novos
-  - [ ] Na placa: apertar a entrada acende o amarelo e apertar a saída acende o vermelho, junto com a linha `[BOTAO]`; soltar apaga (após o debounce de 200 ms)
+  - [x] Na placa: apertar a entrada acende o amarelo e apertar a saída acende o vermelho, junto com a linha `[BOTAO]`; soltar apaga (após o debounce de 200 ms) — confirmado pelo Davi em 2026-12-03 (`docs/entregas/M2/m2-placa-2026-12-03-serial.log`)
   - [ ] Na placa: alerta ativo e comando `LIGAR` em `grupo3/cmd` não acendem LED, mas continuam publicando em `grupo3/alerta` / `grupo3/ventilacao`
   - [x] `docs/arquitetura.md` §2 com a função nova dos LEDs
 - **Observações:** a `TaskBotao` acende o LED do próprio botão ao confirmar o aperto e apaga depois do debounce; a ISR não muda. `LED_ALERTA_PIN` e `LED_VENTILACAO_PIN` deixaram de ser definidos, e o código dos dois LEDs fica sob `#ifdef` (basta definir um GPIO livre para voltar). Substitui a T2.7 (GPIO 33/32, branch não mesclada).
