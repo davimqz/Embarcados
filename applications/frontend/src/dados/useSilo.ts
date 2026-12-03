@@ -1,5 +1,5 @@
 import { useEffect, useReducer } from "react";
-import type { Alerta, EventoSilo, FonteDados, Mensagem, StatusPlaca, Telemetria, Topico } from "./tipos";
+import type { Alerta, EventoSilo, FonteDados, Mensagem, StatusPlaca, Telemetria, Topico, Ventilacao } from "./tipos";
 
 const MAX_LEITURAS = 120; // 10 min a cada 5 s
 const MAX_EVENTOS = 30;
@@ -11,6 +11,7 @@ export type EstadoSilo = {
   leituras: Telemetria[];
   eventos: EventoSilo[];
   alerta: Alerta | null;
+  ventilacao: Ventilacao | null;
   ultimoSeq: Partial<Record<Topico, number>>;
   /** Buracos de seq vistos no dashboard (a detecção oficial é do backend, T3.3). */
   buracos: number;
@@ -23,6 +24,7 @@ const inicial: EstadoSilo = {
   leituras: [],
   eventos: [],
   alerta: null,
+  ventilacao: null,
   ultimoSeq: {},
   buracos: 0,
   ultimaMensagem: null,
@@ -39,7 +41,10 @@ function reduzir(s: EstadoSilo, a: Acao): EstadoSilo {
   const igual = (x: { device_id: string; seq: number; ts: number | null }) =>
     x.device_id === m.payload.device_id && x.seq === m.payload.seq && x.ts === m.payload.ts;
   const repetida =
-    m.topico === "grupo3/telemetria" ? s.leituras.some(igual) : m.topico === "grupo3/silo/evento" ? s.eventos.some(igual) : !!s.alerta && igual(s.alerta);
+    m.topico === "grupo3/telemetria" ? s.leituras.some(igual)
+    : m.topico === "grupo3/silo/evento" ? s.eventos.some(igual)
+    : m.topico === "grupo3/alerta" ? !!s.alerta && igual(s.alerta)
+    : !!s.ventilacao && igual(s.ventilacao);
   if (repetida) return s;
 
   // seq por tópico: buraco = pulou; menor = reboot (não conta como erro).
@@ -54,6 +59,8 @@ function reduzir(s: EstadoSilo, a: Acao): EstadoSilo {
       return { ...comSeq, eventos: [m.payload, ...s.eventos].slice(0, MAX_EVENTOS) };
     case "grupo3/alerta":
       return { ...comSeq, alerta: m.payload };
+    case "grupo3/ventilacao":
+      return { ...comSeq, ventilacao: m.payload };
   }
 }
 

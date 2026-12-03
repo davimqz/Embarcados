@@ -155,6 +155,14 @@ export class Banco {
     ).all() as UltimaDoFluxo[];
   }
 
+  // Maior cmd_seq que a placa já confirmou em grupo3/ventilacao (T4.3), para o servidor continuar a numeração.
+  maiorCmdSeq(): number | null {
+    const r = this.db.prepare(
+      `SELECT max(json_extract(payload, '$.cmd_seq')) AS n FROM leituras WHERE topico = 'grupo3/ventilacao'`,
+    ).get() as { n: number | null };
+    return r.n;
+  }
+
   // Histórico do painel (T4.4): mensagens dos tópicos pedidos com momento entre desde e ate (segundos UTC).
   consultar(desde: number, ate: number, topicos: readonly string[]): MensagemGravada[] {
     const linhas = this.db.prepare(

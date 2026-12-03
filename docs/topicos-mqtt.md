@@ -8,10 +8,10 @@ Todo tópico ou payload novo é registrado aqui antes de ser implementado.
 |---|---|---|---|---|
 | `grupo3/silo/evento` | ESP32 → broker | 0 | não | ✅ M1 |
 | `grupo3/status` | ESP32 / broker (LWT) → assinantes | 1 | sim | ✅ M1 |
-| `grupo3/telemetria` | ESP32 → broker | 0 | não | M2 (T2.2), falta testar na placa |
-| `grupo3/alerta` | ESP32 → broker | 0 | sim | M2 (T2.3), falta testar na placa |
-| `grupo3/cmd` | backend → ESP32 | 1 | não | M2 (T2.4), falta testar na placa |
-| `grupo3/ventilacao` | ESP32 → broker | 0 | sim | M2 (T2.4), falta testar na placa |
+| `grupo3/telemetria` | ESP32 → broker | 0 | não | ✅ M2 (T2.2) |
+| `grupo3/alerta` | ESP32 → broker | 0 | sim | ✅ M2 (T2.3) |
+| `grupo3/cmd` | backend → ESP32 | 1 | não | ✅ M2 (T2.4) · painel na T4.3 |
+| `grupo3/ventilacao` | ESP32 → broker | 0 | sim | ✅ M2 (T2.4) · painel na T4.3 |
 
 **Regras comuns:**
 
@@ -152,10 +152,11 @@ sem rede, e publica neste tópico **só quando o estado muda**. É retido, entã
 
 ## `grupo3/cmd`
 
-Comando remoto para a placa. Hoje o único comando é ligar/desligar o LED de ventilação, que fica **sempre em manual**:
-a placa nunca liga a ventilação sozinha (decisão 2).
+Comando remoto para a placa. Hoje o único comando é ligar/desligar a ventilação, que fica **sempre em manual**: a placa
+nunca liga a ventilação sozinha (decisão 2). Desde a T2.12 não há LED nem atuador: a ventilação existe só no MQTT
+(decisão 14).
 
-- **Direção:** backend → ESP32 (o dashboard pede ao backend, e o backend publica)
+- **Direção:** backend → ESP32 (o painel pede ao backend por `POST /api/cmd/ventilacao`, e o backend publica — T4.3)
 - **QoS:** 1 (assinatura da placa) · **Retain:** não
 - **Payload:** JSON
 
@@ -183,7 +184,7 @@ sempre começa desligada.
 
 ## `grupo3/ventilacao`
 
-Estado atual do LED de ventilação. É a confirmação de que um comando de `grupo3/cmd` foi executado. É retido.
+Estado atual da ventilação (só no MQTT, sem LED desde a T2.12). É a confirmação de que um comando de `grupo3/cmd` foi executado. É retido.
 
 - **Direção:** ESP32 → broker
 - **QoS:** 0 · **Retain:** sim

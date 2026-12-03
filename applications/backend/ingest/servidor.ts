@@ -7,6 +7,7 @@
 //   REST       /api/saude       → estado da conexão com o broker
 //   REST       /api/lotes       → lotes do serviço anchor, do mais novo ao mais antigo (T5.4)
 //   REST       /api/lotes/:id/verificacao → root recalculada do banco × root on-chain (T5.4)
+//   REST       POST /api/cmd/ventilacao { valor: LIGAR|DESLIGAR } → publica em grupo3/cmd e devolve o seq (T4.3)
 // Cada mensagem vai como { topico, payload }, com o payload exatamente como a placa publicou.
 //
 // Uso: npm run servidor
@@ -24,6 +25,7 @@ import { TOPICOS_PAINEL, ehDoPainel } from './arquivo.ts';
 import { Banco, sha256 } from './banco.ts';
 import { TOPICOS_INGEST, validar } from './contrato.ts';
 import { ControleSeq, descrever } from './sequencia.ts';
+import { SequenciaComandos, ehValorVentilacao, montarComando } from './comando.ts';
 
 const JANELA_RECENTE_S = 10 * 60; // a tela ao vivo mostra 10 min de leituras
 
@@ -34,6 +36,10 @@ const fluxos = banco.ultimasPorFluxo();
 for (const f of fluxos) controleSeq.retomar(f.device_id, f.topico, f.seq, f.hash);
 console.log(`${agora()} [SEQ] Retomado o último seq de ${fluxos.length} fluxo(s) (placa × tópico) do banco`);
 const clientes = new Set<WebSocket>();
+
+// Comandos do painel (T4.3): vão para a última placa vista e continuam a numeração do maior cmd_seq confirmado.
+let placaAtual: string | null = fluxos.length ? fluxos[fluxos.length - 1].device_id : null;
+const seqComandos = new SequenciaComandos(banco.maiorCmdSeq());
 
 // Verificação dos lotes (T5.4): o servidor só lê a tabela lotes; quem fecha e ancora é o `npm run anchor`.
 // Os limites só importam para fechar lotes, o que o servidor nunca faz.
@@ -75,6 +81,7 @@ mqttCliente.on('message', (topico, bruto, pacote) => {
     return;
   }
   const recebidoEm = Date.now();
+  placaAtual = v.payload.device_id;
   const seq = Number.isInteger(v.payload.seq) ? (v.payload.seq as number) : null;
   const analise = controleSeq.analisar(v.payload.device_id, v.topico, seq, sha256(bruto));
   for (const o of analise.ocorrencias) {
@@ -94,7 +101,7 @@ mqttCliente.on('message', (topico, bruto, pacote) => {
     console.log(`${agora()} [DB] Falha ao gravar ${topico}: ${(erro as Error).message}`);
   }
   if (!ehDoPainel(v.topico)) {
-    // Válida, mas o painel não mostra este tópico (grupo3/ventilacao, decisão 14 em aberto).
+    // Válida, mas o painel não mostra este tópico (hoje todos os tópicos da placa vão ao painel).
     console.log(`${agora()} [MQTT] ${topico} ${JSON.stringify(v.payload)} (válida; fora do painel)`);
     return;
   }
@@ -112,7 +119,7 @@ await app.register(websocket);
 
 app.get('/ws', { websocket: true }, (ws) => {
   clientes.add(ws);
-  const recentes = banco.recentes(JANELA_RECENTE_S, TOPICOS_PAINEL, [TOPICOS.status, TOPICOS.alerta]);
+  const recentes = banco.recentes(JANELA_RECENTE_S, TOPICOS_PAINEL, [TOPICOS.status, TOPICOS.alerta, TOPICOS.ventilacao]);
   console.log(`${agora()} [WS] Painel conectado (${clientes.size} aberto(s)); enviando ${recentes.length} mensagem(ns) recente(s)`);
   for (const m of recentes) ws.send(JSON.stringify(m));
   ws.on('close', () => {
@@ -153,6 +160,23 @@ app.get<{ Params: { id: string } }>('/api/lotes/:id/verificacao', async (req, re
   const resumo = r.situacao === 'adulterado' ? `: ${r.divergencias.join('; ')}` : r.erro ? `: ${r.erro}` : '';
   console.log(`${agora()} [CHAIN] Verificação do lote #${id}: ${r.situacao}${resumo}`);
   return { ...r, explorer: r.tx_hash ? EXPLORER_TX + r.tx_hash : null };
+});
+
+app.post<{ Body: { valor?: unknown } }>('/api/cmd/ventilacao', async (req, res) => {
+  const valor = req.body?.valor;
+  if (!ehValorVentilacao(valor)) return res.code(400).send({ erro: 'valor deve ser LIGAR ou DESLIGAR' });
+  if (!placaAtual) return res.code(409).send({ erro: 'nenhuma placa vista ainda: não há para quem mandar o comando' });
+  if (!mqttCliente.connected) return res.code(503).send({ erro: 'sem conexão com o broker' });
+  const cmd = montarComando(placaAtual, seqComandos.proximo(), valor);
+  const texto = JSON.stringify(cmd);
+  try {
+    await mqttCliente.publishAsync(TOPICOS.cmd, texto, { qos: 1 });
+  } catch (erro) {
+    console.log(`${agora()} [CMD] Falha ao publicar ${texto}: ${(erro as Error).message}`);
+    return res.code(503).send({ erro: 'falha ao publicar no broker' });
+  }
+  console.log(`${agora()} [CMD] Publicado em ${TOPICOS.cmd}: ${texto}`);
+  return { seq: cmd.seq, device_id: cmd.device_id };
 });
 
 await app.listen({ port: SERVIDOR_PORTA, host: '127.0.0.1' });
