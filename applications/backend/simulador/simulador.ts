@@ -49,6 +49,7 @@ const ALERTA_UMID_DESLIGA = 65;
 // --- Estado do "silo" simulado ---
 let temperatura = 26.0;   // valores contínuos; o DHT11 entrega inteiros
 let umidade = 60.0;
+let temperaturaFundo = 24.5;  // NTC no fundo: segue o topo devagar, um pouco mais frio (massa de grão)
 let distanciaCm = 7.5;    // ~50% cheio
 let alvoTemperatura = 26.0;
 let alvoUmidade = 60.0;
@@ -158,13 +159,16 @@ function lerSensores() {
   umidade += (alvoUmidade - umidade) * 0.3 + (Math.random() - 0.5) * 1.5;
   temperatura = limita(temperatura, 0, 50);
   umidade = limita(umidade, 20, 95);
+  temperaturaFundo += (temperatura - 1.5 - temperaturaFundo) * 0.05 + (Math.random() - 0.5) * 0.1;
 
   const ts = tsAgora();
   const dhtOk = !sorteia(CHANCE_FALHA_SENSOR);
   const sonarOk = !sorteia(CHANCE_FALHA_SENSOR);
+  const ntcOk = !sorteia(CHANCE_FALHA_SENSOR);
 
   const t = dhtOk ? Math.round(temperatura) : null;
   const u = dhtOk ? Math.round(umidade) : null;
+  const tf = ntcOk ? Math.round(temperaturaFundo * 10) / 10 : null;  // 1 casa, como o firmware
   // Ruído de ~3 mm, a resolução do HC-SR04.
   const dist = sonarOk ? Math.round((distanciaCm + (Math.random() - 0.5) * 0.3) * 10) / 10 : null;
   const nivel = dist === null ? null : Math.round(limita(
@@ -178,6 +182,7 @@ function lerSensores() {
     seq: seq.telemetria,
     temperatura: t,
     umidade: u,
+    temperatura_fundo: tf,
     distancia_cm: dist,
     nivel_pct: nivel,
   });

@@ -1,0 +1,8 @@
+# T2.9 — simulador publicando temperatura_fundo (broker aedes de dev, porta 18831) · 2026-12-03
+2026-12-03 11:41:50 [MQTT] Conectado a mqtt://127.0.0.1:18831 como esp32-grupo3-sim0001
+2026-12-03 11:41:50 [MQTT] Publicado em grupo3/ventilacao: {"device_id":"esp32-grupo3-sim0001","ts":1796308910,"seq":1,"ventilacao":"DESLIGADA","cmd_seq":null}
+2026-12-03 11:41:50 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-sim0001","ts":1796308910,"seq":1,"temperatura":26,"umidade":59,"temperatura_fundo":24.5,"distancia_cm":7.4,"nivel_pct":51}
+2026-12-03 11:41:50 [ALERTA] NORMAL (LED vermelho apagado)
+2026-12-03 11:41:50 [MQTT] Publicado em grupo3/alerta: {"device_id":"esp32-grupo3-sim0001","ts":1796308910,"seq":1,"alerta":"NORMAL","motivos":[],"temperatura":26,"umidade":59}
+2026-12-03 11:41:50 [MQTT] Assinado: grupo3/cmd
+2026-12-03 11:41:55 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-sim0001","ts":1796308915,"seq":2,"temperatura":26,"umidade":60,"temperatura_fundo":24.5,"distancia_cm":7.6,"nivel_pct":49}
