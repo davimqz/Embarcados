@@ -45,8 +45,6 @@ struct LeituraSilo {
     bool sonarOk;        // false: distância e nível inválidos (sem eco ou fora da faixa)
     float distanciaCm;
     int nivelPct;        // 0 (vazio) a 100 (cheio)
-    bool ntcOk;          // false: NTC solto ou em curto, temperaturaFundo inválida
-    float temperaturaFundo;  // °C no fundo do silo, 1 casa decimal
 };
 
 // Fila de leituras da TaskSensores para a TaskComunicacao; criada no setup().
@@ -55,5 +53,10 @@ extern QueueHandle_t xFilaTelemetria;
 // Configura os pinos e o DHT11; chamado no setup(), antes de criar a TaskSensores.
 void sensoresIniciar();
 
-// Lê o DHT11, o HC-SR04 e o NTC a cada LEITURA_INTERVALO_MS e põe a leitura na xFilaTelemetria.
+// Lê o DHT11 e o HC-SR04 a cada LEITURA_INTERVALO_MS e põe a leitura na xFilaTelemetria.
 void TaskSensores(void *pvParameters);
+
+// Temperatura do NTC do GPIO34 em °C, ou NAN se ele está solto ou em curto.
+// Fora da telemetria e do log: o grupo deixou o NTC de lado em 2026-12-03 (T2.9), porque na placa ele
+// leu ~7 °C abaixo do DHT11. Fica pronto para voltar; hoje ninguém chama.
+float sensoresLerNtcCelsius();

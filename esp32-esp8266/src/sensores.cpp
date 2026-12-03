@@ -88,8 +88,8 @@ static int calcularNivelPct(float distanciaCm) {
     return (int)lroundf(pct);
 }
 
-// Temperatura do NTC em °C, ou NAN se o NTC está solto ou em curto.
-static float lerNtcCelsius() {
+// Fora da telemetria e do log (ver sensores.h): hoje ninguém chama.
+float sensoresLerNtcCelsius() {
     uint32_t somaBruto = 0;
     uint32_t somaMv = 0;
     for (int i = 0; i < NTC_AMOSTRAS; i++) {
@@ -131,13 +131,6 @@ static void lerSensores(LeituraSilo *l) {
     if (!l->sonarOk) {
         logSerial("[SENSOR] Falha no HC-SR04: sem eco valido.\n");
     }
-
-    float tf = lerNtcCelsius();
-    l->ntcOk = !isnan(tf);
-    l->temperaturaFundo = l->ntcOk ? roundf(tf * 10.0f) / 10.0f : 0.0f;
-    if (!l->ntcOk) {
-        logSerial("[SENSOR] Falha no NTC do fundo: solto ou em curto.\n");
-    }
 }
 
 void TaskSensores(void *pvParameters) {
@@ -156,7 +149,6 @@ void TaskSensores(void *pvParameters) {
         char umid[8] = "falha";
         char dist[12] = "falha";
         char nivel[8] = "falha";
-        char fundo[12] = "falha";
         if (leitura.dhtOk) {
             snprintf(temp, sizeof(temp), "%d C", leitura.temperatura);
             snprintf(umid, sizeof(umid), "%d%%", leitura.umidade);
@@ -165,11 +157,8 @@ void TaskSensores(void *pvParameters) {
             snprintf(dist, sizeof(dist), "%.1f cm", leitura.distanciaCm);
             snprintf(nivel, sizeof(nivel), "%d%%", leitura.nivelPct);
         }
-        if (leitura.ntcOk) {
-            snprintf(fundo, sizeof(fundo), "%.1f C", leitura.temperaturaFundo);
-        }
-        logSerial("[SENSOR] seq=%u temperatura=%s umidade=%s fundo=%s distancia=%s nivel=%s\n",
-                  (unsigned)leitura.seq, temp, umid, fundo, dist, nivel);
+        logSerial("[SENSOR] seq=%u temperatura=%s umidade=%s distancia=%s nivel=%s\n",
+                  (unsigned)leitura.seq, temp, umid, dist, nivel);
 
         // O LED de alerta responde aqui, sem depender da rede.
         alertaAvaliar(&leitura);
