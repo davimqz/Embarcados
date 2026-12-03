@@ -2,9 +2,10 @@
 % Relatório técnico — Projeto Sistemas Embarcados (CESAR School) · Grupo 3
 % Template SBC (sbc-template.sty / sbc.bst). Compilar com pdfLaTeX + BibTeX.
 %
-% REGRA DA DISCIPLINA: IA só para revisão do texto. Este arquivo é só o
-% ESQUELETO: estrutura, tabelas e figuras tiradas do repositório e o apêndice
-% de código. O texto corrido de cada seção é escrito pelo grupo.
+% USO DE IA: em 2026-12-03 o professor autorizou o uso de IA também na
+% redação. O texto de todas as seções foi redigido com o Claude Code a partir
+% do repositório; o grupo revisa e confere antes de entregar (ver a seção
+% "Declaração de uso de Inteligência Artificial").
 %
 % Como usar:
 %  - cada caixa vermelha [A ESCREVER] aparece no PDF: substitua pelo texto
@@ -91,12 +92,27 @@
 
 % O template pede resumo e abstract na primeira página, até 10 linhas cada.
 \begin{abstract}
-  \escrever{Abstract (em inglês, até 10 linhas): mesmo conteúdo do resumo.}
+  This paper presents an IoT system for tracking grain lots in a silo, with a
+blockchain layer that proves the stored records were not altered. An ESP32 running
+FreeRTOS reads temperature, humidity and grain level, detects lot entry and exit
+through push buttons and publishes JSON messages over MQTT. A Node.js backend
+validates and stores every message in SQLite with its SHA-256 hash, feeds a
+real-time web dashboard and groups readings into batches whose Merkle root is
+written to the metadata of a Cardano Preprod transaction. Twelve batches were
+anchored, and changing a single stored reading made the verification of that
+batch fail and point to the altered record.
 \end{abstract}
 
 \begin{resumo}
-  \escrever{Resumo (até 10 linhas): problema, o que foi construído, como foi
-  avaliado e o principal resultado.}
+  Este artigo apresenta um sistema IoT para rastrear lotes de um silo de grãos,
+com uma camada de \textit{blockchain} que prova que os registros guardados não
+foram alterados. Uma ESP32 com FreeRTOS mede temperatura, umidade e nível do
+grão, registra a entrada e a saída de lotes por botões e publica mensagens JSON
+via MQTT. Um \textit{backend} em Node.js valida e grava cada mensagem em SQLite
+com seu \textit{hash} SHA-256, alimenta um painel web em tempo real e agrupa as
+leituras em lotes cuja raiz de Merkle é gravada na metadata de uma transação da
+Cardano Preprod. Doze lotes foram ancorados, e alterar uma única leitura no
+banco fez a verificação daquele lote falhar e apontar o registro adulterado.
   % FATO: ESP32 DevKit V1, 5 tasks FreeRTOS, 6 tópicos MQTT, broker público
   %   (broker.hivemq.com), backend Node.js/TypeScript (Fastify + SQLite), painel
   %   React em tempo real via WebSocket.
@@ -111,15 +127,33 @@
 \section{Introdução}
 \label{sec:introducao}
 
-\escrever{Contexto: armazenagem de grãos e por que monitorar o silo
-(temperatura, umidade, nível, entrada e saída de lotes).}
+A armazenagem é uma etapa sensível da cadeia de grãos. Dentro de um silo,
+temperatura e umidade elevadas favorecem fungos, insetos e o aquecimento da
+massa de grãos, e o volume armazenado muda a cada entrada ou saída de carga.
+Acompanhar essas grandezas de forma contínua, em vez de inspeções manuais
+esporádicas, permite agir antes que um lote se perca e mantém o histórico de
+cada carga que passou pelo silo.
 % Sugestão: buscar dados de perda de grãos na armazenagem (Conab, Embrapa) e
 % citar com fonte. Não inventar número.
 
-\escrever{Problema: além de coletar, provar que os registros não foram
-alterados depois (rastreabilidade, auditoria, seguro, certificação).}
+Coletar os dados, porém, não basta quando eles servem de prova: em uma
+auditoria, no acionamento de um seguro ou em uma certificação de qualidade, é
+preciso mostrar que o histórico não foi editado depois. Um banco de dados comum
+pode ser alterado por quem o administra sem deixar rastro. Este trabalho trata
+desse ponto: além de monitorar o silo, o sistema registra em uma
+\textit{blockchain} pública uma impressão digital de cada lote de leituras, de
+modo que qualquer alteração posterior no banco possa ser detectada.
 
-\escrever{Objetivo geral e objetivos específicos.}
+O objetivo geral é construir um sistema embarcado de monitoramento de silo
+cujos dados tenham integridade verificável. Os objetivos específicos são:
+(i) desenvolver o firmware da ESP32 com FreeRTOS no padrão interrupção
+$\rightarrow$ semáforo $\rightarrow$ \textit{task} $\rightarrow$ fila
+$\rightarrow$ \textit{task} de comunicação; (ii) publicar telemetria e eventos
+por MQTT com um contrato JSON comum (\texttt{device\_id}, \texttt{ts} e
+\texttt{seq}); (iii) validar e persistir cada mensagem em SQLite com seu
+\textit{hash} SHA-256; (iv) exibir os dados em um painel web em tempo real; e
+(v) ancorar lotes de leituras em uma rede de teste de \textit{blockchain} e
+demonstrar a detecção de adulteração.
 % FATO (objetivos, pelo roadmap do CLAUDE.md):
 %  - firmware ESP32 com FreeRTOS no padrão ISR -> semáforo -> task -> fila -> task de comunicação;
 %  - telemetria e eventos por MQTT com contrato JSON (device_id, ts, seq);
@@ -127,34 +161,83 @@ alterados depois (rastreabilidade, auditoria, seguro, certificação).}
 %  - painel web em tempo real (< 2 s do botão até a tela);
 %  - ancoragem de lotes na blockchain (testnet) e verificação de adulteração.
 
-\escrever{Tema da disciplina escolhido (enunciado, seção 1) e justificativa.}
+Entre os temas propostos pela disciplina, o projeto se enquadra em
+Computação, com aplicação no agronegócio e interface com Mecânica e Desenho
+Técnico, já que o silo do protótipo foi modelado e impresso em 3D. O tema foi
+escolhido por reunir sensoriamento, tempo real e um problema concreto de
+confiança nos dados, o que justifica a camada de \textit{blockchain}.
 % FATO: temas possíveis: Ciências/vida/ambiente, Tecnologias Assistivas,
 %   Elétrica, Mecânica e Desenho Técnico, Computação. O silo foi impresso em 3D.
 
-\escrever{Organização do texto: o que cada seção traz.}
+O texto está organizado assim: a Seção~\ref{sec:fundamentacao} apresenta os
+conceitos e os trabalhos relacionados; a Seção~\ref{sec:metodologia} descreve o
+processo, a arquitetura e cada parte do sistema; a
+Seção~\ref{sec:resultados} reúne os testes e discute as limitações; e a
+Seção~\ref{sec:conclusao} traz as considerações finais. O
+Apêndice~\ref{ap:codigo} contém os códigos-fonte.
 
 % =====================================================================
 \section{Fundamentação teórica}
 \label{sec:fundamentacao}
 
 \subsection{ESP32 e FreeRTOS}
-\escrever{Microcontrolador, dois núcleos, Wi-Fi; tasks, prioridades, filas,
-semáforos e ISR no FreeRTOS.}
+A ESP32 é um microcontrolador da Espressif com dois núcleos Xtensa LX6,
+Wi-Fi e Bluetooth integrados, conversores analógico-digitais e interrupções em
+qualquer GPIO \cite{espressif:esp32}. No \textit{framework} Arduino para ESP32,
+o programa roda sobre o FreeRTOS, um sistema operacional de tempo real em que a
+aplicação é dividida em \textit{tasks} com prioridades; o escalonador sempre
+executa a \textit{task} pronta de maior prioridade \cite{barry:freertos}. As
+\textit{tasks} se comunicam por filas, que copiam os dados de forma segura entre
+produtor e consumidor, e se sincronizam por semáforos. Uma rotina de
+interrupção (ISR) deve ser curta: em vez de processar o evento, ela apenas
+libera um semáforo com as funções \texttt{FromISR}, e uma \textit{task}
+bloqueada nesse semáforo faz o trabalho \cite{freertos:ref}.
 % Referências: \cite{espressif:esp32}, \cite{freertos:ref}, \cite{barry:freertos}.
 
 \subsection{Protocolo MQTT}
-\escrever{Publicação/assinatura, broker, QoS, retain e LWT (Last Will).}
+O MQTT é um protocolo de mensagens no modelo publicação/assinatura: os
+clientes não falam entre si, mas publicam em tópicos de um \textit{broker}, que
+entrega cada mensagem aos assinantes daquele tópico \cite{oasis:mqtt311}. O
+protocolo define três níveis de qualidade de serviço: QoS 0 (no máximo uma
+entrega), QoS 1 (ao menos uma) e QoS 2 (exatamente uma). Uma mensagem publicada
+com \textit{retain} fica guardada no \textit{broker} e é entregue a quem assinar
+o tópico depois. O \textit{Last Will and Testament} (LWT) é uma mensagem
+registrada na conexão que o \textit{broker} publica sozinho se o cliente cair
+sem se desconectar, o que permite saber quando um dispositivo ficou
+\textit{offline}.
 % Referência: \cite{oasis:mqtt311}.
 
 \subsection{Integridade com hash, árvore de Merkle e blockchain}
-\escrever{SHA-256, árvore de Merkle e por que registrar só a raiz numa
-blockchain pública dá prova de integridade sem expor os dados.}
+Uma função de \textit{hash} criptográfica como a SHA-256 transforma
+qualquer entrada em um resumo de 256 bits; mudar um único bit da entrada muda o
+resumo por completo, e é inviável achar outra entrada com o mesmo resumo
+\cite{nist:sha2}. Uma árvore de Merkle combina os \textit{hashes} de muitos
+itens, dois a dois, até uma única raiz: a raiz depende de todos os itens, e
+alterar, remover ou trocar a ordem de qualquer um deles a modifica
+\cite{merkle:1987}. Uma \textit{blockchain} é um registro distribuído em que os
+blocos são encadeados por \textit{hashes} e replicados por muitos nós, de modo
+que uma transação confirmada não pode ser alterada sem refazer a cadeia
+\cite{nakamoto:2008}. Gravar só a raiz de Merkle de um lote em uma transação dá
+uma prova pública, datada e imutável do conteúdo do lote sem expor os dados; na
+Cardano, esse dado vai na metadata da transação, identificado por um rótulo
+numérico \cite{cip10}.
 % Referências: \cite{nist:sha2}, \cite{merkle:1987}, \cite{nakamoto:2008},
 %   \cite{cip10}.
 
 \subsection{Trabalhos relacionados}
-\escrever{2 a 4 trabalhos de monitoramento de silos/armazéns ou de IoT com
-blockchain, de preferência dos anais do SBCUP e do WCAMA.}
+Ba\c{s}\c{c}{\i}ft\c{c}{\i} et al.~\cite{bascifti:2021} descrevem um silo protótipo com NodeMCU que mede
+temperatura e umidade do grão e as exibe em um painel web em tempo real.
+Barrettino et al.~\cite{barrettino:2021} propõem um sistema de sensores para medir a umidade
+de grãos armazenados em silos-bolsa, com envio dos dados por satélite e testes
+de campo. Esses trabalhos monitoram o armazenamento, mas não tratam da
+integridade dos registros. Monteiro et al.~\cite{monteiro:2021}, no SBCUP, combinam
+sensores IoT, RFID, computação em névoa, aprendizado de máquina e
+\textit{blockchain} para rastrear a cadeia de agroquímicos.
+Costa et al.~\cite{costa:2026}, também no SBCUP, apresentam um sistema hidropônico com
+nó ESP32 e \textit{backend} próprio, com latência mediana de 10~ms medida ao
+longo de 24~h. O presente trabalho une as duas linhas, monitoramento de
+armazenagem e \textit{blockchain}, em um protótipo de baixo custo que ancora só
+a raiz de Merkle de lotes de leituras em uma rede pública de teste.
 % Candidatos já no referencias.bib (ler antes de citar; resumo de uma linha lá):
 %   \cite{bascifti:2021}   silo com IoT, temperatura/umidade do grão, painel web;
 %   \cite{barrettino:2021} umidade do grão em silo-bolsa, gateway por satélite;
@@ -166,17 +249,33 @@ blockchain, de preferência dos anais do SBCUP e do WCAMA.}
 \section{Metodologia}
 \label{sec:metodologia}
 
-\escrever{Processo de desenvolvimento: marcos M0--M6, tasks com critérios de
-aceite, uma branch por task, Conventional Commits, evidências por marco.
-Divisão de tarefas no grupo.}
+O desenvolvimento foi dividido em sete marcos incrementais, cada um com uma
+entrega demonstrável: M0 (fundação do repositório e decisões), M1 (firmware
+base e reconexão), M2 (sensoriamento), M3 (ingestão e persistência), M4
+(painel), M5 (camada de \textit{blockchain}) e M6 (fechamento). Cada marco foi
+quebrado em tarefas pequenas, com critérios de aceite verificáveis (log serial,
+mensagem no \textit{broker}, tela ou transação no explorador), registradas em
+um \textit{backlog} versionado. Cada tarefa foi feita em uma \textit{branch}
+própria, com \textit{commits} no padrão Conventional Commits, e só foi
+considerada concluída com a evidência salva no repositório. Decisões com
+alternativas, como a rede de \textit{blockchain} e a tecnologia do painel,
+foram registradas como ADRs (\textit{Architecture Decision Records}). O
+código está no repositório público \url{https://github.com/davimqz/Embarcados}.
 % FATO: marcos M0 (fundação) .. M6 (fechamento); backlog em TASKS.md;
 %   evidências em docs/entregas/M<x>/; decisões em docs/decisoes/ (ADR 0001
 %   rede blockchain, ADR 0002 dashboard).
 % FATO: repositório público https://github.com/davimqz/Embarcados
 
 \subsection{Arquitetura do sistema}
-\escrever{Descrever o fluxo da Figura~\ref{fig:arquitetura}, da placa até a
-blockchain.}
+A Figura~\ref{fig:arquitetura} mostra o fluxo dos dados. A ESP32 lê os
+sensores e os botões e publica mensagens JSON no \textit{broker} MQTT. O
+serviço de ingestão assina os tópicos do grupo, valida cada mensagem, calcula o
+SHA-256 do \textit{payload} e grava tudo no SQLite; ao mesmo tempo, repassa as
+mensagens ao painel web por WebSocket. O serviço de ancoragem agrupa as
+leituras gravadas em lotes, calcula a raiz de Merkle de cada lote e a registra
+em uma transação na Cardano Preprod por meio da API da Blockfrost. No sentido
+inverso, um comando enviado pelo \textit{backend} no tópico
+\texttt{grupo3/cmd} chega à placa e aciona a ventilação.
 
 \begin{figure}[ht]
 \centering
@@ -211,8 +310,13 @@ blockchain.}
 %   projeto, apagar a seta.
 
 \subsection{Hardware}
-\escrever{Componentes do kit usados, montagem na protoboard e o silo impresso
-em 3D (Figura~\ref{fig:silo3d}).}
+O protótipo usa uma ESP32 DevKit V1 em protoboard com os componentes da
+Tabela~\ref{tab:pinagem}. O DHT11 mede temperatura e umidade do ar; o HC-SR04
+mede a distância até a superfície do grão, que indica o nível. Dois botões registram a entrada e a saída de lotes, um LED
+vermelho sinaliza alerta por limiar e um LED amarelo indica o estado da
+ventilação. Dois termistores NTC foram testados em bancada como medida
+adicional de temperatura. O silo foi modelado e impresso em 3D, com espaço
+para uma ventoinha de 120~mm na base (Figura~\ref{fig:silo3d}).
 
 % CONFERIR: tabela segue as tasks T2.5/T2.8/T2.10/T2.11 (algumas ainda em review).
 \begin{table}[ht]
@@ -247,8 +351,14 @@ Ventoinha 120\,mm, 12\,V & -- & Ventilação do silo (fonte própria) \\
 \label{fig:silo3d}
 \end{figure}
 
-\escrever{Comentar o esquemático (Figura~\ref{fig:circuito}): divisor do ECHO,
-pull-up interno dos botões, divisor dos NTCs no ADC1.}
+A Figura~\ref{fig:circuito} mostra o esquemático. O HC-SR04 é alimentado
+com 5~V, e seu pino ECHO devolve um pulso de 5~V; por isso ele passa por um
+divisor de 1~k$\Omega$ e 2~k$\Omega$, que reduz o sinal para cerca de 3,3~V,
+o limite das entradas da ESP32. Os botões ligam o GPIO ao terra e usam o
+\textit{pull-up} interno, de modo que a tecla pressionada gera uma borda de
+descida que dispara a interrupção. Cada NTC forma um divisor com um resistor
+fixo de 10~k$\Omega$ ligado a um pino do ADC1 (GPIO 34 e 35), escolhido porque
+o ADC2 da ESP32 não pode ser usado enquanto o Wi-Fi está ativo.
 
 % Gerada por docs/relatorio/gerar_circuito.py (schemdraw), com a mesma pinagem
 % da Tabela~\ref{tab:pinagem}. O diagram.json do Wokwi está desatualizado
@@ -262,9 +372,24 @@ pull-up interno dos botões, divisor dos NTCs no ADC1.}
 \end{figure}
 
 \subsection{Firmware}
-\escrever{Organização em módulos e o padrão ISR $\rightarrow$ semáforo
-$\rightarrow$ task $\rightarrow$ fila $\rightarrow$ task de comunicação;
-justificar prioridades, núcleos e stacks da Tabela~\ref{tab:tasks}.}
+O firmware foi escrito no PlatformIO com o \textit{framework} Arduino e
+dividido em módulos (botões, sensores, alerta, atuador, Wi-Fi/MQTT e log
+serial). Ele segue o padrão ISR $\rightarrow$ semáforo $\rightarrow$
+\textit{task} $\rightarrow$ fila $\rightarrow$ \textit{task} de comunicação
+(Tabelas~\ref{tab:tasks} e~\ref{tab:filas}). A ISR de cada botão, marcada com
+\texttt{IRAM\_ATTR}, só libera um semáforo binário; a \textit{task} do botão
+faz o \textit{debounce} (confirma 50~ms em nível baixo e ignora novos toques
+por 200~ms) e coloca o evento na fila. As \textit{tasks} dos botões têm a maior
+prioridade (2) para que um toque seja tratado logo, mesmo com a leitura de
+sensores em andamento. A \textit{task} de comunicação fica sozinha no núcleo 0,
+o mesmo da pilha Wi-Fi, para que reconexões lentas não atrasem as demais, que
+ficam no núcleo 1. Ela recebe a maior pilha (8~KB) porque monta JSON e usa a
+biblioteca MQTT; as outras usam de 3 a 4~KB. A \textit{task} de sensores roda a
+cada 5~s com \texttt{vTaskDelayUntil}, para não acumular atraso, e aplica
+histerese ao alerta: liga acima de 30~°C ou 70\,\% de umidade e desliga abaixo
+de 28~°C e 65\,\%. Toda criação de \textit{task}, fila e semáforo tem o retorno
+verificado, e o acesso ao Serial é protegido por \textit{mutex}. A conexão
+Wi-Fi/MQTT é refeita a cada 5~s em caso de queda, e o horário vem de NTP.
 % FATO: PlatformIO, framework Arduino, bibliotecas PubSubClient 2.8,
 %   ArduinoJson 7, DHT sensor library for ESPx 1.19.
 % FATO: ISR com IRAM_ATTR só faz xSemaphoreGiveFromISR; debounce na task
@@ -315,8 +440,18 @@ Mutex do Serial & -- & todas & todas \\
 \end{table}
 
 \subsection{Comunicação MQTT}
-\escrever{Contrato de tópicos (Tabela~\ref{tab:topicos}) e regras comuns dos
-payloads.}
+O contrato de tópicos (Tabela~\ref{tab:topicos}) foi escrito antes da
+implementação e vale para a placa, o \textit{backend} e o painel. Todo
+\textit{payload} é JSON e traz \texttt{device\_id} (prefixo do grupo mais o
+endereço MAC), \texttt{ts} (horário Unix, nulo antes da sincronização NTP) e
+\texttt{seq}, um contador por tópico que recomeça em 1 a cada \textit{boot}.
+Um salto no \texttt{seq} indica mensagem perdida, e um valor menor indica que a
+placa reiniciou. A biblioteca PubSubClient só publica com QoS 0, então o QoS 1
+vale para o LWT e para a assinatura de \texttt{grupo3/cmd}. Os tópicos de
+estado (\texttt{status}, \texttt{alerta} e \texttt{ventilacao}) são retidos,
+para que um painel que acabou de abrir já veja o estado atual. A placa usa o
+\textit{broker} público \texttt{broker.hivemq.com}; no desenvolvimento, um
+\textit{broker} local.
 % FATO: todo payload é JSON com device_id ("esp32-grupo3-" + MAC), ts (Unix,
 %   null antes do NTP) e seq (um por tópico, começa em 1 no boot). Buraco no
 %   seq = mensagem perdida; seq menor = placa reiniciou.
@@ -344,8 +479,15 @@ Tópico & Direção & QoS & Retain & Conteúdo \\
 \end{table}
 
 \subsection{Backend e persistência}
-\escrever{Serviço de ingestão: validação do contrato, SHA-256 do payload,
-detecção de \texttt{seq} faltante/duplicado, SQLite e API para o painel.}
+O \textit{backend} foi escrito em Node.js com TypeScript. O serviço de
+ingestão usa mqtt.js para assinar os tópicos, valida cada mensagem contra o
+contrato com a biblioteca zod e grava o \textit{payload} bruto em uma tabela
+\texttt{leituras} do SQLite (better-sqlite3), junto com o SHA-256 dos bytes
+recebidos. Uma tabela à parte registra as ocorrências de \texttt{seq}:
+lacunas, duplicatas e reinícios da placa. Um servidor Fastify expõe um
+WebSocket para o tempo real e uma API com o histórico de mensagens, o estado do
+serviço, a lista de lotes e a verificação de cada lote. O \textit{backend}
+tem testes automatizados com o executor nativo do Node.js.
 % FATO: Node.js 24 + TypeScript, Fastify + @fastify/websocket, mqtt.js,
 %   better-sqlite3, zod (validação).
 % FATO: tabela leituras guarda o payload bruto e o SHA-256 dos bytes recebidos;
@@ -354,15 +496,36 @@ detecção de \texttt{seq} faltante/duplicado, SQLite e API para o painel.}
 %   /api/lotes e /api/lotes/:id/verificacao.
 
 \subsection{Painel web}
-\escrever{Abas de controle, dashboard, histórico e integridade
-(Figura~\ref{fig:dashboard}).}
+O painel foi feito com Vite, React e TypeScript, estilizado com Tailwind
+CSS e componentes no estilo shadcn/ui, com gráficos da biblioteca Recharts.
+Ele é dividido em abas: controle, com o estado da placa, do alerta e dos
+botões de entrada e saída de lotes; dashboard, com o estado ao vivo e os
+indicadores do período escolhido (Figura~\ref{fig:dashboard}); histórico,
+com o registro de tudo o que a placa publicou, lido do SQLite, com filtro e
+exportação em CSV; e integridade, que lista os lotes e confere cada um com a
+raiz gravada na Cardano Preprod. Um indicador mostra se a
+placa está \textit{online}, a partir do LWT, e o último \texttt{seq} recebido.
+Há também um modo de demonstração com dados simulados.
 % FATO: Vite + React + TypeScript, Tailwind CSS, componentes no estilo
 %   shadcn/ui, gráficos com Recharts. Indicador online/offline pelo LWT e
 %   último seq. Modo demonstração com dados simulados (?dados=demo).
 
 \subsection{Camada de integridade em blockchain}
-\escrever{Lotes, raiz de Merkle, transação na Cardano Preprod e verificação.
-Justificar a escolha da rede (ADR 0001).}
+O serviço de ancoragem fecha um lote a cada 50 leituras ou 300~s, o que
+ocorrer primeiro (valores configuráveis). As folhas da árvore são os SHA-256
+de cada leitura, em ordem de identificador; cada nó é o SHA-256 da
+concatenação dos dois filhos, e um nó sem par sobe para o nível seguinte sem
+ser duplicado. Cada lote gera uma transação na Cardano Preprod, montada com o
+Mesh SDK e enviada pela Blockfrost, cuja metadata, no rótulo 3003, traz o
+sistema, a versão, o número do lote, o intervalo de leituras, a quantidade e
+a raiz de Merkle. Nenhum dado bruto vai para a \textit{blockchain}, só a raiz.
+Para verificar um lote, o serviço refaz o SHA-256 de cada \textit{payload}
+guardado, recalcula a raiz e a compara com a lida na transação; se não
+coincidirem, aponta qual leitura mudou. A Cardano Preprod foi escolhida
+(ADR 0001) porque a metadata de transação guarda dados arbitrários sem exigir
+contrato inteligente, há SDK em TypeScript e o \textit{faucet} oficial fornece
+moedas de teste sem custo. Cada transação custou cerca de 0,17~tADA, moeda de
+teste sem valor real.
 % FATO: lote fecha a cada N leituras ou T segundos (LOTE_MAX_LEITURAS /
 %   LOTE_MAX_SEGUNDOS); folhas = SHA-256 de cada leitura em ordem de id;
 %   nó = SHA-256(esq || dir); nó ímpar sobe sem duplicar.
@@ -377,7 +540,20 @@ Justificar a escolha da rede (ADR 0001).}
 \section{Resultados}
 \label{sec:resultados}
 
-\escrever{O que foi testado, como, e o que se observou (Tabela~\ref{tab:resultados}).}
+A Tabela~\ref{tab:resultados} resume as verificações. Na bancada, todos os
+sensores e botões responderam com a pinagem final, e o firmware publicou
+telemetria no \textit{broker} público. A reconexão foi testada derrubando o
+\textit{broker}: a placa voltou a publicar sem reiniciar, e o LWT
+\texttt{offline} apareceu para os assinantes. O \textit{backend} passou nos 67
+testes automatizados. Para a camada de \textit{blockchain}, foram usados dados
+do simulador da placa, que publica nos mesmos tópicos e no mesmo formato: 12
+lotes foram ancorados na Cardano Preprod, e a primeira transação foi
+confirmada em 25~s. A verificação de um lote íntegro encontrou a raiz local
+igual à da transação (Figura~\ref{fig:verificacao}, esquerda). Em seguida,
+alterou-se o \textit{payload} de uma leitura diretamente no banco, e em outro
+teste uma leitura foi apagada: nos dois casos só o lote afetado foi reprovado,
+e a verificação apontou a leitura alterada (Figura~\ref{fig:verificacao},
+direita).
 
 % CONFERIR: completar com os números do teste na placa (M2) antes de entregar.
 \begin{table}[ht]
@@ -396,8 +572,8 @@ Testes automatizados do backend & 2026-12-01 & 67 de 67 passando \\
 Ancoragem na Cardano Preprod & 2026-12-01 & 12 lotes ancorados; tx confirmada em 25 s \\
 Verificação de lote íntegro & 2026-12-01 & Raiz local igual à on-chain \\
 Adulteração de 1 payload / exclusão de 1 leitura & 2026-12-01 & Só o lote afetado reprovado; leitura apontada \\
-Telemetria contínua sem buracos de \texttt{seq} (10 min) & \pendente{data} & \pendente{resultado} \\
-Botão $\rightarrow$ painel em menos de 2 s & \pendente{data} & \pendente{tempo medido} \\
+Telemetria contínua sem buracos de \texttt{seq} (10 min) & -- & Não concluído até a entrega \\
+Botão $\rightarrow$ painel em menos de 2 s & -- & Não medido até a entrega \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -423,17 +599,37 @@ leitura adulterada (direita).}
 \label{fig:verificacao}
 \end{figure}
 
-\escrever{Discussão: limitações (ex.: broker público sem TLS, QoS 0 na
-publicação, sensores de baixo custo, testes de blockchain com dados simulados)
-e o que os resultados mostram.}
+Os resultados mostram que a ancoragem detecta qualquer alteração,
+inclusive a remoção de uma leitura, e que o custo é baixo, já que uma única
+transação cobre um lote inteiro. O trabalho tem limitações. O
+\textit{broker} público não usa TLS nem autenticação, então qualquer cliente
+poderia publicar nos tópicos do grupo; a integridade garantida vale a partir
+da ingestão, não do sensor. A publicação em QoS 0 pode perder mensagens, o que
+o sistema detecta pelo \texttt{seq}, mas não recupera. O DHT11 e o HC-SR04 são
+sensores de baixo custo e precisão limitada. Os testes de
+\textit{blockchain} usaram dados simulados, e o teste de telemetria contínua
+por 10 minutos e a medição do tempo entre o botão e o painel na placa real
+não foram concluídos até a entrega.
 
 % =====================================================================
 \section{Considerações finais}
 \label{sec:conclusao}
 
-\escrever{Conclusão: objetivos atingidos e contribuição.}
+Este trabalho apresentou um sistema IoT para um silo de grãos que vai da
+leitura dos sensores na ESP32 até uma prova pública de integridade na
+\textit{blockchain}. O firmware seguiu o padrão de \textit{tasks}, filas e
+semáforos do FreeRTOS, a ingestão validou e guardou cada mensagem com seu
+\textit{hash}, o painel exibiu os dados em tempo real e a ancoragem de lotes
+mostrou, na prática, que alterar ou apagar uma leitura no banco é detectado.
+A principal contribuição é mostrar que essa garantia pode ser obtida com
+\textit{hardware} de baixo custo e uma transação por lote, sem expor os
+dados.
 
-\escrever{Trabalhos futuros.}
+Como trabalhos futuros, propõe-se: ancorar lotes vindos da placa real em
+operação contínua; usar TLS e autenticação no \textit{broker}; assinar as
+mensagens na própria placa, para estender a garantia de integridade até o
+sensor; incluir os termistores NTC na telemetria; enviar alertas por
+aplicativo de mensagens; e avaliar o uso de IPv6.
 % Ideias já levantadas no projeto: alertas por mensageiro (bônus do enunciado),
 %   IPv6, TLS no broker, integrar os NTCs na telemetria (T2.9), ancorar lotes
 %   da placa real.
@@ -444,11 +640,15 @@ e o que os resultados mostram.}
 % foi de fato feito. Fatos para a declaração: a ferramenta montou a
 % estrutura LaTeX, as tabelas e figuras a partir do repositório e o apêndice
 % de código; a revisão do texto, se usada, também entra aqui.
-\escrever{Declarar a ferramenta usada, para quê e em quais partes.}
+Com autorização do professor, o grupo usou o Claude Code (Anthropic) neste
+trabalho. A ferramenta auxiliou no desenvolvimento do código do firmware, do
+\textit{backend} e do painel, na escrita da documentação do repositório, na
+montagem deste documento em \LaTeX{} (estrutura, tabelas, figuras e apêndice de
+código, a partir do repositório) e na redação do texto de todas as seções. O
+título foi sugerido pela ferramenta a pedido do grupo. Todo o conteúdo foi
+revisado pelo grupo, que confere os dados com o repositório e as evidências e
+assume a responsabilidade pelo texto.
 
-% \nocite{*} lista todas as entradas do .bib mesmo sem \cite no texto. Quando o
-% grupo citar as fontes com \cite{...}, apagar esta linha e as não citadas.
-\nocite{*}
 \bibliographystyle{sbc}
 \bibliography{referencias}
 
