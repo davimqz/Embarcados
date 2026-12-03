@@ -6,28 +6,51 @@
 
 ## 1. Visão geral
 
-```
-                    ┌──────────────────────── ESP32 DevKit V1 ────────────────────────┐
- Botão entrada ─ISR─┤→ semáforo → TaskBotaoEntrada ─┐                                 │
- Botão saída   ─ISR─┤→ semáforo → TaskBotaoSaida  ──┼→ fila ─┐                        │
- DHT11 + HC-SR04 ───┤→ TaskSensores (5 s) ──────────┘        ├→ TaskComunicacao ──────┼─ Wi-Fi / MQTT
- LED alerta     ◄───┤← limiar (notify)                       │   (publica e assina)   │
- LED ventilação ◄───┤← TaskAtuador ← fila de comandos ◄──────┘                        │
-                    └─────────────────────────────────────────────────────────────────┘
-                                                    │ MQTT 1883
-                                                    ▼
-                                         Broker (Mosquitto)
-                          ┌─────────────────────────┼──────────────────────────┐
-                          ▼                         ▼                          ▼
-                  Backend ingest            Dashboard web               Backend anchor
-                  (valida + SQLite)         (via WebSocket do backend)  (lote → Merkle root → tx)
-                          │                                                    │
-                          ▼                                                    ▼
-                       SQLite  ◄──────────── tx_hash por lote ───────── Cardano Preprod
+O sistema como está na `main` (T6.2). O primeiro diagrama mostra as partes e o caminho dos dados; o segundo, por
+dentro do firmware, está na §4.
+
+```mermaid
+flowchart LR
+    subgraph placa["ESP32 DevKit V1 · FreeRTOS"]
+        direction TB
+        hw["Botões GPIO 19/21<br/>DHT11 GPIO 25 · HC-SR04 GPIO 5/14<br/>LEDs GPIO 22/23"]
+        fw["Tasks + filas<br/>(diagrama da §4)"]
+        hw --- fw
+    end
+    sim["Simulador da placa<br/>npm run simulador<br/>(modo sem placa)"]
+    broker[("Broker MQTT :1883<br/>aedes (dev) · Mosquitto · HiveMQ")]
+    subgraph backend["applications/backend (Node 24 + TypeScript)"]
+        direction TB
+        ingest["ingest/servidor.ts<br/>valida contrato · confere seq<br/>Fastify: /ws e /api"]
+        db[("SQLite silo.db<br/>leituras (payload + SHA-256)<br/>ocorrencias_seq · lotes")]
+        anchor["anchor/servico.ts<br/>lote → Merkle root → tx"]
+        ingest -- "grava" --> db
+        anchor -- "lê leituras,<br/>grava lote, root e tx_hash" --> db
+    end
+    painel["applications/frontend<br/>Vite + React<br/>Controle · Dashboard · Histórico · Integridade"]
+    chain[("Cardano Preprod<br/>metadata label 3003")]
+    bf["Blockfrost API"]
+
+    fw -- "publica telemetria, silo/evento,<br/>alerta, ventilacao, status (LWT)" --> broker
+    broker -- "grupo3/cmd" --> fw
+    sim -. "mesmo contrato" .-> broker
+    broker -- "assina grupo3/#" --> ingest
+    ingest -- "WebSocket /ws + REST /api" --> painel
+    anchor -- "tx com a root (Mesh SDK)" --> bf
+    bf --> chain
+    ingest -- "verificação: lê a metadata da tx" --> bf
 ```
 
-A parte do ESP32 que já existe (M1) são os botões, a fila e a `TaskComunicacao`. Sensores, alerta e atuador entram no M2
-seguindo o mesmo padrão: **ISR/periódico → task → fila → TaskComunicacao**.
+| Trecho | Protocolo | Detalhe |
+|---|---|---|
+| placa ↔ broker | MQTT 3.1.1 (PubSubClient), porta 1883 | Contrato em [`topicos-mqtt.md`](topicos-mqtt.md): JSON com `device_id`, `ts` (NTP) e `seq` por tópico; LWT `offline` retido em `grupo3/status` |
+| broker → `servidor` | MQTT (mqtt.js) | Valida cada payload (`ingest/contrato.ts`), confere o `seq` (`ingest/sequencia.ts`) e grava o payload bruto com o SHA-256 (`ingest/banco.ts`) |
+| `servidor` → painel | WebSocket `/ws` + REST `/api` (Fastify) | ADR 0002; o histórico e a verificação dos lotes saem do SQLite |
+| `anchor` → Preprod | HTTPS na Blockfrost (Mesh SDK) | Uma tx por lote, só com a Merkle root e o intervalo de ids na metadata (§6); nenhum dado bruto on-chain |
+
+O padrão do firmware vem da AP02 e foi mantido em todas as partes novas: **ISR ou período → task → fila →
+`TaskComunicacao`**. Nenhuma task fala com a rede além da `TaskComunicacao`, e nenhuma task lê variável de outra: tudo
+passa por fila.
 
 ## 2. Hardware
 
@@ -36,7 +59,8 @@ seguindo o mesmo padrão: **ISR/periódico → task → fila → TaskComunicacao
 | Qtd | Componente | Papel no silo |
 |---|---|---|
 | 1 | ESP32 DevKit V1 (módulo ESP-WROOM-32, 30 pinos) | Controlador |
-| 1 | DHT11 (módulo de 3 pinos) | Temperatura e umidade do grão |
+| 1 | DHT11 (módulo de 3 pinos) | Temperatura e umidade no topo do silo |
+| 1 | Termistor NTC 10 kΩ (β 3950) + resistor 10 kΩ | Montado no fundo do silo, mas fora da telemetria: deixado de lado em 2026-12-03 (T2.9) |
 | 1 | HC-SR04 | Nível de grão (distância do topo até a superfície) |
 | 2 | Botão táctil | Amarelo = entrada de lote · vermelho = saída de lote |
 | 1 | LED RGB 5 mm, cátodo comum (só o canal vermelho) | Alerta local de temperatura/umidade |
@@ -57,8 +81,11 @@ Ficam de fora: TCRT5000 (reserva) e potenciômetro. A escotilha **abre com a mã
 | Botão saída (vermelho) | um lado / outro lado | GPIO 21 / GND (`INPUT_PULLUP`) |
 | DHT11 (módulo de 3 pinos) | `+` · `out` · `-` | 3V3 · **GPIO 25** · GND (o pull-up de 10 kΩ já vem no módulo) |
 | HC-SR04 | VCC · TRIG · ECHO · GND | **VIN (5 V)** · **GPIO 5** · divisor → **GPIO 14** · GND |
-| LED alerta (RGB) | perna R · perna mais longa (cátodo) | **GPIO 22** → 220 Ω → R · cátodo → GND · G e B sem ligação |
-| LED ventilação (RGB) | perna B (ou G) · perna mais longa (cátodo) | **GPIO 23** → 100 Ω → B · cátodo → GND · R e G sem ligação |
+| NTC do fundo do silo | duas pernas | 3V3 — NTC — **GPIO 34** — 10 kΩ — GND (montagem conferida na T2.8; a tensão sobe quando esquenta) |
+| LED do botão de saída (vermelho) | ânodo (perna longa) · cátodo (perna curta) | **GPIO 23** → 220 Ω → ânodo · cátodo → GND · aceso enquanto a saída está apertada (T2.12) |
+| LED do botão de entrada (amarelo) | ânodo (perna longa) · cátodo (perna curta) | **GPIO 22** → resistor → ânodo · cátodo → GND · aceso enquanto a entrada está apertada (T2.12) |
+
+Desde a T2.12, alerta e ventilação **não têm LED**: continuam publicados em `grupo3/alerta` e `grupo3/ventilacao` e aparecem no painel.
 
 **Divisor do ECHO** (o HC-SR04 responde com 5 V e o ESP32 aceita até 3,3 V):
 
@@ -73,6 +100,7 @@ ECHO ──[ 1 kΩ ]──┬── GPIO 14
 O VIN só tem 5 V com a placa ligada pelo USB. Todos os GND são comuns.
 Pinos a evitar: 0, 2, 5, 12 e 15 (boot), 6–11 (flash), 1 e 3 (Serial), 34–39 (só entrada).
 O GPIO 5 é exceção aceita: o TRIG do HC-SR04 é entrada de alta impedância e não muda o nível do pino no boot.
+O GPIO 34 serve ao NTC justamente por ser só entrada: é ADC1, que continua funcionando com o Wi-Fi ligado (o ADC2 não).
 
 Pinagem conferida na placa em 2026-11-19 com `esp32-esp8266/teste-montagem/` (botões, DHT11 e HC-SR04 respondendo).
 O esquemático do Wokwi fica em `schematics/circuito/diagram.json` (o Wokwi não tem DHT11; o desenho usa o DHT22, que tem a mesma pinagem).
@@ -121,40 +149,106 @@ impressão e montagem.
 
 ## 4. Tasks FreeRTOS
 
-| Task | Núcleo | Prioridade | Stack | Situação | Função |
+Conferido com os `xTaskCreatePinnedToCore`, `xQueueCreate` e `xSemaphoreCreate*` de `esp32-esp8266/src/main.cpp` na
+`main` (T6.2). Toda criação tem o retorno checado: se uma falhar, `setup()` chama `travar()`, que registra o erro
+no serial e para ali, em vez de seguir com um handle nulo.
+
+### Diagrama do firmware
+
+```mermaid
+flowchart LR
+    subgraph n1["Núcleo 1 (APP_CPU)"]
+        direction TB
+        isrE["isrBotao · GPIO 19<br/>IRAM_ATTR, FALLING"]
+        isrS["isrBotao · GPIO 21<br/>IRAM_ATTR, FALLING"]
+        semE{{"semáforo binário<br/>entrada"}}
+        semS{{"semáforo binário<br/>saída"}}
+        tbE["TaskBotaoEntrada<br/>prio 2 · 3072 B"]
+        tbS["TaskBotaoSaida<br/>prio 2 · 3072 B"]
+        ts["TaskSensores<br/>prio 1 · 4096 B · a cada 5 s<br/>DHT11 + HC-SR04 + limiar"]
+        ta["TaskAtuador<br/>prio 1 · 3072 B"]
+        ledA(["LED alerta GPIO 22"])
+        ledV(["LED ventilação GPIO 23"])
+        isrE -- "xSemaphoreGiveFromISR" --> semE --> tbE
+        isrS -- "xSemaphoreGiveFromISR" --> semS --> tbS
+        ts -- "digitalWrite" --> ledA
+        ta -- "digitalWrite" --> ledV
+    end
+
+    fB[["xFilaBotao<br/>10 × EventoSilo"]]
+    fT[["xFilaTelemetria<br/>12 × LeituraSilo"]]
+    fA[["xFilaAlerta<br/>4 × AlertaSilo"]]
+    fC[["xFilaComando<br/>4 × ComandoVentilacao"]]
+    fV[["xFilaVentilacao<br/>4 × EstadoVentilacao"]]
+
+    subgraph n0["Núcleo 0 (PRO_CPU, com a pilha do Wi-Fi)"]
+        tc["TaskComunicacao<br/>prio 1 · 8192 B<br/>Wi-Fi · MQTT · LWT · NTP"]
+        cb["callback MQTT<br/>(grupo3/cmd)"]
+        tc --- cb
+    end
+
+    tbE --> fB
+    tbS --> fB
+    ts --> fT
+    ts --> fA
+    cb --> fC --> ta
+    ta --> fV
+    fB -- "1º" --> tc
+    fA -- "2º" --> tc
+    fV -- "3º" --> tc
+    fT -- "4º" --> tc
+    tc <-- "MQTT" --> net(("Broker"))
+```
+
+Os números nas setas que chegam à `TaskComunicacao` são a ordem em que ela esvazia as filas a cada volta.
+
+### Tasks
+
+| Task | Núcleo | Prioridade | Stack (bytes) | Ativação | Justificativa |
 |---|---|---|---|---|---|
-| `TaskBotaoEntrada` | 1 | 2 | 3072 | ✅ M1 | Espera o semáforo da ISR do GPIO 19, confirma o aperto e põe o evento na fila |
-| `TaskBotaoSaida` | 1 | 2 | 3072 | ✅ M1 | Idem, GPIO 21 |
-| `TaskComunicacao` | 0 | 1 | 8192 | ✅ M1 · M2 (T2.2–T2.4) | Wi-Fi, MQTT, LWT, NTP; esvazia as filas na ordem botões → alerta → ventilação → telemetria, publicando cada item antes de tirá-lo da fila; assina `grupo3/cmd` (QoS 1) a cada conexão, e o callback valida o comando e o põe na fila de comandos |
-| `TaskSensores` | 1 | 1 | 4096 | M2 (T2.1/T2.2) código pronto, falta testar na placa | A cada 5 s lê o DHT11 e o HC-SR04 (mediana de 3 medidas), calcula o nível, numera a leitura (`seq`) e a põe na fila de telemetria (12 leituras = 1 min de queda do broker) |
-| alerta por limiar (`alerta.*`) | — | — | — | M2 (T2.3) código pronto, falta testar na placa | Roda dentro da `TaskSensores`: ao cruzar 30 °C / 70% (volta em 28 °C / 65%) acende o LED vermelho e põe a mudança de estado na fila de alerta (4 itens) |
-| `TaskAtuador` | 1 | 1 | 3072 | M2 (T2.4) código pronto, falta testar na placa | Recebe da `TaskComunicacao`, por fila, o comando de `grupo3/cmd`, aciona o LED de ventilação e põe o estado (com o `cmd_seq`) na fila de ventilação |
+| `TaskBotaoEntrada` | 1 | **2** | 3072 | Semáforo da ISR do GPIO 19 | A maior prioridade do sistema: um aperto é um evento humano que não se repete e não pode esperar uma leitura de sensor nem uma reconexão. Ela confirma o aperto (50 ms em LOW, amostrado a cada 5 ms), põe o evento na fila e espera soltar + 200 ms de debounce, com `vTaskDelay`, sem espera ativa. A stack de 3072 cobre o `logSerial` (`vsnprintf`) e a struct do evento |
+| `TaskBotaoSaida` | 1 | **2** | 3072 | Semáforo da ISR do GPIO 21 | Mesmo código (`TaskBotao`) com outro parâmetro (`Botao`), uma task por botão: um botão segurado não bloqueia o outro |
+| `TaskSensores` | 1 | 1 | 4096 | Periódica, 5 s (`vTaskDelayUntil`) | Abaixo dos botões, porque a leitura tolera atraso: o `vTaskDelayUntil` mantém a cadência mesmo se uma volta atrasar. No núcleo 1, longe do Wi-Fi: o `pulseIn` do HC-SR04 fica em espera ativa por até ~30 ms por medida (mediana de 3), e o DHT11 é lido numa seção crítica de ~5 ms. Aplica o limiar de alerta na mesma volta. A stack tem mais folga que a dos botões, por causa da biblioteca do DHT e da formatação de floats no log; a folga real (`uxTaskGetStackHighWaterMark`) sai no log da primeira leitura |
+| `TaskAtuador` | 1 | 1 | 3072 | Bloqueada em `xFilaComando` | O trabalho por comando é um `digitalWrite` e uma confirmação na fila; a latência do comando vem da rede, então a task fica abaixo dos botões. O JSON do comando é lido no callback, na stack da `TaskComunicacao`, e por isso esta stack é pequena |
+| `TaskComunicacao` | **0** | 1 | **8192** | Laço com `vTaskDelay` de 10 ms (fila com itens) ou 50 ms (filas vazias) | Única task que usa a rede. Fica no núcleo 0, junto com a pilha do Wi-Fi/lwIP do ESP-IDF, e deixa o núcleo 1 livre para os botões e os sensores. A maior stack do sistema, porque o cliente MQTT, o `JsonDocument` do ArduinoJson e o callback de `grupo3/cmd` rodam nela. Prioridade 1: as tasks internas do Wi-Fi do ESP-IDF já rodam bem acima, e nenhuma outra task da aplicação roda no núcleo 0 |
+| `loopTask` (Arduino) | 1 | 1 | (padrão) | `vTaskDelay(1000)` | O `loop()` não faz nada além de dormir; todo o trabalho está nas tasks acima |
 
-As prioridades, stacks e a divisão entre tasks do M2 são fixadas e justificadas em cada task, ao implementar. Os
-botões ficam acima da comunicação para não perder apertos enquanto a rede reconecta.
+Os botões estão acima da `TaskSensores` e da `TaskAtuador`, no mesmo núcleo. Assim, quando a ISR dá o semáforo, o
+`portYIELD_FROM_ISR` troca de contexto na hora para a task do botão, mesmo se uma leitura estiver em andamento (fora
+da seção crítica do DHT11).
 
-**`TaskSensores` (T2.1):**
+### Filas, semáforos e ISRs
 
-- **Prioridade 1, abaixo dos botões (2):** um aperto nunca espera uma leitura. A leitura tolera atraso: o período é de
-  5 s, e o `vTaskDelayUntil` mantém a cadência mesmo que uma volta atrase.
-- **Núcleo 1:** o núcleo 0 fica com a pilha do Wi-Fi e a `TaskComunicacao`. O `pulseIn` do HC-SR04 fica em espera
-  ativa por até ~30 ms por medida e não pode competir com a rede.
-- **Stack de 4096 bytes:** a biblioteca do DHT11 e o `vsnprintf` do log usam pouco. A folga real é registrada no log
-  da primeira leitura e conferida na placa. Se sobrar mais de 2 KB, dá para reduzir.
-- **Efeito nos botões:** a biblioteca DHTesp lê o DHT11 numa seção crítica de ~5 ms, com as interrupções desligadas
-  no núcleo 1. A borda do botão não se perde, porque o GPIO a guarda e a ISR roda logo depois. Um botão apertado no
-  meio de uma medida do HC-SR04 pode atrasar o `pulseIn` e estragar aquela medida, mas a mediana de 3 a descarta.
+| Objeto | Tipo · tamanho | Quem produz | Quem consome | Se encher ou esvaziar |
+|---|---|---|---|---|
+| `isrBotao` (×2) | ISR, `IRAM_ATTR`, borda de descida nos GPIO 19 e 21 | o botão (`attachInterruptArg`, com o `Botao` como argumento) | — | Só chama `xSemaphoreGiveFromISR` e `portYIELD_FROM_ISR`: sem `Serial`, sem `delay`, sem trava de tempo (quem filtra o ruído é a task) |
+| `botaoEntrada.sem`, `botaoSaida.sem` | semáforo binário | `isrBotao` | `TaskBotaoEntrada` / `TaskBotaoSaida` (`portMAX_DELAY`) | Depois do debounce, a task zera o semáforo (`xSemaphoreTake(sem, 0)`), descartando os repiques do mesmo aperto |
+| `xFilaBotao` | fila, 10 × `EventoSilo` (tipo + `ts`) | as duas tasks de botão (espera de 10 ms) | `TaskComunicacao` → `grupo3/silo/evento` | Cheia: o evento é descartado com `[ERRO]` no log. Dez apertos sem rede é mais que uma demo produz |
+| `xFilaTelemetria` | fila, 12 × `LeituraSilo` | `TaskSensores` (sem espera) | `TaskComunicacao` → `grupo3/telemetria` | 12 leituras = 1 min de broker fora. Cheia: a leitura nova é descartada, e o buraco aparece no `seq` (o backend registra em `ocorrencias_seq`) |
+| `xFilaAlerta` | fila, 4 × `AlertaSilo` | `TaskSensores`, só na mudança de estado (com histerese) | `TaskComunicacao` → `grupo3/alerta` (retido) | Muda pouco por causa da histerese; 4 itens bastam |
+| `xFilaComando` | fila, 4 × `ComandoVentilacao` | callback MQTT de `grupo3/cmd`, que roda na `TaskComunicacao`, depois de validar o JSON | `TaskAtuador` (`portMAX_DELAY`) | Cheia: o comando é descartado com log; o backend percebe porque o `cmd_seq` não volta |
+| `xFilaVentilacao` | fila, 4 × `EstadoVentilacao` | `TaskAtuador` (estado do boot e cada comando) | `TaskComunicacao` → `grupo3/ventilacao` (retido) | Confirma o comando com o `cmd_seq` |
+| `xMutexSerial` | mutex | — | `logSerial()`, chamado por todas as tasks | Evita linhas do serial misturadas entre os dois núcleos. Criado antes de qualquer task; nunca usado em ISR |
 
-**Alerta por limiar (T2.3), sem task própria:** a `TaskSensores` aplica o limiar logo depois de cada leitura e acende
-ou apaga o LED na hora, sem passar pela rede. Uma task de alerta acordada por notify não compensa aqui: o notify só
-carrega 32 bits, e o evento precisa da leitura inteira (ts, temperatura, umidade). Seria preciso uma fila do mesmo
-jeito, mais uma stack, só para repassar dados. A mudança de estado vai por fila para a `TaskComunicacao`, que publica o
-alerta antes da telemetria.
+**Nenhum item sai da fila antes de ser publicado.** A `TaskComunicacao` faz `xQueuePeek`, publica e só então
+`xQueueReceive`. Se a publicação falhar (broker caiu no meio), o item continua na fila e sai na próxima volta, em
+ordem. Com o broker fora, a task não consome nada, e as filas seguram os eventos até a reconexão (T1.3).
 
-**`TaskAtuador` (T2.4):** prioridade 1 e núcleo 1, como a `TaskSensores`. O trabalho por comando é um `digitalWrite`,
-e a latência do comando vem da rede, não da task. Por isso ela fica abaixo dos botões. A stack de 3072 é a mesma
-dos botões: a task só copia structs pequenas e chama o log. O JSON do comando é lido no callback do MQTT, que roda
-na stack da `TaskComunicacao` (8192).
+**Ordem de esvaziamento:** botões → alerta → ventilação → telemetria, um item por volta, recomeçando pelos botões.
+Depois de uma queda, um aperto novo sai antes das até 12 leituras acumuladas.
+
+**Por que o alerta não tem task própria (T2.3):** o limiar é avaliado dentro da `TaskSensores`, logo depois de cada
+leitura, e o LED acende sem passar pela rede. Uma task de alerta acordada por notify não compensaria: o notify carrega
+só 32 bits, e o evento precisa da leitura inteira (`ts`, temperatura, umidade). Seria preciso uma fila do mesmo jeito,
+mais uma stack, só para repassar dados.
+
+**Efeito da `TaskSensores` nos botões:** a biblioteca DHTesp desliga as interrupções do núcleo 1 por ~5 ms durante a
+leitura do DHT11. A borda do botão não se perde, porque o GPIO a guarda e a ISR roda logo depois. Um aperto no meio
+de uma medida do HC-SR04 pode atrasar o `pulseIn` e estragar aquela medida, mas a mediana de 3 a descarta.
+
+**Pendente na placa** (exceção do M6): medir a folga real das stacks e atualizar esta tabela. Também falta passar
+para cá a pinagem final dos LEDs: a T2.10 troca os GPIO 22 e 23 entre alerta e ventilação, e a T2.7 põe LEDs nos
+botões (GPIO 32/33). As duas estão em review, fora da `main`. Nenhuma delas muda tasks, filas ou prioridades.
 
 ## 5. Tópicos MQTT
 
@@ -162,10 +256,10 @@ na stack da `TaskComunicacao` (8192).
 |---|---|---|
 | `grupo3/silo/evento` | ESP32 → broker | ✅ M1 |
 | `grupo3/status` (LWT) | ESP32/broker → assinantes | ✅ M1 |
-| `grupo3/telemetria` | ESP32 → broker | M2 (T2.2) código pronto, falta testar na placa: leitura a cada 5 s |
-| `grupo3/alerta` (retido) | ESP32 → broker | M2 (T2.3) código pronto, falta testar na placa: mudança de estado do alerta |
-| `grupo3/cmd` | backend → ESP32 | M2 (T2.4) código pronto, falta testar na placa: ligar/desligar a ventilação |
-| `grupo3/ventilacao` (retido) | ESP32 → broker | M2 (T2.4) código pronto, falta testar na placa: estado do LED, confirma o comando |
+| `grupo3/telemetria` | ESP32 → broker | ✅ M2 (T2.2): leitura a cada 5 s |
+| `grupo3/alerta` (retido) | ESP32 → broker | ✅ M2 (T2.3): mudança de estado do alerta |
+| `grupo3/cmd` | backend → ESP32 | ✅ M2 (T2.4), painel na T4.3: ligar/desligar a ventilação (só MQTT, decisão 14) |
+| `grupo3/ventilacao` (retido) | ESP32 → broker | ✅ M2 (T2.4), painel na T4.3: estado da ventilação, confirma o comando |
 
 Detalhes e exemplos em [`topicos-mqtt.md`](topicos-mqtt.md).
 
@@ -276,3 +370,17 @@ cadeia guarda só a root, não as folhas.
 A metadata de uma transação confirmada não muda, então o servidor a guarda em memória depois da primeira leitura. A
 verificação só lê a cadeia: precisa da chave da Blockfrost, mas não da carteira (`applications/backend/anchor/blockfrost.ts`,
 sem o Mesh SDK).
+
+## 7. Alertas pelo Telegram (T6.7)
+
+Funcionalidade extra (Nota 1 do enunciado). O serviço `notificador` (`applications/backend/notificador/`) é mais um
+assinante do broker, ao lado do `ingest`: lê `grupo3/alerta` e `grupo3/status`, valida com o mesmo contrato do ingest
+e manda uma mensagem pela Bot API do Telegram quando o silo entra ou sai do alerta ou quando a placa cai pelo LWT.
+
+```
+Broker ──grupo3/alerta, grupo3/status──► notificador ──HTTPS (Bot API)──► Telegram (celular do operador)
+```
+
+A decisão de alertar continua na placa (limiar com histerese, LED aceso mesmo sem rede); o notificador só repassa a
+mudança de estado. Ele não depende do banco nem do servidor do painel, então pode rodar em qualquer máquina com acesso
+ao broker e à internet.

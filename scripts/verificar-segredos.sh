@@ -36,7 +36,13 @@ relatar() { # nome, valor, grave(1/0)
   if [ "$((n + msgs))" -gt 0 ] && [ "$grave" = 1 ]; then falhou=1; fi
 }
 
-valor_define() { grep -E "#define $1" esp32-esp8266/include/config.h 2>/dev/null | sed -E 's/.*"(.*)".*/\1/'; }
+define_de() { grep -E "#define $1" "$2" 2>/dev/null | sed -E 's/.*"(.*)".*/\1/'; }
+# Valor igual ao do config.example.h (config.h copiado e ainda não preenchido) não é segredo.
+valor_define() {
+  local real
+  real=$(define_de "$1" esp32-esp8266/include/config.h)
+  [ "$real" = "$(define_de "$1" esp32-esp8266/include/config.example.h)" ] || echo "$real"
+}
 valor_env() { grep -E "^$1=" applications/backend/.env 2>/dev/null | cut -d= -f2- | tr -d '"\r'; }
 
 echo

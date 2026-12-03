@@ -14,7 +14,7 @@ checa os tipos.
 ## Como rodar
 
 ```sh
-cd backend
+cd applications/backend
 npm install
 cp .env.example .env      # opcional: sem .env valem os padrões (broker em localhost:1883)
 
@@ -32,9 +32,9 @@ npm test                  # testes do validador do contrato, da sequência, do b
 O `servidor` (`ingest/servidor.ts`) assina os cinco tópicos da placa (`grupo3/status`, `grupo3/telemetria`,
 `grupo3/silo/evento`, `grupo3/alerta` e `grupo3/ventilacao`) e valida cada payload contra o contrato
 (`ingest/contrato.ts`, campo a campo, conforme `docs/topicos-mqtt.md`). Payload fora do contrato (JSON inválido, campo
-faltando, tipo ou valor errado) é **rejeitado** e aparece no log com o motivo. As mensagens válidas dos quatro tópicos
-que o painel mostra são repassadas como `{ topico, payload }`, com o payload sem alteração; `grupo3/ventilacao` é
-validado, mas não vai ao painel (decisão 14 em `docs/decisoes-pendentes.md`). Se o broker cair, o servidor tenta
+faltando, tipo ou valor errado) é **rejeitado** e aparece no log com o motivo. As mensagens válidas dos cinco tópicos
+são repassadas ao painel como `{ topico, payload }`, com o payload sem alteração (`grupo3/ventilacao` voltou ao painel na
+T4.3, decisão 14 em `docs/decisoes-pendentes.md`). Se o broker cair, o servidor tenta
 reconectar a cada 3 s:
 
 | Rota | O que faz |
@@ -43,6 +43,7 @@ reconectar a cada 3 s:
 | `GET /api/mensagens?desde=&ate=&topicos=a,b` | Histórico por período (`ts` em segundos UTC; mensagem com `ts: null` usa a hora de chegada) |
 | `GET /api/saude` | Broker, conexão, linhas gravadas no SQLite, ocorrências de `seq` e painéis abertos |
 | `GET /api/lotes?limite=200` | Lotes do serviço anchor, do mais novo ao mais antigo, com o link da tx no explorer (T5.4) |
+| `POST /api/cmd/ventilacao` | Corpo `{ "valor": "LIGAR" \| "DESLIGAR" }`: publica em `grupo3/cmd` para a última placa vista e devolve `{ seq, device_id }`; a placa confirma em `grupo3/ventilacao` com esse `seq` no `cmd_seq`. O `seq` continua do maior `cmd_seq` gravado. 400 valor inválido · 409 nenhuma placa vista · 503 broker fora (T4.3) |
 | `GET /api/lotes/:id/verificacao` | Root recalculada do banco × root gravada × root on-chain do lote: `integro`, `adulterado`, `nao_ancorado` ou `indisponivel` (T5.4) |
 
 **Toda mensagem válida** (os cinco tópicos, inclusive `grupo3/ventilacao`) é gravada no SQLite, na tabela `leituras`:
@@ -65,7 +66,7 @@ falso e a mensagem retida que o broker reentrega vira duplicata. A primeira mens
 conhece não é comparada com nada (perder justamente ela não aparece como buraco).
 
 O WebSocket e o `/api/mensagens` leem do SQLite (T4.4), então o histórico do painel sobrevive a reiniciar o servidor.
-Só voltam os tópicos que o painel entende (`grupo3/ventilacao` fica de fora). O `grupo3/status` não tem `seq`, então
+Voltam os cinco tópicos da placa, com o último `grupo3/status`, `grupo3/alerta` e `grupo3/ventilacao` mesmo antigos. O `grupo3/status` não tem `seq`, então
 o status retido que o broker reentrega a cada vez que o servidor sobe é gravado de novo (uma linha a mais por
 reinício).
 
@@ -150,6 +151,28 @@ Se a porta 3000 estiver ocupada, rode o servidor em outra (`SERVIDOR_PORTA=3099`
 uma leitura **só na cópia** (a origem nunca é tocada; o script não sobrescreve arquivo existente). Depois, suba o
 servidor com `BANCO_CAMINHO=<copia.db>` e clique em "Verificar todos" na aba Integridade: só o lote daquela leitura sai
 adulterado. Roteiro completo em `docs/entregas/M5/T5.5-roteiro.md`.
+
+## Alertas pelo Telegram (T6.7)
+
+Bônus do enunciado ("alertas por apps de mensagens instantâneas"). `npm run notificador` assina `grupo3/alerta` e
+`grupo3/status` e manda uma mensagem pelo Telegram quando:
+
+- o silo entra em **ALERTA** (com os motivos e a leitura) ou volta ao **NORMAL**;
+- a placa cai (`offline` publicado pelo broker como LWT) ou volta a ficar `online`.
+
+Configuração (uma vez):
+
+1. No Telegram, fale com o **@BotFather**, mande `/newbot` e copie o token para `TELEGRAM_BOT_TOKEN` no `.env`.
+2. Mande qualquer mensagem ao bot (ou adicione-o ao grupo da equipe) e rode `npm run notificador -- --chats`. Copie a
+   linha `TELEGRAM_CHAT_ID=...` para o `.env`.
+3. `npm run notificador -- --teste` manda uma mensagem de teste e sai.
+
+Regras: os dois tópicos são retidos, então a mensagem retida que chega ao subir só registra o estado (o serviço não
+repete aviso a cada reinício); a exceção é um alerta já ATIVO, avisado uma vez ao subir. O mesmo estado repetido (a
+placa reinicia e publica o alerta de novo com `seq` 1) não gera aviso. Se o Telegram falhar, o erro vai para o log e o
+serviço continua. Sem dependência nova: usa o `fetch` do Node.
+
+Com o simulador, `a` (aquecer) dispara o alerta, `e` (esfriar) o normaliza e `q` derruba a placa (LWT).
 
 ## O simulador e a placa
 

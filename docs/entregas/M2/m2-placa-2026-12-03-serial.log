@@ -1,0 +1,349 @@
+# Monitor serial da placa (COM4, 115200) durante o teste de 10 min · 2026-12-03 (horário local)
+# NTC D34: falha (null) até ~11:54, depois leituras entre 15 e 18 °C com o DHT11 em 24 °C (fiação mexida durante o teste).
+11:52:47 [SENSOR] Falha no NTC do fundo: solto ou em curto.
+11:52:47 [SENSOR] seq=3 temperatura=24 C umidade=83% fundo=falha distancia=10.3 cm nivel=19%
+11:52:48 [MQTT] Conectado ao broker.
+11:52:48 [MQTT] Assinado: grupo3/cmd
+11:52:48 [MQTT] Publicado em grupo3/alerta: {"device_id":"esp32-grupo3-84f49529e748","ts":null,"seq":1,"alerta":"ATIVO","motivos":["UMIDADE"],"temperatura":24,"umidade":82}
+11:52:48 [MQTT] Publicado em grupo3/ventilacao: {"device_id":"esp32-grupo3-84f49529e748","ts":null,"seq":1,"ventilacao":"DESLIGADA","cmd_seq":null}
+11:52:48 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":null,"seq":1,"temperatura":null,"umidade":null,"temperatura_fundo":null,"distancia_cm":10.3,"nivel_pct":19}
+11:52:48 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":null,"seq":2,"temperatura":24,"umidade":82,"temperatura_fundo":null,"distancia_cm":10.3,"nivel_pct":19}
+11:52:48 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":null,"seq":3,"temperatura":24,"umidade":83,"temperatura_fundo":null,"distancia_cm":10.3,"nivel_pct":19}
+11:52:52 [SENSOR] Falha no NTC do fundo: solto ou em curto.
+11:52:52 [SENSOR] seq=4 temperatura=24 C umidade=83% fundo=falha distancia=10.3 cm nivel=19%
+11:52:53 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":null,"seq":4,"temperatura":24,"umidade":83,"temperatura_fundo":null,"distancia_cm":10.3,"nivel_pct":19}
+11:52:57 [SENSOR] Falha no NTC do fundo: solto ou em curto.
+11:52:57 [SENSOR] seq=5 temperatura=24 C umidade=83% fundo=falha distancia=10.3 cm nivel=19%
+11:52:58 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":null,"seq":5,"temperatura":24,"umidade":83,"temperatura_fundo":null,"distancia_cm":10.3,"nivel_pct":19}
+11:53:02 [SENSOR] Falha no NTC do fundo: solto ou em curto.
+11:53:02 [SENSOR] seq=6 temperatura=24 C umidade=83% fundo=falha distancia=10.3 cm nivel=19%
+11:53:03 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309582,"seq":6,"temperatura":24,"umidade":83,"temperatura_fundo":null,"distancia_cm":10.3,"nivel_pct":19}
+11:53:07 [SENSOR] Falha no NTC do fundo: solto ou em curto.
+11:53:07 [SENSOR] seq=7 temperatura=24 C umidade=83% fundo=falha distancia=10.3 cm nivel=19%
+11:53:08 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309587,"seq":7,"temperatura":24,"umidade":83,"temperatura_fundo":null,"distancia_cm":10.3,"nivel_pct":19}
+11:53:12 [SENSOR] Falha no NTC do fundo: solto ou em curto.
+11:53:12 [SENSOR] seq=8 temperatura=24 C umidade=83% fundo=falha distancia=10.3 cm nivel=19%
+11:53:13 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309592,"seq":8,"temperatura":24,"umidade":83,"temperatura_fundo":null,"distancia_cm":10.3,"nivel_pct":19}
+11:53:17 [SENSOR] Falha no DHT11: TIMEOUT
+11:53:17 [SENSOR] Falha no NTC do fundo: solto ou em curto.
+11:53:17 [SENSOR] seq=9 temperatura=falha umidade=falha fundo=falha distancia=10.3 cm nivel=19%
+11:53:18 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309597,"seq":9,"temperatura":null,"umidade":null,"temperatura_fundo":null,"distancia_cm":10.3,"nivel_pct":19}
+11:53:22 [SENSOR] Falha no NTC do fundo: solto ou em curto.
+11:53:22 [SENSOR] seq=10 temperatura=24 C umidade=84% fundo=falha distancia=10.3 cm nivel=19%
+11:53:23 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309602,"seq":10,"temperatura":24,"umidade":84,"temperatura_fundo":null,"distancia_cm":10.3,"nivel_pct":19}
+11:53:27 [SENSOR] Falha no NTC do fundo: solto ou em curto.
+11:53:27 [SENSOR] seq=11 temperatura=24 C umidade=84% fundo=falha distancia=10.3 cm nivel=19%
+11:53:28 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309607,"seq":11,"temperatura":24,"umidade":84,"temperatura_fundo":null,"distancia_cm":10.3,"nivel_pct":19}
+11:53:32 [SENSOR] Falha no NTC do fundo: solto ou em curto.
+11:53:32 [SENSOR] seq=12 temperatura=24 C umidade=85% fundo=falha distancia=10.3 cm nivel=19%
+11:53:33 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309612,"seq":12,"temperatura":24,"umidade":85,"temperatura_fundo":null,"distancia_cm":10.3,"nivel_pct":19}
+11:53:37 [SENSOR] Falha no DHT11: TIMEOUT
+11:53:37 [SENSOR] Falha no NTC do fundo: solto ou em curto.
+11:53:37 [SENSOR] seq=13 temperatura=falha umidade=falha fundo=falha distancia=11.3 cm nivel=8%
+11:53:38 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309617,"seq":13,"temperatura":null,"umidade":null,"temperatura_fundo":null,"distancia_cm":11.3,"nivel_pct":8}
+11:53:42 [SENSOR] Falha no NTC do fundo: solto ou em curto.
+11:53:42 [SENSOR] seq=14 temperatura=24 C umidade=84% fundo=falha distancia=11.7 cm nivel=3%
+11:53:43 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309622,"seq":14,"temperatura":24,"umidade":84,"temperatura_fundo":null,"distancia_cm":11.7,"nivel_pct":3}
+11:53:47 [SENSOR] Falha no DHT11: TIMEOUT
+11:53:47 [SENSOR] Falha no NTC do fundo: solto ou em curto.
+11:53:47 [SENSOR] seq=15 temperatura=falha umidade=falha fundo=falha distancia=11.3 cm nivel=8%
+11:53:48 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309627,"seq":15,"temperatura":null,"umidade":null,"temperatura_fundo":null,"distancia_cm":11.3,"nivel_pct":8}
+11:53:52 [SENSOR] Falha no NTC do fundo: solto ou em curto.
+11:53:52 [SENSOR] seq=16 temperatura=24 C umidade=89% fundo=falha distancia=11.3 cm nivel=8%
+11:53:53 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309632,"seq":16,"temperatura":24,"umidade":89,"temperatura_fundo":null,"distancia_cm":11.3,"nivel_pct":8}
+11:53:57 [SENSOR] Falha no DHT11: TIMEOUT
+11:53:57 [SENSOR] Falha no NTC do fundo: solto ou em curto.
+11:53:57 [SENSOR] seq=17 temperatura=falha umidade=falha fundo=falha distancia=11.7 cm nivel=3%
+11:53:58 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309637,"seq":17,"temperatura":null,"umidade":null,"temperatura_fundo":null,"distancia_cm":11.7,"nivel_pct":3}
+11:54:02 [SENSOR] Falha no DHT11: TIMEOUT
+11:54:02 [SENSOR] Falha no NTC do fundo: solto ou em curto.
+11:54:02 [SENSOR] seq=18 temperatura=falha umidade=falha fundo=falha distancia=11.0 cm nivel=11%
+11:54:03 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309642,"seq":18,"temperatura":null,"umidade":null,"temperatura_fundo":null,"distancia_cm":11,"nivel_pct":11}
+11:54:07 [SENSOR] Falha no DHT11: TIMEOUT
+11:54:07 [SENSOR] seq=19 temperatura=falha umidade=falha fundo=-28.4 C distancia=11.3 cm nivel=8%
+11:54:08 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309647,"seq":19,"temperatura":null,"umidade":null,"temperatura_fundo":-28.4,"distancia_cm":11.3,"nivel_pct":8}
+11:54:12 [SENSOR] Falha no DHT11: TIMEOUT
+11:54:12 [SENSOR] seq=20 temperatura=falha umidade=falha fundo=15.8 C distancia=11.3 cm nivel=8%
+11:54:13 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309652,"seq":20,"temperatura":null,"umidade":null,"temperatura_fundo":15.8,"distancia_cm":11.3,"nivel_pct":8}
+11:54:17 [SENSOR] Falha no DHT11: TIMEOUT
+11:54:17 [SENSOR] Falha no NTC do fundo: solto ou em curto.
+11:54:17 [SENSOR] seq=21 temperatura=falha umidade=falha fundo=falha distancia=11.7 cm nivel=3%
+11:54:18 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309657,"seq":21,"temperatura":null,"umidade":null,"temperatura_fundo":null,"distancia_cm":11.7,"nivel_pct":3}
+11:54:22 [SENSOR] Falha no DHT11: TIMEOUT
+11:54:22 [SENSOR] Falha no NTC do fundo: solto ou em curto.
+11:54:22 [SENSOR] seq=22 temperatura=falha umidade=falha fundo=falha distancia=11.3 cm nivel=8%
+11:54:23 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309662,"seq":22,"temperatura":null,"umidade":null,"temperatura_fundo":null,"distancia_cm":11.3,"nivel_pct":8}
+11:54:27 [SENSOR] Falha no DHT11: TIMEOUT
+11:54:27 [SENSOR] Falha no NTC do fundo: solto ou em curto.
+11:54:27 [SENSOR] seq=23 temperatura=falha umidade=falha fundo=falha distancia=11.3 cm nivel=8%
+11:54:28 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309667,"seq":23,"temperatura":null,"umidade":null,"temperatura_fundo":null,"distancia_cm":11.3,"nivel_pct":8}
+11:54:32 [SENSOR] Falha no DHT11: TIMEOUT
+11:54:32 [SENSOR] seq=24 temperatura=falha umidade=falha fundo=13.1 C distancia=11.3 cm nivel=8%
+11:54:33 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309672,"seq":24,"temperatura":null,"umidade":null,"temperatura_fundo":13.1,"distancia_cm":11.3,"nivel_pct":8}
+11:54:37 [SENSOR] Falha no DHT11: TIMEOUT
+11:54:37 [SENSOR] Falha no NTC do fundo: solto ou em curto.
+11:54:37 [SENSOR] seq=25 temperatura=falha umidade=falha fundo=falha distancia=11.0 cm nivel=11%
+11:54:38 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309677,"seq":25,"temperatura":null,"umidade":null,"temperatura_fundo":null,"distancia_cm":11,"nivel_pct":11}
+11:54:42 [SENSOR] Falha no DHT11: TIMEOUT
+11:54:42 [SENSOR] seq=26 temperatura=falha umidade=falha fundo=15.0 C distancia=11.3 cm nivel=8%
+11:54:43 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309682,"seq":26,"temperatura":null,"umidade":null,"temperatura_fundo":15,"distancia_cm":11.3,"nivel_pct":8}
+11:54:47 [SENSOR] Falha no DHT11: TIMEOUT
+11:54:47 [SENSOR] seq=27 temperatura=falha umidade=falha fundo=8.7 C distancia=11.3 cm nivel=8%
+11:54:48 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309687,"seq":27,"temperatura":null,"umidade":null,"temperatura_fundo":8.7,"distancia_cm":11.3,"nivel_pct":8}
+11:54:52 [SENSOR] Falha no DHT11: TIMEOUT
+11:54:52 [SENSOR] Falha no NTC do fundo: solto ou em curto.
+11:54:52 [SENSOR] seq=28 temperatura=falha umidade=falha fundo=falha distancia=11.7 cm nivel=3%
+11:54:53 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309692,"seq":28,"temperatura":null,"umidade":null,"temperatura_fundo":null,"distancia_cm":11.7,"nivel_pct":3}
+11:54:57 [SENSOR] Falha no DHT11: TIMEOUT
+11:54:57 [SENSOR] seq=29 temperatura=falha umidade=falha fundo=5.1 C distancia=11.3 cm nivel=8%
+11:54:58 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309697,"seq":29,"temperatura":null,"umidade":null,"temperatura_fundo":5.1,"distancia_cm":11.3,"nivel_pct":8}
+11:55:02 [SENSOR] Falha no DHT11: TIMEOUT
+11:55:02 [SENSOR] seq=30 temperatura=falha umidade=falha fundo=13.3 C distancia=11.0 cm nivel=11%
+11:55:03 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309702,"seq":30,"temperatura":null,"umidade":null,"temperatura_fundo":13.3,"distancia_cm":11,"nivel_pct":11}
+11:55:07 [SENSOR] Falha no DHT11: TIMEOUT
+11:55:07 [SENSOR] seq=31 temperatura=falha umidade=falha fundo=17.6 C distancia=11.3 cm nivel=8%
+11:55:08 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309707,"seq":31,"temperatura":null,"umidade":null,"temperatura_fundo":17.6,"distancia_cm":11.3,"nivel_pct":8}
+11:55:12 [SENSOR] Falha no DHT11: TIMEOUT
+11:55:12 [SENSOR] seq=32 temperatura=falha umidade=falha fundo=15.2 C distancia=11.3 cm nivel=8%
+11:55:13 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309712,"seq":32,"temperatura":null,"umidade":null,"temperatura_fundo":15.2,"distancia_cm":11.3,"nivel_pct":8}
+11:55:17 [SENSOR] Falha no DHT11: TIMEOUT
+11:55:17 [SENSOR] seq=33 temperatura=falha umidade=falha fundo=15.9 C distancia=11.3 cm nivel=8%
+11:55:18 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309717,"seq":33,"temperatura":null,"umidade":null,"temperatura_fundo":15.9,"distancia_cm":11.3,"nivel_pct":8}
+11:55:22 [SENSOR] Falha no DHT11: TIMEOUT
+11:55:22 [SENSOR] seq=34 temperatura=falha umidade=falha fundo=-5.2 C distancia=11.0 cm nivel=11%
+11:55:23 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309722,"seq":34,"temperatura":null,"umidade":null,"temperatura_fundo":-5.2,"distancia_cm":11,"nivel_pct":11}
+11:55:27 [SENSOR] Falha no DHT11: TIMEOUT
+11:55:27 [SENSOR] seq=35 temperatura=falha umidade=falha fundo=9.2 C distancia=11.7 cm nivel=3%
+11:55:28 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309727,"seq":35,"temperatura":null,"umidade":null,"temperatura_fundo":9.2,"distancia_cm":11.7,"nivel_pct":3}
+11:55:32 [SENSOR] Falha no DHT11: TIMEOUT
+11:55:32 [SENSOR] seq=36 temperatura=falha umidade=falha fundo=17.2 C distancia=10.3 cm nivel=19%
+11:55:33 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309732,"seq":36,"temperatura":null,"umidade":null,"temperatura_fundo":17.2,"distancia_cm":10.3,"nivel_pct":19}
+11:55:37 [SENSOR] Falha no DHT11: TIMEOUT
+11:55:37 [SENSOR] Falha no NTC do fundo: solto ou em curto.
+11:55:37 [SENSOR] seq=37 temperatura=falha umidade=falha fundo=falha distancia=11.7 cm nivel=3%
+11:55:38 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309737,"seq":37,"temperatura":null,"umidade":null,"temperatura_fundo":null,"distancia_cm":11.7,"nivel_pct":3}
+11:55:42 [SENSOR] Falha no DHT11: TIMEOUT
+11:55:42 [SENSOR] seq=38 temperatura=falha umidade=falha fundo=20.0 C distancia=11.3 cm nivel=8%
+11:55:43 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309742,"seq":38,"temperatura":null,"umidade":null,"temperatura_fundo":20,"distancia_cm":11.3,"nivel_pct":8}
+11:55:47 [SENSOR] Falha no DHT11: TIMEOUT
+11:55:47 [SENSOR] seq=39 temperatura=falha umidade=falha fundo=-26.4 C distancia=11.3 cm nivel=8%
+11:55:47 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309747,"seq":39,"temperatura":null,"umidade":null,"temperatura_fundo":-26.4,"distancia_cm":11.3,"nivel_pct":8}
+11:55:52 [SENSOR] Falha no DHT11: TIMEOUT
+11:55:52 [SENSOR] Falha no NTC do fundo: solto ou em curto.
+11:55:52 [SENSOR] seq=40 temperatura=falha umidade=falha fundo=falha distancia=11.7 cm nivel=3%
+11:55:53 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309752,"seq":40,"temperatura":null,"umidade":null,"temperatura_fundo":null,"distancia_cm":11.7,"nivel_pct":3}
+11:55:57 [SENSOR] Falha no DHT11: TIMEOUT
+11:55:57 [SENSOR] Falha no NTC do fundo: solto ou em curto.
+11:55:57 [SENSOR] seq=41 temperatura=falha umidade=falha fundo=falha distancia=10.3 cm nivel=19%
+11:55:58 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309757,"seq":41,"temperatura":null,"umidade":null,"temperatura_fundo":null,"distancia_cm":10.3,"nivel_pct":19}
+11:56:02 [SENSOR] Falha no DHT11: TIMEOUT
+11:56:02 [SENSOR] Falha no NTC do fundo: solto ou em curto.
+11:56:02 [SENSOR] seq=42 temperatura=falha umidade=falha fundo=falha distancia=12.7 cm nivel=0%
+11:56:03 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309762,"seq":42,"temperatura":null,"umidade":null,"temperatura_fundo":null,"distancia_cm":12.7,"nivel_pct":0}
+11:56:07 [SENSOR] Falha no NTC do fundo: solto ou em curto.
+11:56:07 [SENSOR] seq=43 temperatura=24 C umidade=95% fundo=falha distancia=10.3 cm nivel=19%
+11:56:08 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309767,"seq":43,"temperatura":24,"umidade":95,"temperatura_fundo":null,"distancia_cm":10.3,"nivel_pct":19}
+11:56:12 [SENSOR] Falha no NTC do fundo: solto ou em curto.
+11:56:12 [SENSOR] seq=44 temperatura=24 C umidade=95% fundo=falha distancia=11.7 cm nivel=3%
+11:56:13 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309772,"seq":44,"temperatura":24,"umidade":95,"temperatura_fundo":null,"distancia_cm":11.7,"nivel_pct":3}
+11:56:17 [SENSOR] Falha no NTC do fundo: solto ou em curto.
+11:56:17 [SENSOR] seq=45 temperatura=24 C umidade=95% fundo=falha distancia=11.0 cm nivel=11%
+11:56:18 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309777,"seq":45,"temperatura":24,"umidade":95,"temperatura_fundo":null,"distancia_cm":11,"nivel_pct":11}
+11:56:22 [SENSOR] seq=46 temperatura=24 C umidade=95% fundo=10.0 C distancia=11.3 cm nivel=8%
+11:56:23 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309782,"seq":46,"temperatura":24,"umidade":95,"temperatura_fundo":10,"distancia_cm":11.3,"nivel_pct":8}
+11:56:27 [SENSOR] seq=47 temperatura=24 C umidade=95% fundo=18.0 C distancia=11.0 cm nivel=11%
+11:56:28 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309787,"seq":47,"temperatura":24,"umidade":95,"temperatura_fundo":18,"distancia_cm":11,"nivel_pct":11}
+11:56:32 [SENSOR] seq=48 temperatura=24 C umidade=95% fundo=16.9 C distancia=10.3 cm nivel=19%
+11:56:33 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309792,"seq":48,"temperatura":24,"umidade":95,"temperatura_fundo":16.9,"distancia_cm":10.3,"nivel_pct":19}
+11:56:37 [SENSOR] seq=49 temperatura=24 C umidade=95% fundo=17.2 C distancia=10.3 cm nivel=19%
+11:56:38 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309797,"seq":49,"temperatura":24,"umidade":95,"temperatura_fundo":17.2,"distancia_cm":10.3,"nivel_pct":19}
+11:56:42 [SENSOR] seq=50 temperatura=24 C umidade=95% fundo=16.2 C distancia=10.3 cm nivel=19%
+11:56:43 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309802,"seq":50,"temperatura":24,"umidade":95,"temperatura_fundo":16.2,"distancia_cm":10.3,"nivel_pct":19}
+11:56:47 [SENSOR] seq=51 temperatura=24 C umidade=94% fundo=16.5 C distancia=10.3 cm nivel=19%
+11:56:48 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309807,"seq":51,"temperatura":24,"umidade":94,"temperatura_fundo":16.5,"distancia_cm":10.3,"nivel_pct":19}
+11:56:52 [SENSOR] seq=52 temperatura=24 C umidade=93% fundo=17.2 C distancia=10.3 cm nivel=19%
+11:56:53 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309812,"seq":52,"temperatura":24,"umidade":93,"temperatura_fundo":17.2,"distancia_cm":10.3,"nivel_pct":19}
+11:56:57 [SENSOR] seq=53 temperatura=24 C umidade=93% fundo=17.6 C distancia=10.3 cm nivel=19%
+11:56:58 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309817,"seq":53,"temperatura":24,"umidade":93,"temperatura_fundo":17.6,"distancia_cm":10.3,"nivel_pct":19}
+11:57:02 [SENSOR] seq=54 temperatura=24 C umidade=92% fundo=17.3 C distancia=10.3 cm nivel=19%
+11:57:03 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309822,"seq":54,"temperatura":24,"umidade":92,"temperatura_fundo":17.3,"distancia_cm":10.3,"nivel_pct":19}
+11:57:07 [SENSOR] seq=55 temperatura=24 C umidade=92% fundo=18.1 C distancia=10.3 cm nivel=19%
+11:57:08 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309827,"seq":55,"temperatura":24,"umidade":92,"temperatura_fundo":18.1,"distancia_cm":10.3,"nivel_pct":19}
+11:57:12 [SENSOR] seq=56 temperatura=24 C umidade=91% fundo=16.3 C distancia=11.0 cm nivel=11%
+11:57:13 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309832,"seq":56,"temperatura":24,"umidade":91,"temperatura_fundo":16.3,"distancia_cm":11,"nivel_pct":11}
+11:57:17 [SENSOR] seq=57 temperatura=24 C umidade=90% fundo=16.2 C distancia=11.3 cm nivel=8%
+11:57:18 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309837,"seq":57,"temperatura":24,"umidade":90,"temperatura_fundo":16.2,"distancia_cm":11.3,"nivel_pct":8}
+11:57:22 [SENSOR] seq=58 temperatura=24 C umidade=90% fundo=17.1 C distancia=11.0 cm nivel=11%
+11:57:23 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309842,"seq":58,"temperatura":24,"umidade":90,"temperatura_fundo":17.1,"distancia_cm":11,"nivel_pct":11}
+11:57:27 [SENSOR] seq=59 temperatura=24 C umidade=89% fundo=17.2 C distancia=11.3 cm nivel=8%
+11:57:28 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309847,"seq":59,"temperatura":24,"umidade":89,"temperatura_fundo":17.2,"distancia_cm":11.3,"nivel_pct":8}
+11:57:32 [SENSOR] Falha no DHT11: TIMEOUT
+11:57:32 [SENSOR] seq=60 temperatura=falha umidade=falha fundo=15.7 C distancia=10.3 cm nivel=19%
+11:57:33 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309852,"seq":60,"temperatura":null,"umidade":null,"temperatura_fundo":15.7,"distancia_cm":10.3,"nivel_pct":19}
+11:57:37 [SENSOR] Falha no DHT11: TIMEOUT
+11:57:37 [SENSOR] seq=61 temperatura=falha umidade=falha fundo=2.8 C distancia=10.3 cm nivel=19%
+11:57:38 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309857,"seq":61,"temperatura":null,"umidade":null,"temperatura_fundo":2.8,"distancia_cm":10.3,"nivel_pct":19}
+11:57:42 [SENSOR] Falha no DHT11: TIMEOUT
+11:57:42 [SENSOR] Falha no NTC do fundo: solto ou em curto.
+11:57:42 [SENSOR] seq=62 temperatura=falha umidade=falha fundo=falha distancia=10.3 cm nivel=19%
+11:57:43 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309862,"seq":62,"temperatura":null,"umidade":null,"temperatura_fundo":null,"distancia_cm":10.3,"nivel_pct":19}
+11:57:47 [SENSOR] seq=63 temperatura=24 C umidade=88% fundo=20.0 C distancia=10.3 cm nivel=19%
+11:57:48 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309867,"seq":63,"temperatura":24,"umidade":88,"temperatura_fundo":20,"distancia_cm":10.3,"nivel_pct":19}
+11:57:52 [SENSOR] seq=64 temperatura=24 C umidade=90% fundo=19.1 C distancia=12.0 cm nivel=0%
+11:57:53 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309872,"seq":64,"temperatura":24,"umidade":90,"temperatura_fundo":19.1,"distancia_cm":12,"nivel_pct":0}
+11:57:57 [SENSOR] seq=65 temperatura=24 C umidade=89% fundo=15.2 C distancia=14.4 cm nivel=0%
+11:57:58 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309877,"seq":65,"temperatura":24,"umidade":89,"temperatura_fundo":15.2,"distancia_cm":14.4,"nivel_pct":0}
+11:58:02 [SENSOR] seq=66 temperatura=24 C umidade=90% fundo=19.0 C distancia=11.0 cm nivel=11%
+11:58:03 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309882,"seq":66,"temperatura":24,"umidade":90,"temperatura_fundo":19,"distancia_cm":11,"nivel_pct":11}
+11:58:07 [SENSOR] seq=67 temperatura=24 C umidade=90% fundo=18.6 C distancia=10.3 cm nivel=19%
+11:58:08 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309887,"seq":67,"temperatura":24,"umidade":90,"temperatura_fundo":18.6,"distancia_cm":10.3,"nivel_pct":19}
+11:58:12 [SENSOR] seq=68 temperatura=24 C umidade=89% fundo=19.3 C distancia=11.3 cm nivel=8%
+11:58:13 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309892,"seq":68,"temperatura":24,"umidade":89,"temperatura_fundo":19.3,"distancia_cm":11.3,"nivel_pct":8}
+11:58:17 [SENSOR] seq=69 temperatura=24 C umidade=89% fundo=19.5 C distancia=10.3 cm nivel=19%
+11:58:18 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309897,"seq":69,"temperatura":24,"umidade":89,"temperatura_fundo":19.5,"distancia_cm":10.3,"nivel_pct":19}
+11:58:22 [SENSOR] seq=70 temperatura=24 C umidade=89% fundo=19.2 C distancia=11.0 cm nivel=11%
+11:58:23 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309902,"seq":70,"temperatura":24,"umidade":89,"temperatura_fundo":19.2,"distancia_cm":11,"nivel_pct":11}
+11:58:27 [SENSOR] Falha no DHT11: TIMEOUT
+11:58:27 [SENSOR] seq=71 temperatura=falha umidade=falha fundo=18.1 C distancia=10.7 cm nivel=14%
+11:58:28 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309907,"seq":71,"temperatura":null,"umidade":null,"temperatura_fundo":18.1,"distancia_cm":10.7,"nivel_pct":14}
+11:58:32 [SENSOR] Falha no DHT11: TIMEOUT
+11:58:32 [SENSOR] seq=72 temperatura=falha umidade=falha fundo=18.7 C distancia=11.2 cm nivel=9%
+11:58:33 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309912,"seq":72,"temperatura":null,"umidade":null,"temperatura_fundo":18.7,"distancia_cm":11.2,"nivel_pct":9}
+11:58:37 [SENSOR] Falha no DHT11: TIMEOUT
+11:58:37 [SENSOR] seq=73 temperatura=falha umidade=falha fundo=19.0 C distancia=11.2 cm nivel=9%
+11:58:38 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309917,"seq":73,"temperatura":null,"umidade":null,"temperatura_fundo":19,"distancia_cm":11.2,"nivel_pct":9}
+11:58:42 [SENSOR] seq=74 temperatura=24 C umidade=89% fundo=19.6 C distancia=10.8 cm nivel=13%
+11:58:43 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309922,"seq":74,"temperatura":24,"umidade":89,"temperatura_fundo":19.6,"distancia_cm":10.8,"nivel_pct":13}
+11:58:47 [SENSOR] seq=75 temperatura=24 C umidade=87% fundo=19.9 C distancia=11.2 cm nivel=9%
+11:58:48 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309927,"seq":75,"temperatura":24,"umidade":87,"temperatura_fundo":19.9,"distancia_cm":11.2,"nivel_pct":9}
+11:58:52 [SENSOR] seq=76 temperatura=24 C umidade=88% fundo=20.1 C distancia=10.6 cm nivel=16%
+11:58:53 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309932,"seq":76,"temperatura":24,"umidade":88,"temperatura_fundo":20.1,"distancia_cm":10.6,"nivel_pct":16}
+11:58:57 [SENSOR] seq=77 temperatura=24 C umidade=87% fundo=16.9 C distancia=10.6 cm nivel=16%
+11:58:58 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309937,"seq":77,"temperatura":24,"umidade":87,"temperatura_fundo":16.9,"distancia_cm":10.6,"nivel_pct":16}
+11:59:02 [SENSOR] seq=78 temperatura=24 C umidade=87% fundo=17.3 C distancia=11.6 cm nivel=4%
+11:59:03 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309942,"seq":78,"temperatura":24,"umidade":87,"temperatura_fundo":17.3,"distancia_cm":11.6,"nivel_pct":4}
+11:59:07 [SENSOR] seq=79 temperatura=24 C umidade=87% fundo=17.1 C distancia=11.2 cm nivel=9%
+11:59:08 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309947,"seq":79,"temperatura":24,"umidade":87,"temperatura_fundo":17.1,"distancia_cm":11.2,"nivel_pct":9}
+11:59:12 [SENSOR] seq=80 temperatura=24 C umidade=86% fundo=17.1 C distancia=11.4 cm nivel=7%
+11:59:13 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309952,"seq":80,"temperatura":24,"umidade":86,"temperatura_fundo":17.1,"distancia_cm":11.4,"nivel_pct":7}
+11:59:17 [SENSOR] seq=81 temperatura=24 C umidade=86% fundo=17.0 C distancia=11.8 cm nivel=2%
+11:59:18 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309957,"seq":81,"temperatura":24,"umidade":86,"temperatura_fundo":17,"distancia_cm":11.8,"nivel_pct":2}
+11:59:22 [SENSOR] seq=82 temperatura=24 C umidade=86% fundo=16.9 C distancia=11.1 cm nivel=10%
+11:59:23 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309962,"seq":82,"temperatura":24,"umidade":86,"temperatura_fundo":16.9,"distancia_cm":11.1,"nivel_pct":10}
+11:59:27 [SENSOR] seq=83 temperatura=24 C umidade=86% fundo=16.8 C distancia=11.5 cm nivel=6%
+11:59:28 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309967,"seq":83,"temperatura":24,"umidade":86,"temperatura_fundo":16.8,"distancia_cm":11.5,"nivel_pct":6}
+11:59:32 [SENSOR] seq=84 temperatura=24 C umidade=85% fundo=16.5 C distancia=11.4 cm nivel=7%
+11:59:33 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309972,"seq":84,"temperatura":24,"umidade":85,"temperatura_fundo":16.5,"distancia_cm":11.4,"nivel_pct":7}
+11:59:37 [SENSOR] seq=85 temperatura=24 C umidade=85% fundo=16.5 C distancia=11.0 cm nivel=11%
+11:59:38 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309977,"seq":85,"temperatura":24,"umidade":85,"temperatura_fundo":16.5,"distancia_cm":11,"nivel_pct":11}
+11:59:42 [SENSOR] seq=86 temperatura=24 C umidade=85% fundo=16.5 C distancia=10.9 cm nivel=12%
+11:59:43 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309982,"seq":86,"temperatura":24,"umidade":85,"temperatura_fundo":16.5,"distancia_cm":10.9,"nivel_pct":12}
+11:59:47 [SENSOR] seq=87 temperatura=24 C umidade=85% fundo=16.3 C distancia=11.7 cm nivel=3%
+11:59:48 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309987,"seq":87,"temperatura":24,"umidade":85,"temperatura_fundo":16.3,"distancia_cm":11.7,"nivel_pct":3}
+11:59:52 [SENSOR] seq=88 temperatura=24 C umidade=85% fundo=16.2 C distancia=10.8 cm nivel=13%
+11:59:53 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309992,"seq":88,"temperatura":24,"umidade":85,"temperatura_fundo":16.2,"distancia_cm":10.8,"nivel_pct":13}
+11:59:57 [SENSOR] seq=89 temperatura=24 C umidade=84% fundo=16.1 C distancia=11.6 cm nivel=4%
+11:59:58 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796309997,"seq":89,"temperatura":24,"umidade":84,"temperatura_fundo":16.1,"distancia_cm":11.6,"nivel_pct":4}
+12:00:02 [SENSOR] seq=90 temperatura=24 C umidade=84% fundo=16.0 C distancia=10.6 cm nivel=16%
+12:00:03 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796310002,"seq":90,"temperatura":24,"umidade":84,"temperatura_fundo":16,"distancia_cm":10.6,"nivel_pct":16}
+12:00:07 [SENSOR] seq=91 temperatura=24 C umidade=84% fundo=16.3 C distancia=10.9 cm nivel=12%
+12:00:08 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796310007,"seq":91,"temperatura":24,"umidade":84,"temperatura_fundo":16.3,"distancia_cm":10.9,"nivel_pct":12}
+12:00:12 [SENSOR] seq=92 temperatura=24 C umidade=84% fundo=16.2 C distancia=10.9 cm nivel=12%
+12:00:13 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796310012,"seq":92,"temperatura":24,"umidade":84,"temperatura_fundo":16.2,"distancia_cm":10.9,"nivel_pct":12}
+12:00:17 [SENSOR] seq=93 temperatura=24 C umidade=84% fundo=16.2 C distancia=11.8 cm nivel=2%
+12:00:18 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796310017,"seq":93,"temperatura":24,"umidade":84,"temperatura_fundo":16.2,"distancia_cm":11.8,"nivel_pct":2}
+12:00:22 [SENSOR] seq=94 temperatura=24 C umidade=84% fundo=16.0 C distancia=11.8 cm nivel=2%
+12:00:23 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796310022,"seq":94,"temperatura":24,"umidade":84,"temperatura_fundo":16,"distancia_cm":11.8,"nivel_pct":2}
+12:00:27 [SENSOR] seq=95 temperatura=24 C umidade=84% fundo=15.8 C distancia=11.8 cm nivel=2%
+12:00:28 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796310027,"seq":95,"temperatura":24,"umidade":84,"temperatura_fundo":15.8,"distancia_cm":11.8,"nivel_pct":2}
+12:00:32 [SENSOR] seq=96 temperatura=24 C umidade=84% fundo=15.6 C distancia=11.4 cm nivel=7%
+12:00:33 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796310032,"seq":96,"temperatura":24,"umidade":84,"temperatura_fundo":15.6,"distancia_cm":11.4,"nivel_pct":7}
+12:00:37 [SENSOR] seq=97 temperatura=24 C umidade=84% fundo=14.7 C distancia=11.4 cm nivel=7%
+12:00:38 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796310037,"seq":97,"temperatura":24,"umidade":84,"temperatura_fundo":14.7,"distancia_cm":11.4,"nivel_pct":7}
+12:00:42 [SENSOR] seq=98 temperatura=24 C umidade=84% fundo=14.1 C distancia=11.4 cm nivel=7%
+12:00:43 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796310042,"seq":98,"temperatura":24,"umidade":84,"temperatura_fundo":14.1,"distancia_cm":11.4,"nivel_pct":7}
+12:00:47 [SENSOR] seq=99 temperatura=24 C umidade=84% fundo=19.7 C distancia=11.0 cm nivel=11%
+12:00:48 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796310047,"seq":99,"temperatura":24,"umidade":84,"temperatura_fundo":19.7,"distancia_cm":11,"nivel_pct":11}
+12:00:52 [SENSOR] Falha no DHT11: TIMEOUT
+12:00:52 [SENSOR] seq=100 temperatura=falha umidade=falha fundo=14.9 C distancia=10.3 cm nivel=19%
+12:00:52 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796310052,"seq":100,"temperatura":null,"umidade":null,"temperatura_fundo":14.9,"distancia_cm":10.3,"nivel_pct":19}
+12:00:57 [SENSOR] Falha no DHT11: TIMEOUT
+12:00:57 [SENSOR] seq=101 temperatura=falha umidade=falha fundo=21.5 C distancia=10.6 cm nivel=16%
+12:00:58 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796310057,"seq":101,"temperatura":null,"umidade":null,"temperatura_fundo":21.5,"distancia_cm":10.6,"nivel_pct":16}
+12:01:02 [SENSOR] seq=102 temperatura=24 C umidade=81% fundo=14.2 C distancia=17.8 cm nivel=0%
+12:01:03 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796310062,"seq":102,"temperatura":24,"umidade":81,"temperatura_fundo":14.2,"distancia_cm":17.8,"nivel_pct":0}
+12:01:07 [SENSOR] seq=103 temperatura=24 C umidade=87% fundo=14.9 C distancia=17.1 cm nivel=0%
+12:01:08 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796310067,"seq":103,"temperatura":24,"umidade":87,"temperatura_fundo":14.9,"distancia_cm":17.1,"nivel_pct":0}
+12:01:12 [SENSOR] seq=104 temperatura=24 C umidade=86% fundo=15.3 C distancia=2.7 cm nivel=100%
+12:01:13 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796310072,"seq":104,"temperatura":24,"umidade":86,"temperatura_fundo":15.3,"distancia_cm":2.7,"nivel_pct":100}
+12:01:17 [SENSOR] seq=105 temperatura=24 C umidade=84% fundo=18.1 C distancia=18.8 cm nivel=0%
+12:01:18 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796310077,"seq":105,"temperatura":24,"umidade":84,"temperatura_fundo":18.1,"distancia_cm":18.8,"nivel_pct":0}
+12:01:22 [SENSOR] seq=106 temperatura=24 C umidade=89% fundo=18.3 C distancia=24.7 cm nivel=0%
+12:01:23 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796310082,"seq":106,"temperatura":24,"umidade":89,"temperatura_fundo":18.3,"distancia_cm":24.7,"nivel_pct":0}
+12:01:27 [SENSOR] Falha no DHT11: TIMEOUT
+12:01:27 [SENSOR] seq=107 temperatura=falha umidade=falha fundo=17.4 C distancia=11.3 cm nivel=8%
+12:01:28 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796310087,"seq":107,"temperatura":null,"umidade":null,"temperatura_fundo":17.4,"distancia_cm":11.3,"nivel_pct":8}
+12:01:32 [SENSOR] seq=108 temperatura=24 C umidade=89% fundo=18.3 C distancia=11.3 cm nivel=8%
+12:01:33 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796310092,"seq":108,"temperatura":24,"umidade":89,"temperatura_fundo":18.3,"distancia_cm":11.3,"nivel_pct":8}
+12:01:37 [SENSOR] seq=109 temperatura=24 C umidade=88% fundo=17.9 C distancia=11.3 cm nivel=8%
+12:01:38 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796310097,"seq":109,"temperatura":24,"umidade":88,"temperatura_fundo":17.9,"distancia_cm":11.3,"nivel_pct":8}
+12:01:42 [SENSOR] seq=110 temperatura=24 C umidade=88% fundo=17.4 C distancia=11.3 cm nivel=8%
+12:01:43 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796310102,"seq":110,"temperatura":24,"umidade":88,"temperatura_fundo":17.4,"distancia_cm":11.3,"nivel_pct":8}
+12:01:43 [BOTAO] ENTRADA pressionado: evento enviado para a fila.
+12:01:43 [MQTT] Publicado em grupo3/silo/evento: {"device_id":"esp32-grupo3-84f49529e748","ts":1796310103,"seq":1,"evento":"ENTRADA","entradas":1,"saidas":0,"saldo":1}
+12:01:45 [BOTAO] SAIDA pressionado: evento enviado para a fila.
+12:01:45 [MQTT] Publicado em grupo3/silo/evento: {"device_id":"esp32-grupo3-84f49529e748","ts":1796310105,"seq":2,"evento":"SAIDA","entradas":1,"saidas":1,"saldo":0}
+12:01:47 [SENSOR] seq=111 temperatura=24 C umidade=87% fundo=18.7 C distancia=11.3 cm nivel=8%
+12:01:48 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796310107,"seq":111,"temperatura":24,"umidade":87,"temperatura_fundo":18.7,"distancia_cm":11.3,"nivel_pct":8}
+12:01:52 [SENSOR] seq=112 temperatura=24 C umidade=87% fundo=17.6 C distancia=11.3 cm nivel=8%
+12:01:53 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796310112,"seq":112,"temperatura":24,"umidade":87,"temperatura_fundo":17.6,"distancia_cm":11.3,"nivel_pct":8}
+12:01:57 [SENSOR] seq=113 temperatura=24 C umidade=86% fundo=16.8 C distancia=11.3 cm nivel=8%
+12:01:58 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796310117,"seq":113,"temperatura":24,"umidade":86,"temperatura_fundo":16.8,"distancia_cm":11.3,"nivel_pct":8}
+12:02:02 [SENSOR] Falha no DHT11: TIMEOUT
+12:02:02 [BOTAO] ENTRADA pressionado: evento enviado para a fila.
+12:02:02 [MQTT] Publicado em grupo3/silo/evento: {"device_id":"esp32-grupo3-84f49529e748","ts":1796310122,"seq":3,"evento":"ENTRADA","entradas":2,"saidas":1,"saldo":1}
+12:02:02 [SENSOR] seq=114 temperatura=falha umidade=falha fundo=5.7 C distancia=11.0 cm nivel=11%
+12:02:03 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796310122,"seq":114,"temperatura":null,"umidade":null,"temperatura_fundo":5.7,"distancia_cm":11,"nivel_pct":11}
+12:02:05 [BOTAO] SAIDA pressionado: evento enviado para a fila.
+12:02:05 [MQTT] Publicado em grupo3/silo/evento: {"device_id":"esp32-grupo3-84f49529e748","ts":1796310124,"seq":4,"evento":"SAIDA","entradas":2,"saidas":2,"saldo":0}
+12:02:07 [SENSOR] seq=115 temperatura=24 C umidade=92% fundo=17.2 C distancia=11.3 cm nivel=8%
+12:02:08 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796310127,"seq":115,"temperatura":24,"umidade":92,"temperatura_fundo":17.2,"distancia_cm":11.3,"nivel_pct":8}
+12:02:12 [SENSOR] seq=116 temperatura=24 C umidade=85% fundo=17.7 C distancia=11.3 cm nivel=8%
+12:02:13 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796310132,"seq":116,"temperatura":24,"umidade":85,"temperatura_fundo":17.7,"distancia_cm":11.3,"nivel_pct":8}
+12:02:17 [SENSOR] seq=117 temperatura=24 C umidade=85% fundo=17.1 C distancia=10.3 cm nivel=19%
+12:02:18 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796310137,"seq":117,"temperatura":24,"umidade":85,"temperatura_fundo":17.1,"distancia_cm":10.3,"nivel_pct":19}
+12:02:22 [SENSOR] seq=118 temperatura=24 C umidade=85% fundo=16.8 C distancia=10.3 cm nivel=19%
+12:02:23 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796310142,"seq":118,"temperatura":24,"umidade":85,"temperatura_fundo":16.8,"distancia_cm":10.3,"nivel_pct":19}
+12:02:27 [SENSOR] seq=119 temperatura=24 C umidade=85% fundo=15.9 C distancia=10.3 cm nivel=19%
+12:02:28 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796310147,"seq":119,"temperatura":24,"umidade":85,"temperatura_fundo":15.9,"distancia_cm":10.3,"nivel_pct":19}
+12:02:32 [SENSOR] seq=120 temperatura=24 C umidade=85% fundo=16.3 C distancia=10.3 cm nivel=19%
+12:02:33 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796310152,"seq":120,"temperatura":24,"umidade":85,"temperatura_fundo":16.3,"distancia_cm":10.3,"nivel_pct":19}
+12:02:37 [SENSOR] seq=121 temperatura=24 C umidade=86% fundo=16.8 C distancia=10.3 cm nivel=19%
+12:02:38 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796310157,"seq":121,"temperatura":24,"umidade":86,"temperatura_fundo":16.8,"distancia_cm":10.3,"nivel_pct":19}
+12:02:42 [SENSOR] seq=122 temperatura=24 C umidade=85% fundo=16.3 C distancia=10.3 cm nivel=19%
+12:02:43 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796310162,"seq":122,"temperatura":24,"umidade":85,"temperatura_fundo":16.3,"distancia_cm":10.3,"nivel_pct":19}
+12:02:47 [SENSOR] seq=123 temperatura=24 C umidade=85% fundo=17.0 C distancia=10.3 cm nivel=19%
+12:02:48 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796310167,"seq":123,"temperatura":24,"umidade":85,"temperatura_fundo":17,"distancia_cm":10.3,"nivel_pct":19}
+12:02:52 [SENSOR] seq=124 temperatura=24 C umidade=85% fundo=17.1 C distancia=10.3 cm nivel=19%
+12:02:53 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796310172,"seq":124,"temperatura":24,"umidade":85,"temperatura_fundo":17.1,"distancia_cm":10.3,"nivel_pct":19}
+12:02:57 [SENSOR] seq=125 temperatura=24 C umidade=85% fundo=16.6 C distancia=10.3 cm nivel=19%
+12:02:58 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796310177,"seq":125,"temperatura":24,"umidade":85,"temperatura_fundo":16.6,"distancia_cm":10.3,"nivel_pct":19}
+12:03:02 [SENSOR] seq=126 temperatura=24 C umidade=85% fundo=16.1 C distancia=10.3 cm nivel=19%
+12:03:03 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796310182,"seq":126,"temperatura":24,"umidade":85,"temperatura_fundo":16.1,"distancia_cm":10.3,"nivel_pct":19}
+12:03:07 [SENSOR] seq=127 temperatura=24 C umidade=85% fundo=16.4 C distancia=10.3 cm nivel=19%
+12:03:08 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796310187,"seq":127,"temperatura":24,"umidade":85,"temperatura_fundo":16.4,"distancia_cm":10.3,"nivel_pct":19}
+12:03:12 [SENSOR] seq=128 temperatura=24 C umidade=85% fundo=16.9 C distancia=10.3 cm nivel=19%
+12:03:13 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796310192,"seq":128,"temperatura":24,"umidade":85,"temperatura_fundo":16.9,"distancia_cm":10.3,"nivel_pct":19}
+12:03:17 [SENSOR] seq=129 temperatura=24 C umidade=85% fundo=16.6 C distancia=10.3 cm nivel=19%
+12:03:18 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796310197,"seq":129,"temperatura":24,"umidade":85,"temperatura_fundo":16.6,"distancia_cm":10.3,"nivel_pct":19}
+12:03:22 [SENSOR] seq=130 temperatura=24 C umidade=85% fundo=17.1 C distancia=10.3 cm nivel=19%
+12:03:23 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796310202,"seq":130,"temperatura":24,"umidade":85,"temperatura_fundo":17.1,"distancia_cm":10.3,"nivel_pct":19}
+12:03:27 [SENSOR] seq=131 temperatura=24 C umidade=85% fundo=16.4 C distancia=10.3 cm nivel=19%
+12:03:28 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796310207,"seq":131,"temperatura":24,"umidade":85,"temperatura_fundo":16.4,"distancia_cm":10.3,"nivel_pct":19}
+12:03:32 [SENSOR] seq=132 temperatura=24 C umidade=85% fundo=16.5 C distancia=10.3 cm nivel=19%
+12:03:33 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796310212,"seq":132,"temperatura":24,"umidade":85,"temperatura_fundo":16.5,"distancia_cm":10.3,"nivel_pct":19}
+12:03:37 [SENSOR] seq=133 temperatura=24 C umidade=85% fundo=17.3 C distancia=10.3 cm nivel=19%
+12:03:38 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796310217,"seq":133,"temperatura":24,"umidade":85,"temperatura_fundo":17.3,"distancia_cm":10.3,"nivel_pct":19}
+12:03:42 [SENSOR] seq=134 temperatura=24 C umidade=85% fundo=16.7 C distancia=10.3 cm nivel=19%
+12:03:43 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-84f49529e748","ts":1796310222,"seq":134,"temperatura":24,"umidade":85,"temperatura_fundo":16.7,"distancia_cm":10.3,"nivel_pct":19}
+12:03:47 [SENSOR] seq=135 temperatura=24 C umidade=85% fundo=16.3 C distancia=10.3 cm nivel=19%

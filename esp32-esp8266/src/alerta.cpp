@@ -9,8 +9,10 @@ static bool ativo = false;
 static uint32_t seq = 0;
 
 void alertaIniciar() {
+#ifdef LED_ALERTA_PIN
     pinMode(LED_ALERTA_PIN, OUTPUT);
     digitalWrite(LED_ALERTA_PIN, LOW);
+#endif
 }
 
 void alertaAvaliar(const LeituraSilo *leitura) {
@@ -36,7 +38,9 @@ void alertaAvaliar(const LeituraSilo *leitura) {
     }
     estadoConhecido = true;
     ativo = novoAtivo;
+#ifdef LED_ALERTA_PIN
     digitalWrite(LED_ALERTA_PIN, ativo ? HIGH : LOW);
+#endif
 
     AlertaSilo a;
     a.seq = ++seq;

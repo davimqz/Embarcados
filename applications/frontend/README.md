@@ -12,10 +12,10 @@ system, componentes no estilo shadcn/ui e gráficos com Recharts. A pasta se cha
 
 ```bash
 # terminal 1: servidor do painel (ver applications/backend/README.md; .env com o broker da placa)
-cd backend && npm install && npm run servidor
+cd applications/backend && npm install && npm run servidor
 
 # terminal 2: frontend
-cd frontend
+cd applications/frontend
 npm install
 npm run dev      # http://localhost:5173 (dados da placa) · http://localhost:5173/?dados=demo (simulado)
 npm run build    # checagem de tipos + build de produção em dist/
@@ -25,7 +25,7 @@ npm run build    # checagem de tipos + build de produção em dist/
 
 | Aba | Endereço | O que tem |
 |---|---|---|
-| **Controle** | `#/controle` | Estado da placa (online/offline pelo LWT), estado do alerta (LED vermelho) com os limiares, os dois botões da placa (amarelo = entrada, vermelho = saída) com contagem e último aperto, a movimentação de lotes e o painel de simulação da placa. Sem ventilação: o grupo não tem como ligar/desligar um ventilador |
+| **Controle** | `#/controle` | Estado da placa (online/offline pelo LWT), estado do alerta com os limiares, a **ventilação** (botão que pede ao backend o comando em `grupo3/cmd`; o estado só muda quando a placa confirma o `cmd_seq` em `grupo3/ventilacao`, e sem confirmação em 5 s aparece um aviso — T4.3), os dois botões da placa (amarelo = entrada, vermelho = saída) com contagem e último aperto, a movimentação de lotes e o painel de simulação da placa |
 | **Dashboard** | `#/dashboard` (inicial) | Ao vivo: temperatura e umidade dos últimos 10 min, nível de grão, saldo de lotes e último `seq` por tópico. Período (1 h / 6 h / 24 h): médias, mín./máx., tempo em alerta, lotes movimentados, falhas do DHT11, % do tempo acima dos limiares, gráficos de temperatura, umidade e nível e lotes por hora |
 | **Histórico** | `#/historico` | Log de tudo o que a placa publicou, com filtro por tipo e por período, busca e **exportação CSV** (separador `;` e acentos, abre direto no Excel) |
 | **Integridade** | `#/integridade` | Lotes ancorados na Cardano Preprod, com o link de cada transação. "Verificar" recalcula a Merkle root com as leituras do banco e compara com a da transação (íntegro/adulterado), mostrando as três roots. Precisa do servidor do backend; não funciona no modo `?dados=demo` (T5.4) |

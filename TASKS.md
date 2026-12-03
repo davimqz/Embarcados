@@ -3,7 +3,7 @@
 > Formato e regras em `CLAUDE.md` §4. Status: `todo | doing | review | done | blocked`.
 > Responsável `—` = ainda não atribuído; o grupo distribui.
 
-**Marco atual:** M2 — Sensoriamento (em review, aguardando o teste na placa) · M3, M4, M5 e M6 adiantados sem a placa (exceções, ver cada marco) · M0 (`v0.0.0`) e M1 (`v0.1.0`) fechados
+**Marco atual:** M2 — Sensoriamento (em review, aguardando o teste na placa; T2.9 todo) · M3, M4, M5 e M6 adiantados sem a placa (exceções, ver cada marco) · M0 (`v0.0.0`) e M1 (`v0.1.0`) fechados
 
 > **Decisões em aberto:** ver [`docs/decisoes-pendentes.md`](docs/decisoes-pendentes.md) — o que falta decidir para cada marco, com opções e recomendação.
 
@@ -180,66 +180,71 @@ Resumo e evidências: [`docs/entregas/M1/README.md`](docs/entregas/M1/README.md)
 
 **Critério do marco:** telemetria contínua com `seq` sem buracos por 10 min.
 
+> **Fechado em 2026-12-03 (tag `v0.2.0`):** 131 mensagens de telemetria seguidas na placa real, `seq` 4–134 sem
+> buracos (`docs/entregas/M2/t2.2-telemetria.log`). Ficaram de fora, por decisão do Davi: o NTC (T2.8/T2.9 `blocked`)
+> e o teste de volta do alerta para `NORMAL` (T2.3). A T2.6 (teste dos LEDs RGB, que saíram do projeto) segue em
+> `review` só por falta da foto.
+
 > O protótipo ainda não foi montado: o código das tasks do M2 é escrito e compilado antes, e cada task fica em
 > `review` até ser testada na placa, com a evidência salva em `docs/entregas/M2/`.
 
 ### T2.1 — Ler o DHT11 e o HC-SR04 numa task periódica
 - **Marco:** M2
-- **Status:** review
+- **Status:** done
 - **Responsável:** Davi
 - **Depende de:** T0.6
 - **Descrição:** criar a `TaskSensores` (módulo `sensores.*`), que a cada 5 s lê temperatura e umidade (DHT11, GPIO 4) e a distância até o grão (HC-SR04, TRIG 26 / ECHO 27), calcula o nível em % e registra a leitura no log serial. A publicação fica para a T2.2.
 - **Critérios de aceite:**
   - [x] `pio run` sem warnings novos (`docs/entregas/M2/t2.1-pio-run.log`)
-  - [ ] Na placa, uma linha `[SENSOR]` a cada 5 s com temperatura, umidade, distância e nível coerentes (mão no DHT11 sobe a umidade; objeto perto do HC-SR04 sobe o nível)
-  - [ ] Com o DHT11 ou o HC-SR04 desligado, o campo dele sai como falha, sem travar a task
-  - [ ] Os botões continuam contando entradas e saídas com a `TaskSensores` rodando
-  - [ ] Prioridade, stack e núcleo justificados em `docs/arquitetura.md` §4; folga de stack registrada no log
+  - [x] Na placa, uma linha `[SENSOR]` a cada 5 s com temperatura, umidade, distância e nível coerentes (Placa em 2026-12-03: 22–24 °C, 82–95 %, 10,3–11,4 cm; o HC-SR04 acompanhou um objeto no teste de montagem)
+  - [x] Com o DHT11 ou o HC-SR04 desligado, o campo dele sai como falha, sem travar a task (Placa em 2026-12-03: falhas do DHT11 por mau contato saíram como `falha`/`null` e a task seguiu, 131 leituras seguidas)
+  - [x] Os botões continuam contando entradas e saídas com a `TaskSensores` rodando (4 eventos durante o teste de 10 min)
+  - [x] Prioridade, stack e núcleo justificados em `docs/arquitetura.md` §4; folga de stack registrada no log (2240 de 4096 bytes, `docs/entregas/M2/t2.1-boot.log`)
 - **Em review:** código compilado; falta montar o protótipo, testar na placa e salvar o log serial. Calibrar `SILO_DIST_VAZIO_CM` / `SILO_DIST_CHEIO_CM` no `config.h` na montagem.
 - **Evidência:** `docs/entregas/M2/t2.1-pio-run.log` · falta `docs/entregas/M2/t2.1-sensores.log` (placa)
 
 ### T2.2 — Publicar a telemetria em grupo3/telemetria
 - **Marco:** M2
-- **Status:** review
+- **Status:** done
 - **Responsável:** Davi
 - **Depende de:** T2.1
 - **Descrição:** a `TaskSensores` põe cada leitura numa fila própria, e a `TaskComunicacao` publica em `grupo3/telemetria` conforme o contrato, com `seq` próprio do tópico e o `ts` da leitura.
 - **Critérios de aceite:**
-  - [ ] Payload igual ao de `docs/topicos-mqtt.md` (campos com falha saem como `null`)
-  - [ ] 10 min de telemetria no broker com `seq` sem buracos (~120 mensagens)
-  - [ ] Leituras feitas durante uma queda do broker são publicadas na volta, em ordem, até o tamanho da fila
+  - [x] Payload igual ao de `docs/topicos-mqtt.md` (campos com falha saem como `null`)
+  - [x] 10 min de telemetria no broker com `seq` sem buracos: 131 mensagens, seq 4–134, em 2026-12-03 (`docs/entregas/M2/t2.2-telemetria.log`)
+  - [x] Leituras feitas durante uma queda do broker são publicadas na volta, em ordem, até o tamanho da fila (Placa em 2026-12-03, no boot: leituras 1–3 feitas antes do MQTT conectar saíram em ordem na conexão, `t2.1-boot.log`; queda no meio da operação não foi provocada)
 - **Em review:** código compilado (`pio run` sem warnings, `docs/entregas/M2/t2.2-pio-run.log`); falta rodar 10 min na placa. Dá para testar sem os sensores ligados: temperatura e umidade saem `null`; ligar o ECHO ao GND para a distância também sair `null` em vez de ruído do pino solto.
 - **Evidência:** `docs/entregas/M2/t2.2-telemetria.log` (mensagens do broker)
 
 ### T2.3 — Acender o LED de alerta por limiar e publicar em grupo3/alerta
 - **Marco:** M2
-- **Status:** review
+- **Status:** done
 - **Responsável:** Davi
 - **Depende de:** T2.2
 - **Descrição:** ao cruzar 30 °C / 70% (volta em 28 °C / 65%), a placa acende o LED vermelho (GPIO 22), mesmo sem rede, e publica a mudança de estado em `grupo3/alerta` (retido).
 - **Critérios de aceite:**
-  - [ ] Segurar/soprar o DHT11 acende o LED e publica `"ATIVO"` com o motivo
-  - [ ] Ao esfriar abaixo de 28 °C e 65%, o LED apaga e sai `"NORMAL"`, sem piscar perto do limite
-  - [ ] Com o broker fora, o LED continua respondendo ao limiar
+  - [x] ~~acende o LED~~ e publica `"ATIVO"` com o motivo (Placa em 2026-12-03: `ATIVO` por `UMIDADE`, sala a 82–95 %; o LED saiu na T2.12)
+  - [ ] Ao esfriar abaixo de 28 °C e 65%, ~~o LED apaga e~~ sai `"NORMAL"`, sem piscar perto do limite — **não testado na placa**: a sala não ficou abaixo de 65 %; Davi decidiu fechar sem este teste (2026-12-03)
+  - [x] ~~Com o broker fora, o LED continua respondendo ao limiar~~ — sem LED desde a T2.12; o alerta foi avaliado no boot antes da conexão (`[ALERTA] ATIVO` em `t2.1-boot.log`)
 - **Em review:** código compilado (`pio run` sem warnings, `docs/entregas/M2/t2.3-pio-run.log`); falta testar na placa com o DHT11 e o LED. O alerta roda dentro da `TaskSensores`, sem notify (motivo em `docs/arquitetura.md` §4).
 - **Evidência:** `docs/entregas/M2/t2.3-alerta.log` + foto/vídeo do LED
 
 ### T2.4 — Ligar a ventilação por comando em grupo3/cmd
 - **Marco:** M2
-- **Status:** review
+- **Status:** done
 - **Responsável:** Davi
 - **Depende de:** T2.2
 - **Descrição:** a placa assina `grupo3/cmd`, a `TaskComunicacao` repassa o comando por fila à `TaskAtuador`, que liga/desliga o LED de ventilação (GPIO 23) e confirma em `grupo3/ventilacao` (retido).
 - **Critérios de aceite:**
-  - [ ] `LIGAR`/`DESLIGAR` publicado à mão no broker muda o LED em < 1 s e volta em `grupo3/ventilacao` com o `cmd_seq`
-  - [ ] Comando com JSON inválido, `device_id` de outra placa ou valor desconhecido é descartado com log
-  - [ ] Depois de um reboot a ventilação começa desligada e publica `"DESLIGADA"`
-- **Em review:** código compilado (`pio run` sem warnings, `docs/entregas/M2/t2.4-pio-run.log`); falta testar na placa com o LED. Dá para testar só com a ESP32: o `cmd_seq` volta em `grupo3/ventilacao` mesmo sem o LED ligado.
+  - [x] `LIGAR`/`DESLIGAR` publicado à mão no broker volta em `grupo3/ventilacao` com o `cmd_seq` em < 1 s (~850 ms na placa, 2026-12-03). O LED saiu na T2.12 (decisão 14: ventilação só pelo MQTT)
+  - [x] Comando com JSON inválido, `device_id` de outra placa ou valor desconhecido é descartado com log (também comando desconhecido)
+  - [x] Depois de um reboot a ventilação começa desligada e publica `"DESLIGADA"`
+- **Em review:** todos os critérios testados na placa em 2026-12-03 (`docs/entregas/M2/t2.4-comando.log`); falta só o merge na `main`.
 - **Evidência:** `docs/entregas/M2/t2.4-comando.log` + vídeo do LED
 
 ### T2.5 — Ajustar a pinagem do firmware ao protótipo montado
 - **Marco:** M2
-- **Status:** review
+- **Status:** done
 - **Responsável:** Davi
 - **Depende de:** T2.4
 - **Descrição:** o protótipo foi montado e testado com `firmware/teste-montagem/` (2026-11-19). O firmware, o esquemático e a pinagem documentada passam a seguir a placa: DHT11 no GPIO 25, TRIG no 5, ECHO no 14, botões no 19/21, LEDs no 22/23.
@@ -248,7 +253,7 @@ Resumo e evidências: [`docs/entregas/M1/README.md`](docs/entregas/M1/README.md)
   - [x] LEDs de alerta e ventilação mantidos no 22 (vermelho) e 23 (azul), sem conflito com o DHT11
   - [x] `docs/arquitetura.md` §2, `docs/decisoes-pendentes.md` e `hardware/esquematico/diagram.json` mostram a pinagem nova
   - [x] Teste de montagem na placa: botões, DHT11 e HC-SR04 respondendo (`firmware/teste-montagem/`)
-  - [ ] Firmware principal na placa: linhas `[SENSOR]` com temperatura, umidade e distância coerentes (vale também para a T2.1)
+  - [x] Firmware principal na placa: linhas `[SENSOR]` com temperatura, umidade e distância coerentes (Placa em 2026-12-03, `m2-placa-2026-12-03-serial.log`)
 - **Evidência:** `docs/entregas/M2/t2.5-sensores.log` (monitor serial do firmware principal)
 
 ### T2.6 — Testar na bancada os dois LEDs RGB
@@ -263,9 +268,83 @@ Resumo e evidências: [`docs/entregas/M1/README.md`](docs/entregas/M1/README.md)
   - [x] As 8 cores aparecem nos dois LEDs na placa (confirmado pelo grupo)
 - **Evidência:** pendente: foto/vídeo dos LEDs em `docs/entregas/M2/`
 
+### T2.8 — Testar na bancada o termistor no GPIO34
+- **Marco:** M2
+- **Status:** blocked
+- **Responsável:** Davi
+- **Depende de:** —
+- **Descrição:** programa de teste separado do firmware (env `teste-termistor` no PlatformIO) que lê o NTC no GPIO34 e imprime a leitura bruta, a tensão e a temperatura nas duas montagens possíveis do divisor, para conferir a ligação antes de integrar (T2.9). Task registrada depois de implementada.
+- **Critérios de aceite:**
+  - [x] `pio run -e teste-termistor` compila; o firmware principal não inclui `src/testes/`
+  - [x] Leitura estável em repouso (variação ≤ 0,01 V) e longe de 0 V / 3,3 V
+  - [x] Aquecer com os dedos muda a leitura e ela volta ao soltar; montagem identificada: `3V3 — NTC — GPIO34 — 10k — GND` (21,5 °C em repouso, 28,8 °C com o dedo)
+  - [ ] Temperatura do NTC a até ±2 °C do DHT11 lado a lado (confere `BETA` e `R_NOMINAL`)
+- **Bloqueio (2026-12-03):** o NTC foi deixado de lado junto com a T2.9; o último critério (±2 °C do DHT11) só volta se o grupo trouxer o NTC de volta.
+- **Evidência:** `docs/entregas/M2/t2.8-termistor.log`
+
+### T2.9 — Integrar o termistor do fundo do silo na TaskSensores e na telemetria
+- **Marco:** M2
+- **Status:** blocked
+- **Responsável:** Davi
+- **Depende de:** T2.8
+- **Descrição:** a `TaskSensores` passa a ler o NTC (GPIO34, montagem da T2.8) a cada 5 s, junto com o DHT11 e o HC-SR04, e a leitura vai no campo novo `temperatura_fundo` de `grupo3/telemetria`. Decisão do grupo (2026-12-03): o NTC do D34 fica no fundo do silo e o DHT11 no topo; o NTC do GPIO35 (T2.11) fica fora. Alerta por limiar do NTC fica fora desta task.
+- **Critérios de aceite:**
+  - [x] Campo novo registrado em `docs/topicos-mqtt.md` (tipo número \| `null`, °C com 1 casa) **antes** do código; `docs/arquitetura.md` §2 com o GPIO34
+  - [x] Pino em `sensores.h`; resistor fixo, R nominal e beta com padrão em `sensores.h` e sobrescrevíveis no `config.h` (documentados no `config.example.h`); leitura com média de amostras e `analogReadMilliVolts`
+  - [x] NTC desconectado ou em curto (ADC perto de 0 ou de 4095) sai como `null`, sem travar a task (placa em 2026-12-03, NTC solto no começo do teste: `fundo=falha` e `"temperatura_fundo":null`)
+  - [ ] Na placa, linha `[SENSOR]` com a temperatura do NTC; segurar o NTC sobe o valor; payload no broker com o campo novo (em 2026-12-03 o campo chegou ao broker, mas o NTC leu 15–18 °C com o DHT11 em 24 °C e oscilando ±1 °C: conferir fiação/resistor e repetir)
+  - [x] Validador do `ingest` aceita o campo (`npm test` passando, 68 testes) e o simulador publica o campo; `pio run` sem warnings novos
+- **Bloqueio (2026-12-03):** na placa o NTC leu 15–18 °C com o DHT11 em 24 °C, oscilando ±1 °C. Davi decidiu deixar o NTC de lado: a função `sensoresLerNtcCelsius()` fica no firmware, mas sem chamada, e o campo `temperatura_fundo` saiu da telemetria, do log `[SENSOR]`, do contrato, do validador e do simulador (o painel nunca chegou a mostrá-lo). Destrava quando o grupo conferir a fiação/resistor e decidir trazer o NTC de volta.
+- **Evidência:** `docs/entregas/M2/t2.9-termistor.log` (monitor serial + mensagens do broker)
+
+### T2.10 — Trocar os pinos dos LEDs para a fiação montada
+- **Marco:** M2
+- **Status:** done
+- **Responsável:** Davi
+- **Depende de:** T2.3, T2.4
+- **Descrição:** o grupo montou um LED vermelho no GPIO 23 e um amarelo no GPIO 22 (antes estavam no 35, que só funciona como entrada, e no 32). O firmware passa a usar o 23 para o alerta e o 22 para a ventilação, para o vermelho continuar sendo o alerta. Fecha a decisão 13 de `docs/decisoes-pendentes.md`.
+- **Critérios de aceite:**
+  - [x] `LED_ALERTA_PIN` = 23 e `LED_VENTILACAO_PIN` = 22; `pio run -e esp32dev` sem warnings novos
+  - [x] `docs/arquitetura.md` §2, `docs/decisoes-pendentes.md` §13 e `hardware/esquematico/diagram.json` com a pinagem nova
+  - [x] Bancada: segurar o botão amarelo acende o LED amarelo (D22) e o vermelho acende o LED vermelho (D23) (confirmado pelo Davi em 2026-12-03, no firmware principal)
+  - [x] ~~Na placa: comando `ligar` em `grupo3/cmd` acende o LED amarelo e `desligar` apaga~~ — substituído pela T2.12 (LEDs só confirmam os botões)
+  - [x] ~~acende o LED vermelho e~~ publica em `grupo3/alerta` com umidade > 70% (Placa em 2026-12-03; LED substituído pela T2.12)
+- **Evidência:** `docs/entregas/M2/t2.10-leds.log` (monitor serial) + foto dos LEDs
+
+### T2.11 — Testar na bancada a montagem completa do checkpoint
+- **Marco:** M2
+- **Status:** done
+- **Responsável:** Davi
+- **Depende de:** T2.8, T2.10
+- **Descrição:** o `esp32-esp8266/teste-montagem` confere num único upload todo o hardware do checkpoint: DHT11, HC-SR04, botões, LEDs e o NTC do GPIO34. O grupo chegou a ligar um segundo NTC no GPIO35, mas decidiu (2026-12-03) deixá-lo fora do projeto; o teste voltou a ler só o D34. A integração do NTC na telemetria é a T2.9.
+- **Critérios de aceite:**
+  - [x] `pio run` do `teste-montagem` sem warnings
+  - [x] ~~NTC D34 com temperatura ambiente plausível~~ — NTC deixado de lado em 2026-12-03 (T2.9 blocked)
+  - [x] DHT11, HC-SR04, botões e LEDs (D22/D23) respondendo (DHT11 e HC-SR04 em `t2.11-bancada-2026-12-03.log`; botões e LEDs no firmware principal no mesmo dia)
+- **Observações:** o log de 2026-12-01 (`t2.11-bancada.log`) foi feito com os dois NTCs ainda sem alimentação (leitura 0 V) e não vale como evidência final.
+- **Evidência:** `docs/entregas/M2/t2.11-bancada-2026-12-03.log` (o `t2.11-bancada.log` de 01/12 é a tentativa com os NTCs sem alimentação)
+
+### T2.12 — Usar os LEDs dos GPIO 22/23 como confirmação dos botões
+- **Marco:** M2
+- **Status:** done
+- **Responsável:** Davi
+- **Depende de:** T2.10
+- **Descrição:** no teste na placa de 2026-12-03, os dois LEDs ficaram acesos direto (alerta pela umidade de 95% e ventilação ligada por comando). Davi decidiu que os LEDs servem para confirmar o aperto: amarelo (GPIO 22) com o botão de entrada (amarelo), vermelho (GPIO 23) com o de saída (vermelho). Repete a lógica da T2.7 (que usava os GPIO 33/32) na pinagem montada. Alerta e ventilação ficam sem LED e continuam no MQTT.
+- **Critérios de aceite:**
+  - [x] `pio run -e esp32dev` sem warnings novos
+  - [x] Na placa: apertar a entrada acende o amarelo e apertar a saída acende o vermelho, junto com a linha `[BOTAO]`; soltar apaga (após o debounce de 200 ms) — confirmado pelo Davi em 2026-12-03 (`docs/entregas/M2/m2-placa-2026-12-03-serial.log`)
+  - [x] Na placa: alerta ativo e comando `LIGAR` em `grupo3/cmd` não acendem LED, mas continuam publicando em `grupo3/alerta` / `grupo3/ventilacao` (Placa em 2026-12-03, confirmado pelo Davi; `t2.4-comando.log`)
+  - [x] `docs/arquitetura.md` §2 com a função nova dos LEDs
+- **Observações:** a `TaskBotao` acende o LED do próprio botão ao confirmar o aperto e apaga depois do debounce; a ISR não muda. `LED_ALERTA_PIN` e `LED_VENTILACAO_PIN` deixaram de ser definidos, e o código dos dois LEDs fica sob `#ifdef` (basta definir um GPIO livre para voltar). Substitui a T2.7 (GPIO 33/32, branch não mesclada).
+- **Evidência:** `docs/entregas/M2/t2.12-leds.log` (monitor serial) + vídeo dos LEDs com os botões
+
 ## M3 — Ingestão e persistência · tag `v0.3.0`
 
 **Critério do marco:** 100% das mensagens do M2 persistidas; testes passando.
+
+> **Fechado em 2026-12-03 (tag `v0.3.0`), com a placa real:** banco novo só com dados da placa; telemetria `seq` 58–176
+> (119 de 119) e eventos `seq` 3–9 (7 de 7) gravados, 0 ocorrências de seq; `npm test` 67/67
+> (`docs/entregas/M3/m3-placa-real-banco.txt`, `docs/entregas/M3/m3-placa-real-servidor.log`).
 
 > **Exceção à regra "não pular marco" (decidida pelo grupo em 2026-10-27):** o M3 começou antes de o M2 ser testado
 > na placa, porque o protótipo ainda não foi montado e o backend não depende do hardware, só do contrato MQTT
@@ -352,9 +431,13 @@ Resumo e evidências: [`docs/entregas/M1/README.md`](docs/entregas/M1/README.md)
 > - evidências feitas com dados simulados ficam marcadas como `-simulador` no nome do arquivo;
 > - a fonte simulada segue o contrato (`docs/topicos-mqtt.md`); se divergirem, vale o contrato.
 
+> **Fechado em 2026-12-03 (tag `v0.4.0`), com a placa real:** botões e telemetria no painel em < 2 s (T4.6), ventilação
+> ligada e desligada pelo painel com confirmação da placa em ~1 s (T4.3), histórico do SQLite (T4.4). T4.0 e T4.5
+> (protótipo e abas, do Luiz) fechadas junto, com os critérios já marcados.
+
 ### T4.0 — Criar o protótipo do dashboard com dados simulados
 - **Marco:** M4
-- **Status:** review
+- **Status:** done
 - **Responsável:** Luiz Felipe
 - **Depende de:** T0.4, T0.6
 - **Descrição:** projeto `dashboard/` (Vite + React + TS + Tailwind + Recharts, ADR 0002) com a tela de visão geral alimentada por uma fonte simulada que segue o contrato MQTT, atrás de uma interface (`FonteDados`) que o WebSocket do backend vai implementar depois. Pedida pela exceção acima.
@@ -371,7 +454,7 @@ Resumo e evidências: [`docs/entregas/M1/README.md`](docs/entregas/M1/README.md)
 
 ### T4.5 — Organizar o frontend em abas de controle, dashboard e histórico
 - **Marco:** M4
-- **Status:** review
+- **Status:** done
 - **Responsável:** Luiz Felipe
 - **Depende de:** T4.0
 - **Descrição:** pedido do grupo em 2026-11-19 para cobrir o "visualização, interação e gestão" do enunciado: renomear `dashboard/` para `frontend/` e dividir a tela em três abas (**Controle**, **Dashboard** com mais gráficos e indicadores, **Histórico** em forma de log). Ainda com dados simulados, na mesma exceção da T4.0.
@@ -389,7 +472,7 @@ Resumo e evidências: [`docs/entregas/M1/README.md`](docs/entregas/M1/README.md)
 
 ### T4.6 — Ligar o frontend à placa real por WebSocket
 - **Marco:** M4
-- **Status:** review
+- **Status:** done
 - **Responsável:** Davi
 - **Depende de:** T3.0, T4.5
 - **Descrição:** servidor mínimo em `backend/ingest/` (Fastify) que assina os tópicos da placa no broker e repassa cada mensagem `{ topico, payload }` por WebSocket, com um buffer em memória para o histórico; no frontend, uma `FonteWebSocket` no lugar da `FonteSimulada`. Ainda sem SQLite nem validação completa (T3.1–T3.2 entram depois neste mesmo servidor). Mesma exceção de ordem dos marcos da T4.0.
@@ -398,10 +481,26 @@ Resumo e evidências: [`docs/entregas/M1/README.md`](docs/entregas/M1/README.md)
   - [x] Navegador recebe por `ws://localhost:3000/ws` o buffer ao conectar e as mensagens novas em tempo real
   - [x] `GET /api/mensagens?desde=&ate=&topicos=` responde a consulta do histórico a partir do buffer
   - [x] Frontend abre com a fonte real por padrão (sem selo **Simulado**); `?dados=demo` volta ao simulado
-  - [ ] Com a placa ligada, apertar um botão ou mexer no HC-SR04 aparece no dashboard em < 2 s
+  - [x] Com a placa ligada, apertar um botão ou mexer no HC-SR04 aparece no dashboard em < 2 s (2026-12-03: botões máx. 1,74 s e telemetria máx. 1,72 s contando do `ts` da placa; broker → painel ≤ 6 ms; `docs/entregas/M4/T4.6-latencia-placa.log`)
   - [x] `npm test` e `npm run build` passam no `backend/` e `npm run build` no `frontend/`
-- **Observações:** testado em 2026-11-19 com broker local + simulador (WebSocket e REST) e contra o broker.hivemq.com, recebendo o alerta e o status retidos da placa real. Falta o teste com a placa ligada.
+- **Observações:** testado em 2026-11-19 com broker local + simulador (WebSocket e REST) e contra o broker.hivemq.com, recebendo o alerta e o status retidos da placa real. Teste com a placa ligada em 2026-12-03 (prints do dashboard e do controle com a placa online).
 - **Evidência:** `docs/entregas/M4/T4.6-dashboard-placa.png` e `docs/entregas/M4/T4.6-servidor.log`
+
+### T4.3 — Ligar e desligar a ventilação pelo painel
+- **Marco:** M4
+- **Status:** done
+- **Responsável:** Davi
+- **Depende de:** T2.4, T4.6
+- **Descrição:** decisão 14 (2026-12-03): a ventilação fica só no MQTT, e o botão volta ao painel. O painel pede ao backend (`POST /api/cmd/ventilacao`), o backend publica em `grupo3/cmd` (contrato já previa: "o dashboard pede ao backend, e o backend publica") e repassa `grupo3/ventilacao` ao painel, que só muda o estado quando chega o `cmd_seq` do comando.
+- **Critérios de aceite:**
+  - [x] `POST /api/cmd/ventilacao` com `{ "valor": "LIGAR" | "DESLIGAR" }` publica em `grupo3/cmd` o payload do contrato (`device_id` da placa vista por último, `ts`, `seq` crescente, `comando`, `valor`) e devolve o `seq`; valor inválido → 400, sem placa vista → 409, broker fora → 503
+  - [x] O `seq` do comando continua crescendo depois de reiniciar o servidor (retomado do maior `cmd_seq` gravado)
+  - [x] `grupo3/ventilacao` chega ao painel pelo WebSocket e o estado retido aparece ao abrir
+  - [x] Aba Controle: card da ventilação com estado e botão; o estado só muda com o `cmd_seq` de volta; sem confirmação em 5 s, avisa
+  - [x] Na placa real: clicar no painel liga e desliga a ventilação, confirmado em `grupo3/ventilacao` em < 2 s (~1,0 s ligar, ~0,9 s desligar, 2026-12-03)
+  - [x] `npm test` no backend e `npm run build` no frontend sem erros nem avisos
+- **Observações:** o card do alerta deixou de falar em LED (saiu na T2.12). O Histórico ganhou o tipo **Ventilação**.
+- **Evidência:** `docs/entregas/M4/T4.3-ventilacao-placa.log`, `T4.3-controle-{antes,aguardando,ligada,celular}.png`, `T4.3-npm-test.log` (71 testes), `T4.3-npm-run-build.log`
 
 ### T4.4 — Servir o histórico do painel a partir do SQLite
 - **Marco:** M4
@@ -422,6 +521,12 @@ _Tasks T4.1–T4.3 a detalhar._
 ## M5 — Camada Blockchain · tag `v0.5.0`
 
 **Critério do marco:** lote ancorado visível no explorer; verificação positiva e negativa funcionando.
+
+> **Repetido com a placa real em 2026-12-03:** lote #1 (leituras 1–50 da placa) ancorado na Preprod
+> (tx `9f6053df…b65c08`), verificação positiva `integro` e as duas negativas (payload alterado; payload e hash
+> alterados) apontando adulteração (`docs/entregas/M5/T5-placa-real-verificacao.log`).
+>
+> **Fechado em 2026-12-03 (tag `v0.5.0`)**, depois do M4.
 
 > **Exceção à regra "não pular marco" (pedida por Davi em 2026-11-26, a referendar pelo grupo):** o M5 começa com
 > M2 e M4 ainda em review, porque a ingestão já persiste no SQLite (T3.2) e o serviço `anchor` só lê o banco, sem
@@ -509,27 +614,29 @@ _Tasks T4.1–T4.3 a detalhar._
 
 ### T6.1 — Escrever o README final com o passo a passo de cada parte
 - **Marco:** M6
-- **Status:** todo
-- **Responsável:** —
+- **Status:** review
+- **Responsável:** Davi
 - **Depende de:** T5.5
 - **Descrição:** o README hoje cobre firmware e backend por cima. Ele passa a ter o passo a passo, do clone à demo: pré-requisitos (versões), `config.h` e `.env`, gravar a placa, broker, `servidor`, `anchor`, frontend, carteira Preprod e verificação. Quem nunca viu o projeto consegue subir tudo sozinho.
 - **Critérios de aceite:**
-  - [ ] Seções: pré-requisitos, configuração (`config.h`, `.env`), firmware, broker, ingest, anchor, frontend, carteira/Blockfrost, verificação/adulteração
-  - [ ] Cada comando do README foi executado num clone limpo e funciona (log salvo)
-  - [ ] Modo sem placa (simulador) e modo com placa explicados
+  - [x] Seções: pré-requisitos, configuração (`config.h`, `.env`), firmware, broker, ingest, anchor, frontend, carteira/Blockfrost, verificação/adulteração
+  - [ ] Cada comando do README foi executado num clone limpo e funciona (log salvo) — feito em 2026-12-03, menos gravar/monitorar a placa, faucet e verificação contra a cadeia (ver Observações)
+  - [x] Modo sem placa (simulador) e modo com placa explicados
+- **Observações:** README reescrito em 9 passos, com uma tabela de modo (sem placa × com placa) e um resumo dos terminais. Em 2026-12-03, num clone limpo (Node 24.19, npm 11.17, PlatformIO 6.2), passaram: `verificar-segredos.sh`, `pio run` (esp32dev + teste-rgb), `npm install` + `npm test` (67), broker + simulador + `servidor` (`/api/saude` com 64 gravadas), `anchor` (6 lotes), `npm run build` e `npm run dev` do frontend (proxy `/api/lotes` ok), `conferir_roots.py` (todas batem), `npm run carteira -- --nova` (carteira descartável) e `npm run adulterar`. O teste achou dois problemas, corrigidos nesta task: (1) com npm 11, o `npm install` do backend rodava `node-gyp rebuild` no better-sqlite3 e falhava sem o Visual Studio, embora o pacote traga os binários prontos; `applications/backend/.npmrc` com `ignore-scripts=true` resolve (nenhuma outra dependência tem script de instalação); (2) `verificar-segredos.sh` acusava os valores de exemplo de um `config.h` recém-copiado; agora ignora valores iguais aos do `config.example.h`. Também corrigidos os `cd backend`/`cd frontend` antigos dos READMEs de `applications/`. **Fica em review** até rodar os passos com a placa (gravar, monitor, broker real) e uma ancoragem real seguindo só o README, conforme a exceção do M6.
 - **Evidência:** `docs/entregas/M6/T6.1-clone-limpo.log`
 
 ### T6.2 — Desenhar o diagrama final e justificar as decisões de FreeRTOS
 - **Marco:** M6
-- **Status:** todo
-- **Responsável:** —
+- **Status:** review
+- **Responsável:** Davi
 - **Depende de:** T2.10
 - **Descrição:** diagrama da arquitetura como ela ficou (placa → broker → ingest/SQLite → painel e anchor → Preprod) e uma tabela com cada task do firmware: prioridade, stack, núcleo, período e o porquê. É o material que a banca cobra da disciplina.
 - **Critérios de aceite:**
-  - [ ] Diagrama em `docs/arquitetura.md` (Mermaid ou imagem versionada) batendo com o código da `main`
-  - [ ] Tabela de tasks com prioridade, stack, núcleo e justificativa, conferida com os `xTaskCreatePinnedToCore` do firmware
-  - [ ] Filas, semáforos e ISRs listados com quem produz e quem consome
-- **Evidência:** `docs/entregas/M6/T6.2-diagrama.png`
+  - [x] Diagrama em `docs/arquitetura.md` (Mermaid ou imagem versionada) batendo com o código da `main`
+  - [x] Tabela de tasks com prioridade, stack, núcleo e justificativa, conferida com os `xTaskCreatePinnedToCore` do firmware
+  - [x] Filas, semáforos e ISRs listados com quem produz e quem consome
+- **Observações:** `docs/arquitetura.md` §1 tem um diagrama Mermaid do sistema (placa/simulador → broker → `servidor` + SQLite → painel; `anchor` → Blockfrost → Preprod), mais a tabela de protocolos por trecho. A §4 tem um diagrama Mermaid do firmware por núcleo (ISRs, semáforos, 5 tasks, 5 filas, ordem de esvaziamento) e as tabelas de tasks (núcleo, prioridade, stack, ativação, justificativa) e de objetos (ISR, semáforos, filas, mutex: tipo, tamanho, produtor, consumidor, o que acontece se encher). Tudo conferido com `main.cpp`, `botao.cpp`, `sensores.cpp`, `alerta.cpp` e `atuador.cpp` da `main` em 2026-12-03. **Pendente:** (1) o PNG da evidência: a renderização com o mermaid-cli (Chrome headless) foi bloqueada pela política de permissões da sessão; dá para exportar no <https://mermaid.live> ou pelo próprio GitHub; (2) com a placa, a folga real das stacks (`uxTaskGetStackHighWaterMark`) e a pinagem final dos LEDs (T2.10 troca 22/23; T2.7 põe LEDs nos botões, GPIO 32/33), que estão fora da `main`. Nenhuma das duas muda tasks, filas ou prioridades.
+- **Evidência:** `docs/entregas/M6/T6.2-diagrama.png` (pendente) · diagramas Mermaid em `docs/arquitetura.md` §1 e §4
 
 ### T6.3 — Escrever o roteiro da demo de 5 min e o checklist pré-apresentação
 - **Marco:** M6
@@ -604,3 +711,19 @@ _Tasks T4.1–T4.3 a detalhar._
     - [ ] Salvar o PDF como `docs/Projeto_Embarcados_Grupo3.pdf` (o enunciado pede o PDF em `/docs`)
     - [ ] Merge na `main` e push (o repositório precisa estar público com o relatório)
     - [ ] Enviar no Classroom: o PDF + o link do GitHub
+
+### T6.7 — Avisar pelo Telegram quando o silo entrar em alerta ou a placa cair
+- **Marco:** M6
+- **Status:** review
+- **Responsável:** Davi
+- **Depende de:** T2.3, T1.3
+- **Descrição:** bônus do enunciado (Nota 1: "alertas por e-mail ou apps de mensagens instantâneas", até 10 pts). Serviço `notificador` no backend que assina `grupo3/alerta` e `grupo3/status` e manda mensagem pelo Telegram nas mudanças de estado. Escolha do Telegram (e não e-mail) por Davi em 2026-12-03: bot em 1 min e sem dependência nova.
+- **Critérios de aceite:**
+  - [x] `npm run notificador` avisa ATIVO e NORMAL do alerta (com motivos e leitura) e a queda/volta da placa (LWT)
+  - [x] Mensagem retida ao subir não repete aviso (só um alerta já ATIVO é avisado uma vez); mesmo estado repetido não avisa
+  - [x] Falha do Telegram vai para o log sem derrubar o serviço e sem imprimir o token
+  - [x] `--chats` descobre o `TELEGRAM_CHAT_ID` e `--teste` manda uma mensagem de teste
+  - [x] Testes unitários (decisão de aviso, texto, cliente da Bot API com fetch falso) e teste de ponta a ponta com broker de dev + simulador
+  - [ ] Mensagem real recebida no Telegram com a placa (print do celular)
+- **Observações:** nenhum tópico novo: o contrato só ganhou a nota de assinantes. Token e chat_id ficam no `.env` (modelo no `.env.example`). Sem dependência nova (`fetch` nativo do Node). No teste de ponta a ponta o token é falso de propósito: o Telegram responde 401, o que mostra que cada envio foi disparado na hora certa. 81 testes.
+- **Evidência:** `docs/entregas/M6/T6.7-notificador-simulador.log` + `docs/entregas/M6/T6.7-telegram-real-simulador.log` (bot real, 3 avisos entregues em 2026-12-03) + `docs/entregas/M6/T6.7-npm-test.log` + (falta) `docs/entregas/M6/T6.7-telegram.png`

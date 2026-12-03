@@ -1,0 +1,40 @@
+# T4.3 — ventilação pelo painel com a placa real (broker.hivemq.com) · 2026-12-03
+# Resultado: clique no painel → confirmado na tela em ~1,0 s (ligar) e ~0,9 s (desligar); pela API, confirmação em ~0,9–1,0 s.
+# O estado só muda com o cmd_seq de volta. Próximo seq após reiniciar o servidor: 7 (maior cmd_seq gravado = 6).
+
+## Pela API (POST /api/cmd/ventilacao) ouvindo o WebSocket do painel (horário UTC)
+15:37:53.071 estado retido ao conectar: {"device_id":"esp32-grupo3-84f49529e748","ts":null,"seq":1,"ventilacao":"DESLIGADA","cmd_seq":null}
+15:37:55.835 POST /api/cmd/ventilacao LIGAR → HTTP 200 {"seq":1,"device_id":"esp32-grupo3-84f49529e748"}
+15:37:56.548 PAINEL recebeu grupo3/ventilacao {"device_id":"esp32-grupo3-84f49529e748","ts":1796312275,"seq":2,"ventilacao":"LIGADA","cmd_seq":1} → 988 ms após o POST
+15:38:00.106 POST /api/cmd/ventilacao DESLIGAR → HTTP 200 {"seq":2,"device_id":"esp32-grupo3-84f49529e748"}
+15:38:00.749 PAINEL recebeu grupo3/ventilacao {"device_id":"esp32-grupo3-84f49529e748","ts":1796312279,"seq":3,"ventilacao":"DESLIGADA","cmd_seq":2} → 907 ms após o POST
+
+## Clique no botão da aba Controle num Chrome headless (CDP), horário UTC
+15:39:01.787 antes: Ventilação Desligada Último comando seq 4 Desde 12:38:36 Ligar ventilação Comando em grupo3/cmd; o estado muda quando a placa confirma em grupo3/ventilacao. Sem atuador físico.
+15:39:01.854 print T4.3-controle-antes.png
+15:39:01.857 clique em "Ligar ventilação"
+15:39:02.008 logo após o clique: Ventilação Desligada Último comando seq 4 Desde 12:38:36 Aguardando a placa… Comando em grupo3/cmd; o estado muda quando a placa confirma em grupo3/ventilacao. Sem atuador físico.
+15:39:02.101 print T4.3-controle-aguardando.png
+15:39:02.865 confirmado na tela 1010 ms após o clique
+15:39:03.168 depois: Ventilação Ligada Último comando seq 5 Desde 12:39:01 Desligar ventilação Comando em grupo3/cmd; o estado muda quando a placa confirma em grupo3/ventilacao. Sem atuador físico.
+15:39:03.268 print T4.3-controle-ligada.png
+15:39:04.146 desligar confirmado na tela 875 ms após o clique
+
+## Servidor: comandos publicados e confirmações (horário local)
+2026-12-03 12:37:33 [SEQ] grupo3/ventilacao esp32-grupo3-84f49529e748: duplicata: seq 1 com o mesmo payload já recebido; não gravada de novo (mensagem retida)
+2026-12-03 12:37:33 [MQTT] Assinado: grupo3/silo/evento, grupo3/status, grupo3/telemetria, grupo3/alerta, grupo3/ventilacao
+2026-12-03 12:37:55 [CMD] Publicado em grupo3/cmd: {"device_id":"esp32-grupo3-84f49529e748","ts":1796312275,"seq":1,"comando":"VENTILACAO","valor":"LIGAR"}
+2026-12-03 12:37:56 [MQTT] grupo3/ventilacao {"device_id":"esp32-grupo3-84f49529e748","ts":1796312275,"seq":2,"ventilacao":"LIGADA","cmd_seq":1} → 1 painel(is)
+2026-12-03 12:38:00 [CMD] Publicado em grupo3/cmd: {"device_id":"esp32-grupo3-84f49529e748","ts":1796312279,"seq":2,"comando":"VENTILACAO","valor":"DESLIGAR"}
+2026-12-03 12:38:00 [MQTT] grupo3/ventilacao {"device_id":"esp32-grupo3-84f49529e748","ts":1796312279,"seq":3,"ventilacao":"DESLIGADA","cmd_seq":2} → 1 painel(is)
+2026-12-03 12:38:35 [CMD] Publicado em grupo3/cmd: {"device_id":"esp32-grupo3-84f49529e748","ts":1796312315,"seq":3,"comando":"VENTILACAO","valor":"LIGAR"}
+2026-12-03 12:38:36 [MQTT] grupo3/ventilacao {"device_id":"esp32-grupo3-84f49529e748","ts":1796312315,"seq":4,"ventilacao":"LIGADA","cmd_seq":3} → 1 painel(is)
+2026-12-03 12:38:37 [CMD] Publicado em grupo3/cmd: {"device_id":"esp32-grupo3-84f49529e748","ts":1796312316,"seq":4,"comando":"VENTILACAO","valor":"DESLIGAR"}
+2026-12-03 12:38:37 [MQTT] grupo3/ventilacao {"device_id":"esp32-grupo3-84f49529e748","ts":1796312316,"seq":5,"ventilacao":"DESLIGADA","cmd_seq":4} → 1 painel(is)
+2026-12-03 12:39:02 [CMD] Publicado em grupo3/cmd: {"device_id":"esp32-grupo3-84f49529e748","ts":1796312341,"seq":5,"comando":"VENTILACAO","valor":"LIGAR"}
+2026-12-03 12:39:02 [MQTT] grupo3/ventilacao {"device_id":"esp32-grupo3-84f49529e748","ts":1796312341,"seq":6,"ventilacao":"LIGADA","cmd_seq":5} → 1 painel(is)
+2026-12-03 12:39:03 [CMD] Publicado em grupo3/cmd: {"device_id":"esp32-grupo3-84f49529e748","ts":1796312343,"seq":6,"comando":"VENTILACAO","valor":"DESLIGAR"}
+2026-12-03 12:39:04 [MQTT] grupo3/ventilacao {"device_id":"esp32-grupo3-84f49529e748","ts":1796312343,"seq":7,"ventilacao":"DESLIGADA","cmd_seq":6} → 1 painel(is)
+
+## Valor inválido
+POST {"valor":"TALVEZ"} → HTTP 400 {"erro":"valor deve ser LIGAR ou DESLIGAR"}

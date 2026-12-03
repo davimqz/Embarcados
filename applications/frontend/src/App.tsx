@@ -98,7 +98,7 @@ export default function App() {
       </header>
 
       <main className="mx-auto grid max-w-[1400px] grid-cols-[minmax(0,1fr)] gap-4 p-4 sm:p-6">
-        {rota === "controle" && <Controle estado={estado} simulador={simulador} />}
+        {rota === "controle" && <Controle estado={estado} fonte={fonte} simulador={simulador} />}
         {rota === "dashboard" && <Dashboard estado={estado} fonte={fonte} />}
         {rota === "historico" && <Historico fonte={fonte} />}
         {rota === "integridade" && <Integridade />}

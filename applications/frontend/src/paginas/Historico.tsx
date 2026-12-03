@@ -8,7 +8,7 @@ import type { FonteDados, Mensagem } from "@/dados/tipos";
 import { useConsulta } from "@/lib/hooks";
 import { cn } from "@/lib/utils";
 
-type Tipo = "telemetria" | "lote" | "alerta";
+type Tipo = "telemetria" | "lote" | "alerta" | "ventilacao";
 
 type Linha = { ts: number; tipo: Tipo; seq: number | null; descricao: string; critico?: boolean; payload: string };
 
@@ -16,6 +16,7 @@ const TIPOS: { tipo: Tipo; rotulo: string; tom: "neutro" | "laranja" | "erro" | 
   { tipo: "telemetria", rotulo: "Telemetria", tom: "neutro" },
   { tipo: "lote", rotulo: "Lote", tom: "ok" },
   { tipo: "alerta", rotulo: "Alerta", tom: "erro" },
+  { tipo: "ventilacao", rotulo: "Ventilação", tom: "laranja" },
 ];
 
 const POR_PAGINA = 100;
@@ -24,7 +25,7 @@ const fmt = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit",
 /** Aba Histórico: log de tudo o que a placa publicou, com filtro e exportação CSV. */
 export function Historico({ fonte }: { fonte: FonteDados }) {
   const [horas, setHoras] = useState(1);
-  const [ativos, setAtivos] = useState<Set<Tipo>>(() => new Set(["lote", "alerta"]));
+  const [ativos, setAtivos] = useState<Set<Tipo>>(() => new Set(["lote", "alerta", "ventilacao"]));
   const [busca, setBusca] = useState("");
   const [limite, setLimite] = useState(POR_PAGINA);
   const { dados, erro, recarregar } = useConsulta(fonte, horas);
@@ -181,6 +182,14 @@ function paraLinha(m: Mensagem): Linha {
       };
     case "grupo3/status":
       return { ts: 0, tipo: "telemetria", seq: null, payload, descricao: m.payload.status };
+    case "grupo3/ventilacao":
+      return {
+        ts: m.payload.ts ?? 0,
+        tipo: "ventilacao",
+        seq: m.payload.seq,
+        payload,
+        descricao: `${m.payload.ventilacao}${m.payload.cmd_seq !== null ? ` pelo comando ${m.payload.cmd_seq}` : " (estado do boot)"}`,
+      };
   }
 }
 
