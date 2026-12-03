@@ -1,0 +1,14 @@
+
+> frontend-silo-grupo3@0.0.0 build
+> tsc -b && vite build
+
+[36mvite v8.3.8 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 2519 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.64 kB │ gzip:   0.40 kB
+dist/assets/index-BoOX1aJr.css   27.48 kB │ gzip:   6.04 kB
+dist/assets/index-CTM2paZZ.js   734.66 kB │ gzip: 215.96 kB
+
+[32m✓ built in 675ms[39m
