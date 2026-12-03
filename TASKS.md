@@ -692,4 +692,4 @@ _Tasks T4.1–T4.3 a detalhar._
   - [x] Testes unitários (decisão de aviso, texto, cliente da Bot API com fetch falso) e teste de ponta a ponta com broker de dev + simulador
   - [ ] Mensagem real recebida no Telegram com a placa (print do celular)
 - **Observações:** nenhum tópico novo: o contrato só ganhou a nota de assinantes. Token e chat_id ficam no `.env` (modelo no `.env.example`). Sem dependência nova (`fetch` nativo do Node). No teste de ponta a ponta o token é falso de propósito: o Telegram responde 401, o que mostra que cada envio foi disparado na hora certa. 81 testes.
-- **Evidência:** `docs/entregas/M6/T6.7-notificador-simulador.log` + `docs/entregas/M6/T6.7-npm-test.log` + (falta) `docs/entregas/M6/T6.7-telegram.png`
+- **Evidência:** `docs/entregas/M6/T6.7-notificador-simulador.log` + `docs/entregas/M6/T6.7-telegram-real-simulador.log` (bot real, 3 avisos entregues em 2026-12-03) + `docs/entregas/M6/T6.7-npm-test.log` + (falta) `docs/entregas/M6/T6.7-telegram.png`
