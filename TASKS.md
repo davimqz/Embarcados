@@ -276,15 +276,15 @@ Resumo e evidências: [`docs/entregas/M1/README.md`](docs/entregas/M1/README.md)
   - [ ] Temperatura do NTC a até ±2 °C do DHT11 lado a lado (confere `BETA` e `R_NOMINAL`)
 - **Evidência:** `docs/entregas/M2/t2.8-termistor.log`
 
-### T2.9 — Integrar o termistor na TaskSensores e na telemetria
+### T2.9 — Integrar o termistor do fundo do silo na TaskSensores e na telemetria
 - **Marco:** M2
-- **Status:** todo
+- **Status:** doing
 - **Responsável:** Davi
 - **Depende de:** T2.8
-- **Descrição:** a `TaskSensores` passa a ler o NTC (GPIO34, montagem da T2.8) a cada 5 s, junto com o DHT11 e o HC-SR04, e a leitura vai num campo novo de `grupo3/telemetria`. **Decidir antes com o grupo** o papel do NTC (ex.: temperatura dentro da massa de grão, com o DHT11 no ar do silo) e o nome do campo (proposta: `temperatura_ntc`). Alerta por limiar do NTC fica fora desta task.
+- **Descrição:** a `TaskSensores` passa a ler o NTC (GPIO34, montagem da T2.8) a cada 5 s, junto com o DHT11 e o HC-SR04, e a leitura vai no campo novo `temperatura_fundo` de `grupo3/telemetria`. Decisão do grupo (2026-12-03): o NTC do D34 fica no fundo do silo e o DHT11 no topo; o NTC do GPIO35 (T2.11) fica fora. Alerta por limiar do NTC fica fora desta task.
 - **Critérios de aceite:**
   - [ ] Campo novo registrado em `docs/topicos-mqtt.md` (tipo número \| `null`, °C com 1 casa) **antes** do código; `docs/arquitetura.md` §2 com o GPIO34
-  - [ ] Pino, resistor fixo, R nominal e beta no `config.h` / `config.example.h`; leitura com média de amostras e `analogReadMilliVolts`
+  - [ ] Pino em `sensores.h`; resistor fixo, R nominal e beta com padrão em `sensores.h` e sobrescrevíveis no `config.h` (documentados no `config.example.h`); leitura com média de amostras e `analogReadMilliVolts`
   - [ ] NTC desconectado ou em curto (ADC perto de 0 ou de 4095) sai como `null`, sem travar a task
   - [ ] Na placa, linha `[SENSOR]` com a temperatura do NTC; segurar o NTC sobe o valor; payload no broker com o campo novo
   - [ ] Validador do `ingest` aceita o campo (`npm test` passando) e o simulador publica o campo; `pio run` sem warnings novos
