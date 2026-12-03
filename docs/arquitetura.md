@@ -42,7 +42,7 @@ seguindo o mesmo padrão: **ISR/periódico → task → fila → TaskComunicacao
 | 2 | Botão táctil | Amarelo = entrada de lote · vermelho = saída de lote |
 | 1 | LED 5 mm amarelo | Confirma o aperto do botão de entrada (GPIO 22, T2.12) |
 | 1 | LED 5 mm vermelho | Confirma o aperto do botão de saída (GPIO 23, T2.12) |
-| 2 | Resistor em série com cada LED | 220 Ω no vermelho; valor do amarelo a registrar |
+| 2 | Resistor 220 Ω | Em série com cada LED (amarelo e vermelho) |
 | 1 | Ventoinha 120 × 120 × 25 mm, 12 V + fonte própria | Ventilação do silo, sempre ligada (sem ligação com a ESP32) |
 | 2 | Resistor 1 kΩ + 2 kΩ (ou 1 kΩ + 2 × 1 kΩ em série) | Divisor de tensão do ECHO do HC-SR04 |
 | 1 | Protoboard de 400 pontos (com trilhos de alimentação) | ESP32 encaixado nela + resistores. Um trilho com 3,3 V (DHT11) e o outro com 5 V do VIN (HC-SR04) |

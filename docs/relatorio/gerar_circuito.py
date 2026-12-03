@@ -102,7 +102,7 @@ with schemdraw.Drawing(show=False) as d:
         painel.append(d.add(elm.Ground()))
 
     # LEDs de confirmação: acesos do aperto confirmado até o fim do debounce (T2.12)
-    for pino, resistor, rotulo, cor in ((esp.g22, "R", "LED amarelo (entrada)", AMARELO),
+    for pino, resistor, rotulo, cor in ((esp.g22, "220 Ω", "LED amarelo (entrada)", AMARELO),
                                         (esp.g23, "220 Ω", "LED vermelho (saída)", VERMELHO)):
         d.add(elm.Line().right(1.6).at(pino))
         painel.append(d.add(elm.Resistor().right().label(resistor)))
@@ -127,5 +127,14 @@ with schemdraw.Drawing(show=False) as d:
                  fontsize=10, color=CINZA))
 
     d.save(str(SAIDA), dpi=200)
+
+# PNG sem canal alfa (fundo branco): o pdflatex embute RGBA bem mais devagar,
+# e o Overleaf grátis tem limite de tempo de compilação.
+from PIL import Image  # vem junto com o matplotlib
+
+with Image.open(SAIDA) as im:
+    fundo = Image.new("RGB", im.size, "white")
+    fundo.paste(im, mask=im.convert("RGBA").split()[-1])
+fundo.save(SAIDA, optimize=True)
 
 print(f"gerado {SAIDA}")

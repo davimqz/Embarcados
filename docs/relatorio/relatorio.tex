@@ -351,7 +351,7 @@ DHT11 (módulo 3 pinos) & 25 & Temperatura e umidade do ar \\
 HC-SR04 & TRIG 5, ECHO 14 & Distância até o grão (nível); ECHO por divisor 5\,V $\rightarrow$ 3,3\,V \\
 Botão de entrada de lote & 19 & Interrupção (\texttt{INPUT\_PULLUP}, borda de descida) \\
 Botão de saída de lote & 21 & Interrupção (\texttt{INPUT\_PULLUP}, borda de descida) \\
-LED amarelo & 22 & Confirma o acionamento do botão de entrada \\
+LED amarelo & 22 & Confirma o acionamento do botão de entrada (220\,$\Omega$) \\
 LED vermelho & 23 & Confirma o acionamento do botão de saída (220\,$\Omega$) \\
 Ventoinha 120\,mm, 12\,V & -- & Ventilação do silo (fonte própria, sempre ligada) \\
 \bottomrule
@@ -383,7 +383,7 @@ esse motivo, o sinal passa por um divisor resistivo de 1~k$\Omega$ e
 Os botões conectam o GPIO ao terra e utilizam o resistor de \textit{pull-up}
 interno, de modo que o acionamento da tecla gera uma borda de descida que
 dispara a interrupção. Os LEDs são acionados diretamente pelos GPIO 22 e 23,
-com resistores em série que limitam a corrente. A ventoinha é alimentada por
+com resistores de 220~$\Omega$ em série que limitam a corrente. A ventoinha é alimentada por
 uma fonte de 12~V própria, sem ligação elétrica com a ESP32.
 
 % Gerada por docs/relatorio/gerar_circuito.py (schemdraw), com a mesma pinagem
