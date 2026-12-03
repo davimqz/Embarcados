@@ -14,7 +14,7 @@ checa os tipos.
 ## Como rodar
 
 ```sh
-cd backend
+cd applications/backend
 npm install
 cp .env.example .env      # opcional: sem .env valem os padrões (broker em localhost:1883)
 
