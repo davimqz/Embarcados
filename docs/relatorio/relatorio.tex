@@ -351,6 +351,16 @@ Ventoinha 120\,mm, 12\,V & -- & Ventilação do silo (fonte própria) \\
 \label{fig:silo3d}
 \end{figure}
 
+% FOTO (opcional, recomendada): salvar a foto do protótipo montado em
+%   docs/relatorio/figuras/prototipo.jpg, apagar os "% " das 6 linhas abaixo e
+%   rodar montar.py de novo para o zip levar a foto.
+% \begin{figure}[ht]
+% \centering
+% \includegraphics[width=.7\textwidth]{figuras/prototipo.jpg}
+% \caption{Protótipo montado: ESP32, sensores e botões na protoboard.}
+% \label{fig:prototipo}
+% \end{figure}
+
 A Figura~\ref{fig:circuito} mostra o esquemático. O HC-SR04 é alimentado
 com 5~V, e seu pino ECHO devolve um pulso de 5~V; por isso ele passa por um
 divisor de 1~k$\Omega$ e 2~k$\Omega$, que reduz o sinal para cerca de 3,3~V,
@@ -640,14 +650,17 @@ aplicativo de mensagens; e avaliar o uso de IPv6.
 % foi de fato feito. Fatos para a declaração: a ferramenta montou a
 % estrutura LaTeX, as tabelas e figuras a partir do repositório e o apêndice
 % de código; a revisão do texto, se usada, também entra aqui.
-Com autorização do professor, o grupo usou o Claude Code (Anthropic) neste
-trabalho. A ferramenta auxiliou no desenvolvimento do código do firmware, do
-\textit{backend} e do painel, na escrita da documentação do repositório, na
-montagem deste documento em \LaTeX{} (estrutura, tabelas, figuras e apêndice de
-código, a partir do repositório) e na redação do texto de todas as seções. O
-título foi sugerido pela ferramenta a pedido do grupo. Todo o conteúdo foi
-revisado pelo grupo, que confere os dados com o repositório e as evidências e
-assume a responsabilidade pelo texto.
+% Segue o modelo de declaração do enunciado (seção 5). O enunciado permitia IA
+% só na revisão; o professor autorizou o uso também na redação (2026-12-03).
+Declaramos que utilizamos a ferramenta de Inteligência Artificial Claude Code
+(Anthropic) neste trabalho, com autorização do professor, para apoiar o
+desenvolvimento do código e da documentação do projeto, montar este documento
+em \LaTeX{} (estrutura, tabelas, figuras e apêndice de código, a partir do
+repositório) e redigir o texto das seções. O uso ocorreu na implementação do
+firmware, do \textit{backend} e do painel, na documentação do repositório e na
+escrita de todas as seções deste relatório, incluindo a sugestão do título.
+Revisamos criticamente o conteúdo gerado e assumimos a responsabilidade
+integral pela versão final apresentada.
 
 \bibliographystyle{sbc}
 \bibliography{referencias}
