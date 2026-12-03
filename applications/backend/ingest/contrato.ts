@@ -38,10 +38,9 @@ function campoInteiro(nome: string, { nulo = false, min = -Infinity, max = Infin
   };
 }
 
-// opcional: o campo pode faltar (ex.: temperatura_fundo em payloads de firmware anterior à T2.9).
-function campoNumero(nome: string, { nulo = false, opcional = false } = {}): Checagem {
+function campoNumero(nome: string, { nulo = false } = {}): Checagem {
   return (p) => {
-    if (!(nome in p)) return opcional ? null : `campo ${nome} ausente`;
+    if (!(nome in p)) return `campo ${nome} ausente`;
     const v = p[nome];
     if (v === null) return nulo ? null : `${nome} não pode ser null`;
     return numero(v) ? null : `${nome} deve ser número${nulo ? ' ou null' : ''}`;
@@ -75,7 +74,6 @@ const REGRAS: Record<TopicoIngest, Checagem[]> = {
     ...comuns,
     campoInteiro('temperatura', { nulo: true }),
     campoInteiro('umidade', { nulo: true, min: 0, max: 100 }),
-    campoNumero('temperatura_fundo', { nulo: true, opcional: true }),
     campoNumero('distancia_cm', { nulo: true }),
     campoInteiro('nivel_pct', { nulo: true, min: 0, max: 100 }),
     (p) => (p.distancia_cm === null && p.nivel_pct !== null ? 'nivel_pct deve ser null quando distancia_cm é null' : null),

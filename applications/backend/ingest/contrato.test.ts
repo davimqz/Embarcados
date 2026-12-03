@@ -7,7 +7,7 @@ import { validar } from './contrato.ts';
 const VALIDOS: Record<string, Record<string, unknown>> = {
   'grupo3/silo/evento': { device_id: 'esp32-t', ts: 1792500000, seq: 7, evento: 'ENTRADA', entradas: 5, saidas: 2, saldo: 3 },
   'grupo3/status': { device_id: 'esp32-t', status: 'online' },
-  'grupo3/telemetria': { device_id: 'esp32-t', ts: 1792500005, seq: 42, temperatura: 27, umidade: 61, temperatura_fundo: 24.3, distancia_cm: 5.8, nivel_pct: 62 },
+  'grupo3/telemetria': { device_id: 'esp32-t', ts: 1792500005, seq: 42, temperatura: 27, umidade: 61, distancia_cm: 5.8, nivel_pct: 62 },
   'grupo3/alerta': { device_id: 'esp32-t', ts: 1792500040, seq: 3, alerta: 'ATIVO', motivos: ['TEMPERATURA'], temperatura: 31, umidade: 64 },
   'grupo3/ventilacao': { device_id: 'esp32-t', ts: 1792500101, seq: 2, ventilacao: 'LIGADA', cmd_seq: 5 },
 };
@@ -30,15 +30,10 @@ test('aceita o exemplo do contrato de cada tópico, sem alterar o payload', () =
 });
 
 test('aceita ts null, leituras null e campos a mais', () => {
-  assert.ok(validar('grupo3/telemetria', JSON.stringify({ ...VALIDOS['grupo3/telemetria'], ts: null, temperatura: null, umidade: null, temperatura_fundo: null, distancia_cm: null, nivel_pct: null })).ok);
+  assert.ok(validar('grupo3/telemetria', JSON.stringify({ ...VALIDOS['grupo3/telemetria'], ts: null, temperatura: null, umidade: null, distancia_cm: null, nivel_pct: null })).ok);
   assert.ok(validar('grupo3/ventilacao', JSON.stringify({ ...VALIDOS['grupo3/ventilacao'], cmd_seq: null })).ok);
   assert.ok(validar('grupo3/alerta', JSON.stringify({ ...VALIDOS['grupo3/alerta'], alerta: 'NORMAL', motivos: [] })).ok);
   assert.ok(validar('grupo3/status', JSON.stringify({ ...VALIDOS['grupo3/status'], extra: 1 })).ok);
-});
-
-test('aceita telemetria sem temperatura_fundo (firmware anterior à T2.9)', () => {
-  const { temperatura_fundo: _, ...antigo } = VALIDOS['grupo3/telemetria'];
-  assert.ok(validar('grupo3/telemetria', JSON.stringify(antigo)).ok);
 });
 
 test('rejeita JSON inválido, payload que não é objeto e tópico fora do contrato', () => {
@@ -77,7 +72,6 @@ test('rejeita telemetria fora do contrato', () => {
   rejeita('grupo3/telemetria', { temperatura: 27.5 }, /temperatura deve ser inteiro/);
   rejeita('grupo3/telemetria', { umidade: 101 }, /umidade fora da faixa/);
   rejeita('grupo3/telemetria', { distancia_cm: '5.8' }, /distancia_cm deve ser número/);
-  rejeita('grupo3/telemetria', { temperatura_fundo: '24.3' }, /temperatura_fundo deve ser número/);
   rejeita('grupo3/telemetria', { nivel_pct: undefined }, /nivel_pct ausente/);
   rejeita('grupo3/telemetria', { distancia_cm: null }, /nivel_pct deve ser null/);
 });
