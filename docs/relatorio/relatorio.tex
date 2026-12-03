@@ -19,7 +19,7 @@
 \usepackage{sbc-template}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
-\usepackage[brazil]{babel}
+\usepackage[brazilian]{babel}
 \usepackage{graphicx,url}
 \usepackage{booktabs,tabularx,array}
 \usepackage{xcolor}
@@ -30,10 +30,17 @@
 
 \sloppy
 
+% TeX Live 2026: o babel usa \normalsfcodes ao abrir o documento; se o núcleo
+% do LaTeX não tiver o comando, define com o espaçamento normal do inglês.
+\providecommand{\normalsfcodes}{\nonfrenchspacing}
+
 % ---------- marcador de texto pendente (some quando o grupo escreve) ----------
+% (dentro do Abstract/Resumo, pula a linha do rótulo para a caixa caber)
+\makeatletter
 \newcommand{\escrever}[1]{%
-  \par\noindent\fcolorbox{red}{red!5}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
+  \par\if@inlabel\mbox{}\par\fi\noindent\fcolorbox{red}{red!5}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
   \small\sffamily\color{red}\textbf{[A ESCREVER]} #1}}\par}
+\makeatother
 % versão curta, para dentro de tabela, título, autores e e-mail
 \newcommand{\pendente}[1]{{\sffamily\color{red}[#1]}}
 
@@ -74,8 +81,8 @@
 % Título sugerido pela IA a pedido do grupo: citar na declaração de uso de IA.
 \title{IoT e Blockchain para Rastreabilidade de Lotes\\ em um Silo de Grãos}
 
-\author{Davi Marques Oliveira\inst{1}, Luiz Felipe Andreto Nogueira\inst{1},
-  Caio Ferreira Lira de Oliveira\inst{1}, Júlia Sales Novais\inst{1},
+\author{Davi Marques Oliveira\inst{1}, Luiz Felipe Andreto Nogueira\inst{1},\
+  Caio Ferreira Lira de Oliveira\inst{1}, Júlia Sales Novais\inst{1},\
   Luis Guilherme Lauria\inst{1}}
 
 \address{CESAR School -- Recife, PE -- Brasil
