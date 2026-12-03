@@ -304,6 +304,20 @@ Resumo e evidências: [`docs/entregas/M1/README.md`](docs/entregas/M1/README.md)
   - [ ] Na placa: aquecer o DHT11 acima de 30 °C (ou umidade > 70%) acende o LED vermelho e publica em `grupo3/alerta`
 - **Evidência:** `docs/entregas/M2/t2.10-leds.log` (monitor serial) + foto dos LEDs
 
+### T2.12 — Usar os LEDs dos GPIO 22/23 como confirmação dos botões
+- **Marco:** M2
+- **Status:** review
+- **Responsável:** Davi
+- **Depende de:** T2.10
+- **Descrição:** no teste na placa de 2026-12-03, os dois LEDs ficaram acesos direto (alerta pela umidade de 95% e ventilação ligada por comando). Davi decidiu que os LEDs servem para confirmar o aperto: amarelo (GPIO 22) com o botão de entrada (amarelo), vermelho (GPIO 23) com o de saída (vermelho). Repete a lógica da T2.7 (que usava os GPIO 33/32) na pinagem montada. Alerta e ventilação ficam sem LED e continuam no MQTT.
+- **Critérios de aceite:**
+  - [x] `pio run -e esp32dev` sem warnings novos
+  - [ ] Na placa: apertar a entrada acende o amarelo e apertar a saída acende o vermelho, junto com a linha `[BOTAO]`; soltar apaga (após o debounce de 200 ms)
+  - [ ] Na placa: alerta ativo e comando `LIGAR` em `grupo3/cmd` não acendem LED, mas continuam publicando em `grupo3/alerta` / `grupo3/ventilacao`
+  - [x] `docs/arquitetura.md` §2 com a função nova dos LEDs
+- **Observações:** a `TaskBotao` acende o LED do próprio botão ao confirmar o aperto e apaga depois do debounce; a ISR não muda. `LED_ALERTA_PIN` e `LED_VENTILACAO_PIN` deixaram de ser definidos, e o código dos dois LEDs fica sob `#ifdef` (basta definir um GPIO livre para voltar). Substitui a T2.7 (GPIO 33/32, branch não mesclada).
+- **Evidência:** `docs/entregas/M2/t2.12-leds.log` (monitor serial) + vídeo dos LEDs com os botões
+
 ## M3 — Ingestão e persistência · tag `v0.3.0`
 
 **Critério do marco:** 100% das mensagens do M2 persistidas; testes passando.
