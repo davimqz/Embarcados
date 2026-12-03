@@ -1,0 +1,4 @@
+# Resumo do banco da placa real ao fim da sessão (2026-12-03T15:32:06.913Z)
+leituras por tópico: [{"topico":"grupo3/alerta","n":1,"seq_min":1,"seq_max":1},{"topico":"grupo3/silo/evento","n":7,"seq_min":3,"seq_max":9},{"topico":"grupo3/status","n":1,"seq_min":null,"seq_max":null},{"topico":"grupo3/telemetria","n":119,"seq_min":58,"seq_max":176},{"topico":"grupo3/ventilacao","n":1,"seq_min":1,"seq_max":1}]
+ocorrencias_seq: [{"n":0}]
+lotes: [{"id":1,"primeiro_id":1,"ultimo_id":50,"quantidade":50,"motivo":"quantidade","merkle_root":"5a7c19f58da87917c8eb815f988017263b740686b335c70557050276f908acd1","tx_hash":"9f6053dfdf44ef0762978f7475f24a1e5ab54a022bd4b6bbcfb60cdef2b65c08"},{"id":2,"primeiro_id":51,"ultimo_id":100,"quantidade":50,"motivo":"quantidade","merkle_root":"dbba7f12efe78acb46cd5736c0f3e813bf9d8197708a8d7cfd4b2c5976e1ffcc","tx_hash":"d7fbd00a15109a56494273e169aec02f45ea495f64f5ade16cfcf226e9d38db6"}]
