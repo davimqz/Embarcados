@@ -572,3 +572,35 @@ _Tasks T4.1–T4.3 a detalhar._
   - [x] `.gitignore`, `CLAUDE.md`, `README.md`, `docs/arquitetura.md` e READMEs das pastas com os caminhos novos
 - **Observações:** feito com `git mv` (histórico preservado). Os caminhos relativos do código (`../.env`, `../dados/silo.db`, proxy do Vite) não mudaram, porque `backend/` e `frontend/` se moveram inteiros. `config.h`, `.env`, `silo.db`, `node_modules/` e `.pio/` foram junto com as pastas. Os logs de bancada da T2.11 (não commitados) ficaram num `git stash` da branch dela. Tasks já fechadas, ADRs e evidências antigas continuam com os caminhos da época (são registro histórico); o mapa acima traduz.
 - **Evidência:** `docs/entregas/M6/T6.5-estrutura.log`
+
+### T6.6 — Montar o esqueleto do relatório CSBC em LaTeX
+- **Marco:** M6
+- **Status:** review
+- **Responsável:** Davi
+- **Depende de:** —
+- **Descrição:** o enunciado pede o relatório no template SBC (introdução, metodologia, resultados, códigos em apêndice), entregue como `Projeto_Embarcados_Grupo3.pdf` até 03/12. Pela regra da disciplina, IA só revisa o texto: aqui entram só o esqueleto, as tabelas e figuras tiradas do repo, o apêndice de código e as referências; o texto corrido é do grupo.
+- **Critérios de aceite:**
+  - [ ] `docs/relatorio/` com o template SBC, seções na ordem do enunciado e marcadores `[A ESCREVER]` visíveis no PDF
+  - [ ] Tabelas (componentes e pinagem, tasks do FreeRTOS, filas e semáforos, tópicos MQTT, resultados) conferidas com o código da `main`
+  - [ ] `docs/relatorio/montar.py` copia o código do apêndice e gera o `.zip` que compila no Overleaf sem erro
+  - [ ] Seção de declaração de uso de IA presente
+- **Evidência:** `docs/relatorio/relatorio-esqueleto.pdf` (compilado no Overleaf)
+- **Atualização 2026-12-03:** o professor autorizou IA também na redação; o texto de todas as seções foi redigido
+  (580c50c) e o bug do `sbc-template.sty` no TeX Live 2026 foi corrigido (236ea37). Pendências para fechar:
+  - **Sem a placa (dá para fazer agora)**
+    - [ ] Grupo ler o PDF inteiro e corrigir o que não reconhecer (atenção aos trabalhos relacionados)
+    - [ ] Conferir a declaração de uso de IA (já no modelo do enunciado)
+    - [ ] Ter a autorização do professor por escrito (o enunciado ainda diz "IA só para revisão")
+    - [ ] Resistor do LED amarelo (D22): informar o valor; hoje aparece só "R" no esquemático
+  - **Depende de decisão do grupo**
+    - [ ] Decisão 14 (ventilação): se o comando remoto sair, apagar a seta "cmd" da Figura 1 e a linha da ventoinha
+  - **Com a placa em mãos**
+    - [ ] Confirmar os pinos dos LEDs: alerta no GPIO 23 e ventilação no 22 (T2.10; na `main` está invertido)
+    - [ ] Rodar 10 min de telemetria e ver se o `seq` não tem buracos → preencher a linha na Tabela 5
+    - [ ] Medir o tempo botão → painel (< 2 s) → preencher a linha na Tabela 5 e ajustar a Discussão
+    - [ ] (Opcional, recomendada) foto do protótipo montado → `figuras/prototipo.jpg` (bloco comentado no `.tex`)
+  - **Entrega (até 03/12, 23h59)**
+    - [ ] `python docs/relatorio/montar.py` → subir o zip no Overleaf → baixar o PDF
+    - [ ] Salvar o PDF como `docs/Projeto_Embarcados_Grupo3.pdf` (o enunciado pede o PDF em `/docs`)
+    - [ ] Merge na `main` e push (o repositório precisa estar público com o relatório)
+    - [ ] Enviar no Classroom: o PDF + o link do GitHub
