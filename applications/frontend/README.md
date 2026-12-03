@@ -12,10 +12,10 @@ system, componentes no estilo shadcn/ui e gráficos com Recharts. A pasta se cha
 
 ```bash
 # terminal 1: servidor do painel (ver applications/backend/README.md; .env com o broker da placa)
-cd backend && npm install && npm run servidor
+cd applications/backend && npm install && npm run servidor
 
 # terminal 2: frontend
-cd frontend
+cd applications/frontend
 npm install
 npm run dev      # http://localhost:5173 (dados da placa) · http://localhost:5173/?dados=demo (simulado)
 npm run build    # checagem de tipos + build de produção em dist/
