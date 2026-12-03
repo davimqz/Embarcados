@@ -509,14 +509,15 @@ _Tasks T4.1–T4.3 a detalhar._
 
 ### T6.1 — Escrever o README final com o passo a passo de cada parte
 - **Marco:** M6
-- **Status:** todo
-- **Responsável:** —
+- **Status:** review
+- **Responsável:** Davi
 - **Depende de:** T5.5
 - **Descrição:** o README hoje cobre firmware e backend por cima. Ele passa a ter o passo a passo, do clone à demo: pré-requisitos (versões), `config.h` e `.env`, gravar a placa, broker, `servidor`, `anchor`, frontend, carteira Preprod e verificação. Quem nunca viu o projeto consegue subir tudo sozinho.
 - **Critérios de aceite:**
-  - [ ] Seções: pré-requisitos, configuração (`config.h`, `.env`), firmware, broker, ingest, anchor, frontend, carteira/Blockfrost, verificação/adulteração
-  - [ ] Cada comando do README foi executado num clone limpo e funciona (log salvo)
-  - [ ] Modo sem placa (simulador) e modo com placa explicados
+  - [x] Seções: pré-requisitos, configuração (`config.h`, `.env`), firmware, broker, ingest, anchor, frontend, carteira/Blockfrost, verificação/adulteração
+  - [ ] Cada comando do README foi executado num clone limpo e funciona (log salvo) — feito em 2026-12-03, menos gravar/monitorar a placa, faucet e verificação contra a cadeia (ver Observações)
+  - [x] Modo sem placa (simulador) e modo com placa explicados
+- **Observações:** README reescrito em 9 passos, com uma tabela de modo (sem placa × com placa) e um resumo dos terminais. Em 2026-12-03, num clone limpo (Node 24.19, npm 11.17, PlatformIO 6.2), passaram: `verificar-segredos.sh`, `pio run` (esp32dev + teste-rgb), `npm install` + `npm test` (67), broker + simulador + `servidor` (`/api/saude` com 64 gravadas), `anchor` (6 lotes), `npm run build` e `npm run dev` do frontend (proxy `/api/lotes` ok), `conferir_roots.py` (todas batem), `npm run carteira -- --nova` (carteira descartável) e `npm run adulterar`. O teste achou dois problemas, corrigidos nesta task: (1) com npm 11, o `npm install` do backend rodava `node-gyp rebuild` no better-sqlite3 e falhava sem o Visual Studio, embora o pacote traga os binários prontos; `applications/backend/.npmrc` com `ignore-scripts=true` resolve (nenhuma outra dependência tem script de instalação); (2) `verificar-segredos.sh` acusava os valores de exemplo de um `config.h` recém-copiado; agora ignora valores iguais aos do `config.example.h`. Também corrigidos os `cd backend`/`cd frontend` antigos dos READMEs de `applications/`. **Fica em review** até rodar os passos com a placa (gravar, monitor, broker real) e uma ancoragem real seguindo só o README, conforme a exceção do M6.
 - **Evidência:** `docs/entregas/M6/T6.1-clone-limpo.log`
 
 ### T6.2 — Desenhar o diagrama final e justificar as decisões de FreeRTOS

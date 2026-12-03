@@ -1,0 +1,269 @@
+# T6.1 — comandos do README num clone limpo (2026-12-03 08:35)
+
+node v24.19.0 · npm 11.17.0 · PlatformIO Core, version 6.2.0
+
+## Passo 1: clone (do repositório local, branch m6/t6.1-readme, ainda sem push)
+$ cd <teste>; git clone --branch m6/t6.1-readme "<repositório local>" Embarcados
+Cloning into 'Embarcados'...
+done.
+-> código de saída: 0
+
+## Passo 2: configuração
+$ cd <teste>\Embarcados; copy esp32-esp8266\include\config.example.h esp32-esp8266\include\config.h && copy applications\backend\.env.example applications\backend\.env && git status --short --ignored esp32-esp8266/include applications/backend
+        1 file(s) copied.
+        1 file(s) copied.
+!! applications/backend/.env
+!! esp32-esp8266/include/config.h
+-> código de saída: 0
+(.env do teste: BROKER_PORTA=18830, MQTT_URL=mqtt://localhost:18830, SERVIDOR_PORTA=3099, LOTE_MAX_LEITURAS=10, LOTE_MAX_SEGUNDOS=60)
+
+## Passo 2: verificar segredos
+$ cd <teste>\Embarcados; bash scripts/verificar-segredos.sh
+Commits analisados (todas as refs): 174
+
+1) Valores reais dos arquivos de configuração locais
+  senha do Wi-Fi (WIFI_PASSWORD): (sem valor local, não verificado)
+  chave da Blockfrost: (sem valor local, não verificado)
+  mnemônico: (sem valor local, não verificado)
+  SSID do Wi-Fi (aviso): (sem valor local, não verificado)
+
+2) Padrões genéricos
+  ID de projeto Blockfrost: nada
+  chave privada Cardano/BIP32: nada
+  chave PEM: nada
+  skey em cborHex: nada
+
+3) Arquivos sensíveis que já entraram em algum commit
+  nenhum
+
+RESULTADO: nenhum segredo no histórico (o SSID, se listado, é aviso conhecido).
+-> código de saída: 0
+
+## Passo 3: firmware
+$ cd <teste>\Embarcados\esp32-esp8266; pio run
+Compiling .pio\build\teste-rgb\FrameworkArduino\main.cpp.o
+Compiling .pio\build\teste-rgb\FrameworkArduino\stdlib_noniso.c.o
+Compiling .pio\build\teste-rgb\FrameworkArduino\wiring_pulse.c.o
+Compiling .pio\build\teste-rgb\FrameworkArduino\wiring_shift.c.o
+Archiving .pio\build\teste-rgb\libFrameworkArduino.a
+Linking .pio\build\teste-rgb\firmware.elf
+Retrieving maximum program size .pio\build\teste-rgb\firmware.elf
+Checking size .pio\build\teste-rgb\firmware.elf
+Advanced Memory Usage is available via "PlatformIO Home > Project Inspect"
+RAM:   [=         ]   6.6% (used 21464 bytes from 327680 bytes)
+Flash: [==        ]  20.6% (used 269777 bytes from 1310720 bytes)
+Building .pio\build\teste-rgb\firmware.bin with action:
+  "$PYTHONEXE" "$OBJCOPY" --chip esp32 elf2image --flash_mode ${__get_board_flash_mode(__env__)} --flash_freq ${__get_board_f_image(__env__)} --flash_size 4MB --elf-sha256-offset 0xb0 -o $TARGET $SOURCES
+Building .pio\build\teste-rgb\firmware.bin
+esptool.py v4.11.0
+Creating esp32 image...
+Merged 2 ELF sections
+Successfully created esp32 image.
+========================= [SUCCESS] Took 16.30 seconds =========================
+
+Environment    Status    Duration
+-------------  --------  ------------
+esp32dev       SUCCESS   00:00:28.464
+teste-rgb      SUCCESS   00:00:16.298
+========================= 2 succeeded in 00:00:44.762 =========================
+-> código de saída: 0
+
+## Passo 4/5: npm install (backend)
+$ cd <teste>\Embarcados\applications\backend; npm install --no-fund --no-audit
+
+added 302 packages in 13s
+-> código de saída: 0
+
+## Passo 5: npm test
+$ cd <teste>\Embarcados\applications\backend; npm test
+✔ histórico continua igual depois de fechar e reabrir o banco (55.7185ms)
+✔ aceita o exemplo do contrato de cada tópico, sem alterar o payload (3.9952ms)
+✔ aceita ts null, leituras null e campos a mais (0.4112ms)
+✔ rejeita JSON inválido, payload que não é objeto e tópico fora do contrato (0.3662ms)
+✔ rejeita device_id, ts e seq fora do contrato em qualquer tópico com seq (1.9877ms)
+✔ rejeita evento fora do contrato (0.5368ms)
+✔ rejeita status fora do contrato (0.2232ms)
+✔ rejeita telemetria fora do contrato (0.277ms)
+✔ rejeita alerta fora do contrato (0.2383ms)
+✔ rejeita ventilacao fora do contrato (0.352ms)
+✔ sequência normal não gera ocorrência (1.772ms)
+✔ buraco 7 → 9 é registrado com o intervalo faltante (0.5835ms)
+✔ duplicata (mesmo seq e payload) é registrada e não é gravada, mesmo fora de ordem (0.3145ms)
+✔ seq menor com payload novo é reboot, não erro; se não recomeçou em 1, também acusa o buraco (0.2912ms)
+✔ cada placa e cada tópico têm seq próprio; status (sem seq) passa direto (0.2424ms)
+✔ retoma do banco: mensagem retida já gravada é duplicata; o seq seguinte não vira reboot (7.8846ms)
+✔ ocorrência é gravada em ocorrencias_seq (1.6041ms)
+ℹ tests 67
+ℹ suites 0
+ℹ pass 67
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2766.736
+-> código de saída: 0
+
+## broker
+$ cd <teste>\Embarcados\applications\backend; npm run broker  (PID 18424)
+
+## simulador
+$ cd <teste>\Embarcados\applications\backend; npm run simulador -- --intervalo 1000  (PID 24128)
+
+## servidor
+$ cd <teste>\Embarcados\applications\backend; npm run servidor  (PID 27532)
+
+## anchor
+$ cd <teste>\Embarcados\applications\backend; npm run anchor  (PID 34560)
+
+## Passo 6: npm install (frontend)
+$ cd <teste>\Embarcados\applications\frontend; npm install --no-fund --no-audit
+
+added 81 packages in 15s
+-> código de saída: 0
+
+## Passo 6: npm run build
+$ cd <teste>\Embarcados\applications\frontend; npm run build
+
+> frontend-silo-grupo3@0.0.0 build
+> tsc -b && vite build
+
+vite v8.3.8 building client environment for production...
+transforming...
+✓ 2518 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.64 kB │ gzip:   0.40 kB
+dist/assets/index-Ds0rBqHe.css   26.94 kB │ gzip:   5.92 kB
+dist/assets/index-DbG6QJIN.js   730.85 kB │ gzip: 214.87 kB
+
+✓ built in 865ms
+-> código de saída: 0
+
+## frontend
+$ cd <teste>\Embarcados\applications\frontend; npm run dev  (PID 20808)
+
+## Passo 5: GET /api/saude
+{"broker":"mqtt://localhost:18830","conectado":true,"gravadas":64,"ocorrencias_seq":0,"paineis":0}
+
+## Passo 6: GET http://localhost:5173 (frontend) e /api/lotes pelo proxy do Vite
+HTTP 200, 799 bytes, título: Silo · Grupo 3
+[{"id":6,"primeiro_id":51,"ultimo_id":60,"quantidade":10,"fechado_em":1796297885302,"motivo":"quantidade","merkle_root":"828d68f8efeda449d8bcbbbabac0dbd336bb0542a965f247dfa36b34f281253a","tx_hash":null,"ancorado_em":null,"enviado_em":null,"explorer":null},{"id":5,"primeiro_id":41,"ultimo_id":50,"quantidade":10,"fechado_em":1796297875279,"motivo":"quantidade","merkle_root":"4d23ea13fa320398dc0aa969ce81ca7d5e484c6aeb80e2bf7092d4a97ef20ddc","tx_hash":null,"ancorado_em":null,"enviado_em":null,"explorer":null},{"id":4,"primeiro_id":31,"ultimo_id":40,"quantidade":10,"fechado_em":1796297865271,"motivo":"quantidade","merkle_root":"845f2a295d537b701b954236785ada9b595293a506860a49fa0b941bfa10195c","tx_hash":null,"ancorado_em":null,"enviado_em":null,"explorer":null}]
+
+### saída de broker (últimas linhas)
+2026-12-03 08:37:55 [MQTT] grupo3/telemetria de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796297875,"seq":49,"temperatura":26,"umidade":60,"distancia_cm":6.3,"nivel_pct":63}
+2026-12-03 08:37:56 [MQTT] grupo3/telemetria de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796297876,"seq":50,"temperatura":26,"umidade":60,"distancia_cm":6.4,"nivel_pct":62}
+2026-12-03 08:37:57 [MQTT] grupo3/telemetria de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796297877,"seq":51,"temperatura":26,"umidade":60,"distancia_cm":6.4,"nivel_pct":62}
+2026-12-03 08:37:58 [MQTT] grupo3/telemetria de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796297878,"seq":52,"temperatura":26,"umidade":60,"distancia_cm":6.4,"nivel_pct":62}
+2026-12-03 08:37:59 [MQTT] grupo3/telemetria de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796297879,"seq":53,"temperatura":26,"umidade":59,"distancia_cm":6.3,"nivel_pct":63}
+2026-12-03 08:38:00 [MQTT] grupo3/telemetria de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796297880,"seq":54,"temperatura":26,"umidade":60,"distancia_cm":6.3,"nivel_pct":63}
+2026-12-03 08:38:01 [MQTT] grupo3/telemetria de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796297881,"seq":55,"temperatura":26,"umidade":61,"distancia_cm":6.2,"nivel_pct":64}
+2026-12-03 08:38:02 [MQTT] grupo3/telemetria de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796297882,"seq":56,"temperatura":26,"umidade":60,"distancia_cm":6.2,"nivel_pct":64}
+2026-12-03 08:38:03 [MQTT] grupo3/telemetria de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796297883,"seq":57,"temperatura":26,"umidade":61,"distancia_cm":6.3,"nivel_pct":63}
+2026-12-03 08:38:04 [MQTT] grupo3/telemetria de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796297884,"seq":58,"temperatura":26,"umidade":60,"distancia_cm":6.3,"nivel_pct":63}
+2026-12-03 08:38:05 [MQTT] grupo3/telemetria de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796297885,"seq":59,"temperatura":26,"umidade":60,"distancia_cm":6.2,"nivel_pct":64}
+2026-12-03 08:38:06 [MQTT] grupo3/telemetria de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796297886,"seq":60,"temperatura":26,"umidade":61,"distancia_cm":6.2,"nivel_pct":64}
+
+### saída de simulador (últimas linhas)
+2026-12-03 08:37:57 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-sim0001","ts":1796297877,"seq":51,"temperatura":26,"umidade":60,"distancia_cm":6.4,"nivel_pct":62}
+2026-12-03 08:37:58 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-sim0001","ts":1796297878,"seq":52,"temperatura":26,"umidade":60,"distancia_cm":6.4,"nivel_pct":62}
+2026-12-03 08:37:59 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-sim0001","ts":1796297879,"seq":53,"temperatura":26,"umidade":59,"distancia_cm":6.3,"nivel_pct":63}
+2026-12-03 08:38:00 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-sim0001","ts":1796297880,"seq":54,"temperatura":26,"umidade":60,"distancia_cm":6.3,"nivel_pct":63}
+2026-12-03 08:38:01 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-sim0001","ts":1796297881,"seq":55,"temperatura":26,"umidade":61,"distancia_cm":6.2,"nivel_pct":64}
+2026-12-03 08:38:02 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-sim0001","ts":1796297882,"seq":56,"temperatura":26,"umidade":60,"distancia_cm":6.2,"nivel_pct":64}
+2026-12-03 08:38:03 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-sim0001","ts":1796297883,"seq":57,"temperatura":26,"umidade":61,"distancia_cm":6.3,"nivel_pct":63}
+2026-12-03 08:38:04 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-sim0001","ts":1796297884,"seq":58,"temperatura":26,"umidade":60,"distancia_cm":6.3,"nivel_pct":63}
+2026-12-03 08:38:05 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-sim0001","ts":1796297885,"seq":59,"temperatura":26,"umidade":60,"distancia_cm":6.2,"nivel_pct":64}
+2026-12-03 08:38:06 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-sim0001","ts":1796297886,"seq":60,"temperatura":26,"umidade":61,"distancia_cm":6.2,"nivel_pct":64}
+2026-12-03 08:38:07 [MQTT] Erro: read ECONNRESET
+2026-12-03 08:38:07 [MQTT] Sem conexao com o broker. Nova tentativa em 5 s.
+
+### saída de servidor (últimas linhas)
+2026-12-03 08:38:02 [DB] #60 grupo3/telemetria seq=56 sha256=72c84af1686e592e…
+2026-12-03 08:38:02 [MQTT] grupo3/telemetria {"device_id":"esp32-grupo3-sim0001","ts":1796297882,"seq":56,"temperatura":26,"umidade":60,"distancia_cm":6.2,"nivel_pct":64} → 0 painel(is)
+2026-12-03 08:38:03 [DB] #61 grupo3/telemetria seq=57 sha256=f212ab5b81a72c3a…
+2026-12-03 08:38:03 [MQTT] grupo3/telemetria {"device_id":"esp32-grupo3-sim0001","ts":1796297883,"seq":57,"temperatura":26,"umidade":61,"distancia_cm":6.3,"nivel_pct":63} → 0 painel(is)
+2026-12-03 08:38:04 [DB] #62 grupo3/telemetria seq=58 sha256=e154d5f2d4e48844…
+2026-12-03 08:38:04 [MQTT] grupo3/telemetria {"device_id":"esp32-grupo3-sim0001","ts":1796297884,"seq":58,"temperatura":26,"umidade":60,"distancia_cm":6.3,"nivel_pct":63} → 0 painel(is)
+2026-12-03 08:38:05 [DB] #63 grupo3/telemetria seq=59 sha256=d24b103c4a17b699…
+2026-12-03 08:38:05 [MQTT] grupo3/telemetria {"device_id":"esp32-grupo3-sim0001","ts":1796297885,"seq":59,"temperatura":26,"umidade":60,"distancia_cm":6.2,"nivel_pct":64} → 0 painel(is)
+2026-12-03 08:38:06 [DB] #64 grupo3/telemetria seq=60 sha256=b92af04faf8c4c6b…
+2026-12-03 08:38:06 [MQTT] grupo3/telemetria {"device_id":"esp32-grupo3-sim0001","ts":1796297886,"seq":60,"temperatura":26,"umidade":61,"distancia_cm":6.2,"nivel_pct":64} → 0 painel(is)
+2026-12-03 08:38:07 [MQTT] Erro: read ECONNRESET
+2026-12-03 08:38:07 [MQTT] Sem conexão com o broker
+
+### saída de anchor (últimas linhas)
+> silo-backend@0.0.0 anchor
+> node --env-file-if-exists=.env anchor/servico.ts
+
+2026-12-03 08:37:10 [LOTE] Banco em <teste>\Embarcados\applications\backend\dados\silo.db: 0 lote(s), 6 leitura(s) pendente(s)
+2026-12-03 08:37:10 [LOTE] Fecha a cada 10 leituras ou 60 s de espera
+2026-12-03 08:37:10 [CHAIN] Ancoragem desligada: falta BLOCKFROST_PROJECT_ID e CARDANO_MNEMONICO no .env
+2026-12-03 08:37:15 [LOTE] #1 fechado por quantidade: leituras 1–10 (10) root=e2d7d3de8658a167fa1506715e258e3ee0f54417ea0a85be046e645ea8af9649
+2026-12-03 08:37:25 [LOTE] #2 fechado por quantidade: leituras 11–20 (10) root=df8c4ef77deeadb087f0dd97397bcc9f74ba798d69005e3c98550c49cf20fbf2
+2026-12-03 08:37:35 [LOTE] #3 fechado por quantidade: leituras 21–30 (10) root=d4606e8332f0513e2ea3caf714ac4bf06b6c01cbae69effa8c9b1fb2f3262b7c
+2026-12-03 08:37:45 [LOTE] #4 fechado por quantidade: leituras 31–40 (10) root=845f2a295d537b701b954236785ada9b595293a506860a49fa0b941bfa10195c
+2026-12-03 08:37:55 [LOTE] #5 fechado por quantidade: leituras 41–50 (10) root=4d23ea13fa320398dc0aa969ce81ca7d5e484c6aeb80e2bf7092d4a97ef20ddc
+2026-12-03 08:38:05 [LOTE] #6 fechado por quantidade: leituras 51–60 (10) root=828d68f8efeda449d8bcbbbabac0dbd336bb0542a965f247dfa36b34f281253a
+
+### saída de frontend (últimas linhas)
+
+> frontend-silo-grupo3@0.0.0 dev
+> vite
+
+
+  VITE v8.3.8  ready in 431 ms
+
+  ➜  Local:   http://localhost:5173/
+  ➜  Network: use --host to expose
+
+## Passo 7: conferir roots em Python
+$ cd <teste>\Embarcados\applications\backend; python anchor/conferir_roots.py dados/silo.db
+lote #1 leituras 1-10 (10/10) hashes=ok root python=e2d7d3de8658a167... gravada=e2d7d3de8658a167... BATE
+lote #2 leituras 11-20 (10/10) hashes=ok root python=df8c4ef77deeadb0... gravada=df8c4ef77deeadb0... BATE
+lote #3 leituras 21-30 (10/10) hashes=ok root python=d4606e8332f0513e... gravada=d4606e8332f0513e... BATE
+lote #4 leituras 31-40 (10/10) hashes=ok root python=845f2a295d537b70... gravada=845f2a295d537b70... BATE
+lote #5 leituras 41-50 (10/10) hashes=ok root python=4d23ea13fa320398... gravada=4d23ea13fa320398... BATE
+lote #6 leituras 51-60 (10/10) hashes=ok root python=828d68f8efeda449... gravada=828d68f8efeda449... BATE
+todas as roots batem
+-> código de saída: 0
+
+## Passo 8: carteira (sem mnemônico, sem chave)
+$ cd <teste>\Embarcados\applications\backend; npm run carteira
+
+> silo-backend@0.0.0 carteira
+> node --env-file-if-exists=.env anchor/carteira.ts
+
+[CARTEIRA] sem CARDANO_MNEMONICO no .env; rode `npm run carteira -- --nova`.
+-> código de saída: 1
+
+## Passo 9: adulterar uma cópia
+$ cd <teste>\Embarcados\applications\backend; npm run adulterar -- dados/silo.db dados/adulterado.db payload 5
+
+> silo-backend@0.0.0 adulterar
+> node anchor/adulterar.ts dados/silo.db dados/adulterado.db payload 5
+
+[ADULTERAR] cópia dados/adulterado.db criada a partir de dados/silo.db (origem intacta)
+[ADULTERAR] leitura #5 (grupo3/telemetria), lote #1, ação payload
+[ADULTERAR] antes:  {"device_id":"esp32-grupo3-sim0001","ts":1796297829,"seq":3,"temperatura":26,"umidade":60,"distancia_cm":7.4,"nivel_pct":51}
+[ADULTERAR]         hash 17c6198de1aeb3eacd4323339fe65c916aa0fb7ba2f8f4ec49e1de2634e5da3e
+[ADULTERAR] depois: {"device_id":"esp32-grupo3-sim0001","ts":1796297829,"seq":3,"temperatura":27,"umidade":60,"distancia_cm":7.4,"nivel_pct":51}
+[ADULTERAR]         hash 17c6198de1aeb3eacd4323339fe65c916aa0fb7ba2f8f4ec49e1de2634e5da3e (igual: hash não refeito)
+[ADULTERAR] agora: BANCO_CAMINHO=dados/adulterado.db npm run servidor e verificar o lote na aba Integridade
+-> código de saída: 0
+
+# fim
+
+## Passo 8: gerar carteira de teste descartável (só no clone)
+$ npm run carteira -- --nova && npm run carteira
+[CARTEIRA] endereço Preprod: addr_test1qp8zj4aneh4me7hn4p0y260tvdhswdg7zdfmy9hscnqapcmtd4cxh3jt8pgq2gnr97le8munt2jx284lds3vgqt7rwxql4al5r
+[CARTEIRA] próximo passo: pedir tADA no faucet da Preprod para esse endereço
+
+[CARTEIRA] endereço Preprod: addr_test1qp8zj4aneh4me7hn4p0y260tvdhswdg7zdfmy9hscnqapcmtd4cxh3jt8pgq2gnr97le8munt2jx284lds3vgqt7rwxql4al5r
+[CARTEIRA] sem BLOCKFROST_PROJECT_ID no .env; saldo não consultado.
+-> código de saída: 0
+
+# Não executado neste teste
+- `pio run -t upload` e `pio device monitor` (passo 3): a placa não estava ligada a este computador.
+- Faucet e ancoragem real (passo 8) e verificação contra a cadeia (passo 9): a carteira do clone é descartável e sem
+  tADA; o fluxo na Preprod já foi validado ao vivo na T5.3–T5.5 (docs/entregas/M5/).
+- Portas trocadas no .env do clone (18830/3099), porque nesta máquina o VS Code ocupa a 3000; os comandos são os do README.
