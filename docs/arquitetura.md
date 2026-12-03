@@ -63,10 +63,10 @@ passa por fila.
 | 1 | Termistor NTC 10 kΩ (β 3950) + resistor 10 kΩ | Montado no fundo do silo, mas fora da telemetria: deixado de lado em 2026-12-03 (T2.9) |
 | 1 | HC-SR04 | Nível de grão (distância do topo até a superfície) |
 | 2 | Botão táctil | Amarelo = entrada de lote · vermelho = saída de lote |
-| 1 | LED RGB 5 mm, cátodo comum (só o canal vermelho) | Alerta local de temperatura/umidade |
-| 1 | LED RGB 5 mm, cátodo comum (só o canal azul ou verde) | Ventilação do silo (comando remoto, sempre manual) |
-| 1 | Resistor 220 Ω | Canal vermelho do LED de alerta |
-| 1 | Resistor 100 Ω | Canal azul/verde do LED de ventilação (com 220 Ω ele fica fraco a 3,3 V) |
+| 1 | LED 5 mm amarelo | Confirma o aperto do botão de entrada (GPIO 22, T2.12) |
+| 1 | LED 5 mm vermelho | Confirma o aperto do botão de saída (GPIO 23, T2.12) |
+| 2 | Resistor 220 Ω | Em série com cada LED (amarelo e vermelho) |
+| 1 | Ventoinha 120 × 120 × 25 mm, 12 V + fonte própria | Ventilação do silo, sempre ligada (sem ligação com a ESP32) |
 | 2 | Resistor 1 kΩ + 2 kΩ (ou 1 kΩ + 2 × 1 kΩ em série) | Divisor de tensão do ECHO do HC-SR04 |
 | 1 | Protoboard de 400 pontos (com trilhos de alimentação) | ESP32 encaixado nela + resistores. Um trilho com 3,3 V (DHT11) e o outro com 5 V do VIN (HC-SR04) |
 | — | Jumpers | Ligações até os sensores, LEDs e botões, que ficam no corpo e na tampa do silo |

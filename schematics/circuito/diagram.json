@@ -37,7 +37,7 @@
     },
     {
       "type": "wokwi-resistor",
-      "id": "r_led_r",
+      "id": "r_led_saida",
       "top": 269.35,
       "left": 140,
       "attrs": {
@@ -47,21 +47,32 @@
     },
     {
       "type": "wokwi-resistor",
-      "id": "r_led_b",
+      "id": "r_led_entrada",
       "top": 269.35,
       "left": 170,
       "attrs": {
-        "value": "100"
+        "value": "220"
       },
       "rotate": 90
     },
     {
-      "type": "wokwi-rgb-led",
-      "id": "led",
+      "type": "wokwi-led",
+      "id": "led_saida",
       "top": 362,
-      "left": 180,
+      "left": 135,
       "attrs": {
-        "common": "cathode"
+        "color": "red",
+        "label": "Saída"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_entrada",
+      "top": 362,
+      "left": 175,
+      "attrs": {
+        "color": "yellow",
+        "label": "Entrada"
       }
     },
     {
@@ -172,7 +183,7 @@
     ],
     [
       "esp:D23",
-      "r_led_r:1",
+      "r_led_saida:1",
       "red",
       [
         "h-125"
@@ -180,15 +191,15 @@
     ],
     [
       "esp:D22",
-      "r_led_b:1",
+      "r_led_entrada:1",
       "blue",
       [
         "h-95"
       ]
     ],
     [
-      "r_led_r:2",
-      "led:R",
+      "r_led_saida:2",
+      "led_saida:A",
       "red",
       [
         "v28.2",
@@ -196,8 +207,8 @@
       ]
     ],
     [
-      "r_led_b:2",
-      "led:B",
+      "r_led_entrada:2",
+      "led_entrada:A",
       "blue",
       [
         "v16.2",
@@ -205,7 +216,7 @@
       ]
     ],
     [
-      "led:COM",
+      "led_saida:C",
       "esp:GND.2",
       "black",
       [
@@ -214,6 +225,12 @@
         "h-15",
         "v131"
       ]
+    ],
+    [
+      "led_entrada:C",
+      "led_saida:C",
+      "black",
+      []
     ],
     [
       "esp:D21",
