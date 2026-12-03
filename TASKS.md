@@ -700,12 +700,12 @@ _Tasks T4.1–T4.3 a detalhar._
     - [ ] Ter a autorização do professor por escrito (o enunciado ainda diz "IA só para revisão")
     - [ ] Resistor do LED amarelo (D22): informar o valor; hoje aparece só "R" no esquemático
   - **Depende de decisão do grupo**
-    - [ ] Decisão 14 (ventilação): se o comando remoto sair, apagar a seta "cmd" da Figura 1 e a linha da ventoinha
+    - [x] Decisão 14 (ventilação): comando remoto ficou (só MQTT, T4.3); seta "cmd" mantida, ventoinha sempre ligada
   - **Com a placa em mãos**
-    - [ ] Confirmar os pinos dos LEDs: alerta no GPIO 23 e ventilação no 22 (T2.10; na `main` está invertido)
-    - [ ] Rodar 10 min de telemetria e ver se o `seq` não tem buracos → preencher a linha na Tabela 5
-    - [ ] Medir o tempo botão → painel (< 2 s) → preencher a linha na Tabela 5 e ajustar a Discussão
-    - [ ] (Opcional, recomendada) foto do protótipo montado → `figuras/prototipo.jpg` (bloco comentado no `.tex`)
+    - [x] Pinos dos LEDs: amarelo 22 / vermelho 23 confirmando os botões (T2.12); tabela, texto e esquemático atualizados
+    - [x] 10 min de telemetria sem buracos de `seq` (M2) → Tabela 5 preenchida
+    - [x] Tempo placa → painel ≤ 1,74 s (T4.6) → Tabela 5 e Discussão ajustadas; lotes da placa real (M5) incluídos
+    - [x] Fotos do protótipo (`figuras/prototipo*.jpg`, Figura do protótipo); esquemático redesenhado sem o NTC
   - **Entrega (até 03/12, 23h59)**
     - [ ] `python docs/relatorio/montar.py` → subir o zip no Overleaf → baixar o PDF
     - [ ] Salvar o PDF como `docs/Projeto_Embarcados_Grupo3.pdf` (o enunciado pede o PDF em `/docs`)
