@@ -677,3 +677,19 @@ _Tasks T4.1–T4.3 a detalhar._
   - [x] `.gitignore`, `CLAUDE.md`, `README.md`, `docs/arquitetura.md` e READMEs das pastas com os caminhos novos
 - **Observações:** feito com `git mv` (histórico preservado). Os caminhos relativos do código (`../.env`, `../dados/silo.db`, proxy do Vite) não mudaram, porque `backend/` e `frontend/` se moveram inteiros. `config.h`, `.env`, `silo.db`, `node_modules/` e `.pio/` foram junto com as pastas. Os logs de bancada da T2.11 (não commitados) ficaram num `git stash` da branch dela. Tasks já fechadas, ADRs e evidências antigas continuam com os caminhos da época (são registro histórico); o mapa acima traduz.
 - **Evidência:** `docs/entregas/M6/T6.5-estrutura.log`
+
+### T6.7 — Avisar pelo Telegram quando o silo entrar em alerta ou a placa cair
+- **Marco:** M6
+- **Status:** review
+- **Responsável:** Davi
+- **Depende de:** T2.3, T1.3
+- **Descrição:** bônus do enunciado (Nota 1: "alertas por e-mail ou apps de mensagens instantâneas", até 10 pts). Serviço `notificador` no backend que assina `grupo3/alerta` e `grupo3/status` e manda mensagem pelo Telegram nas mudanças de estado. Escolha do Telegram (e não e-mail) por Davi em 2026-12-03: bot em 1 min e sem dependência nova.
+- **Critérios de aceite:**
+  - [x] `npm run notificador` avisa ATIVO e NORMAL do alerta (com motivos e leitura) e a queda/volta da placa (LWT)
+  - [x] Mensagem retida ao subir não repete aviso (só um alerta já ATIVO é avisado uma vez); mesmo estado repetido não avisa
+  - [x] Falha do Telegram vai para o log sem derrubar o serviço e sem imprimir o token
+  - [x] `--chats` descobre o `TELEGRAM_CHAT_ID` e `--teste` manda uma mensagem de teste
+  - [x] Testes unitários (decisão de aviso, texto, cliente da Bot API com fetch falso) e teste de ponta a ponta com broker de dev + simulador
+  - [ ] Mensagem real recebida no Telegram com a placa (print do celular)
+- **Observações:** nenhum tópico novo: o contrato só ganhou a nota de assinantes. Token e chat_id ficam no `.env` (modelo no `.env.example`). Sem dependência nova (`fetch` nativo do Node). No teste de ponta a ponta o token é falso de propósito: o Telegram responde 401, o que mostra que cada envio foi disparado na hora certa. 81 testes.
+- **Evidência:** `docs/entregas/M6/T6.7-notificador-simulador.log` + `docs/entregas/M6/T6.7-npm-test.log` + (falta) `docs/entregas/M6/T6.7-telegram.png`

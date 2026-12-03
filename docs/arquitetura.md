@@ -281,3 +281,17 @@ cadeia guarda só a root, não as folhas.
 A metadata de uma transação confirmada não muda, então o servidor a guarda em memória depois da primeira leitura. A
 verificação só lê a cadeia: precisa da chave da Blockfrost, mas não da carteira (`applications/backend/anchor/blockfrost.ts`,
 sem o Mesh SDK).
+
+## 7. Alertas pelo Telegram (T6.7)
+
+Funcionalidade extra (Nota 1 do enunciado). O serviço `notificador` (`applications/backend/notificador/`) é mais um
+assinante do broker, ao lado do `ingest`: lê `grupo3/alerta` e `grupo3/status`, valida com o mesmo contrato do ingest
+e manda uma mensagem pela Bot API do Telegram quando o silo entra ou sai do alerta ou quando a placa cai pelo LWT.
+
+```
+Broker ──grupo3/alerta, grupo3/status──► notificador ──HTTPS (Bot API)──► Telegram (celular do operador)
+```
+
+A decisão de alertar continua na placa (limiar com histerese, LED aceso mesmo sem rede); o notificador só repassa a
+mudança de estado. Ele não depende do banco nem do servidor do painel, então pode rodar em qualquer máquina com acesso
+ao broker e à internet.

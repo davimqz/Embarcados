@@ -23,6 +23,10 @@ Todo tópico ou payload novo é registrado aqui antes de ser implementado.
 - O PubSubClient só publica com QoS 0. O QoS 1 da tabela vale para o LWT (`grupo3/status`) e para a assinatura de
   `grupo3/cmd`.
 
+**Assinantes do backend:** o `ingest` (`npm run servidor`) assina todos os tópicos que a placa publica. O `notificador`
+(`npm run notificador`, T6.7) assina só `grupo3/alerta` e `grupo3/status` e avisa pelo Telegram nas mudanças de estado;
+ele não publica nada nem cria tópico novo (regras em `applications/backend/README.md`).
+
 ## `grupo3/silo/evento`
 
 Publicado pelo ESP32 a cada lote que entra ou sai do silo (botão amarelo = entrada, vermelho = saída).

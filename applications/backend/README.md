@@ -152,6 +152,28 @@ uma leitura **só na cópia** (a origem nunca é tocada; o script não sobrescre
 servidor com `BANCO_CAMINHO=<copia.db>` e clique em "Verificar todos" na aba Integridade: só o lote daquela leitura sai
 adulterado. Roteiro completo em `docs/entregas/M5/T5.5-roteiro.md`.
 
+## Alertas pelo Telegram (T6.7)
+
+Bônus do enunciado ("alertas por apps de mensagens instantâneas"). `npm run notificador` assina `grupo3/alerta` e
+`grupo3/status` e manda uma mensagem pelo Telegram quando:
+
+- o silo entra em **ALERTA** (com os motivos e a leitura) ou volta ao **NORMAL**;
+- a placa cai (`offline` publicado pelo broker como LWT) ou volta a ficar `online`.
+
+Configuração (uma vez):
+
+1. No Telegram, fale com o **@BotFather**, mande `/newbot` e copie o token para `TELEGRAM_BOT_TOKEN` no `.env`.
+2. Mande qualquer mensagem ao bot (ou adicione-o ao grupo da equipe) e rode `npm run notificador -- --chats`. Copie a
+   linha `TELEGRAM_CHAT_ID=...` para o `.env`.
+3. `npm run notificador -- --teste` manda uma mensagem de teste e sai.
+
+Regras: os dois tópicos são retidos, então a mensagem retida que chega ao subir só registra o estado (o serviço não
+repete aviso a cada reinício); a exceção é um alerta já ATIVO, avisado uma vez ao subir. O mesmo estado repetido (a
+placa reinicia e publica o alerta de novo com `seq` 1) não gera aviso. Se o Telegram falhar, o erro vai para o log e o
+serviço continua. Sem dependência nova: usa o `fetch` do Node.
+
+Com o simulador, `a` (aquecer) dispara o alerta, `e` (esfriar) o normaliza e `q` derruba a placa (LWT).
+
 ## O simulador e a placa
 
 O simulador existe porque o M3 foi adiantado antes de o protótipo ser montado (exceção registrada no `TASKS.md`,
