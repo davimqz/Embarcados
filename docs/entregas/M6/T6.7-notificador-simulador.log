@@ -1,0 +1,188 @@
+# T6.7 — teste de ponta a ponta do notificador (broker de dev + simulador, 2026-12-03)
+# Token falso de propósito: o Telegram responde 401, o que prova que o envio foi disparado na hora certa.
+# Roteiro: aquecer → esfriar → aquecer + reiniciar o notificador (alerta ATIVO retido) → placa cai (LWT) → placa volta.
+[broker] 2026-12-03 18:33:44 [BROKER] Ouvindo em mqtt://localhost:18831
+[notif] 2026-12-03 18:33:46 [NOTIF] Notificador do silo: avisos pelo Telegram no chat 1
+[broker] 2026-12-03 18:33:46 [BROKER] Conectado: silo-notificador-044443
+[notif] 2026-12-03 18:33:46 [MQTT] Conectado a mqtt://127.0.0.1:18831
+[broker] 2026-12-03 18:33:46 [BROKER] silo-notificador-044443 assinou grupo3/alerta (QoS 1)
+[broker] 2026-12-03 18:33:46 [BROKER] silo-notificador-044443 assinou grupo3/status (QoS 1)
+[notif] 2026-12-03 18:33:46 [MQTT] Assinado: grupo3/alerta, grupo3/status
+[broker] 2026-12-03 18:33:46 [BROKER] Conectado: esp32-grupo3-sim0001
+[sim] 2026-12-03 18:33:46 [MQTT] Conectado a mqtt://127.0.0.1:18831 como esp32-grupo3-sim0001
+[sim] 2026-12-03 18:33:46 [MQTT] Publicado em grupo3/ventilacao: {"device_id":"esp32-grupo3-sim0001","ts":1796333626,"seq":1,"ventilacao":"DESLIGADA","cmd_seq":null}
+[sim] 2026-12-03 18:33:46 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-sim0001","ts":1796333626,"seq":1,"temperatura":26,"umidade":60,"distancia_cm":7.6,"nivel_pct":49}
+[sim] 2026-12-03 18:33:46 [ALERTA] NORMAL (LED vermelho apagado)
+[sim] 2026-12-03 18:33:46 [MQTT] Publicado em grupo3/alerta: {"device_id":"esp32-grupo3-sim0001","ts":1796333626,"seq":1,"alerta":"NORMAL","motivos":[],"temperatura":26,"umidade":60}
+[broker] 2026-12-03 18:33:46 [MQTT] grupo3/telemetria de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796333626,"seq":1,"temperatura":26,"umidade":60,"distancia_cm":7.6,"nivel_pct":49}
+[broker] 2026-12-03 18:33:46 [MQTT] grupo3/ventilacao [retido] de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796333626,"seq":1,"ventilacao":"DESLIGADA","cmd_seq":null}
+[broker] 2026-12-03 18:33:46 [BROKER] esp32-grupo3-sim0001 assinou grupo3/cmd (QoS 1)
+[sim] 2026-12-03 18:33:46 [MQTT] Assinado: grupo3/cmd
+[broker] 2026-12-03 18:33:46 [MQTT] grupo3/status [retido] de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","status":"online"}
+[broker] 2026-12-03 18:33:46 [MQTT] grupo3/alerta [retido] de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796333626,"seq":1,"alerta":"NORMAL","motivos":[],"temperatura":26,"umidade":60}
+[notif] 2026-12-03 18:33:46 [MQTT] grupo3/status online
+[notif] 2026-12-03 18:33:46 [MQTT] grupo3/alerta NORMAL
+[sim] 2026-12-03 18:33:47 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-sim0001","ts":1796333627,"seq":2,"temperatura":26,"umidade":60,"distancia_cm":7.5,"nivel_pct":50}
+[broker] 2026-12-03 18:33:47 [MQTT] grupo3/telemetria de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796333627,"seq":2,"temperatura":26,"umidade":60,"distancia_cm":7.5,"nivel_pct":50}
+[sim] 2026-12-03 18:33:47 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-sim0001","ts":1796333627,"seq":3,"temperatura":26,"umidade":60,"distancia_cm":7.5,"nivel_pct":50}
+[broker] 2026-12-03 18:33:47 [MQTT] grupo3/telemetria de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796333627,"seq":3,"temperatura":26,"umidade":60,"distancia_cm":7.5,"nivel_pct":50}
+[sim] 2026-12-03 18:33:48 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-sim0001","ts":1796333628,"seq":4,"temperatura":26,"umidade":60,"distancia_cm":7.4,"nivel_pct":51}
+[broker] 2026-12-03 18:33:48 [MQTT] grupo3/telemetria de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796333628,"seq":4,"temperatura":26,"umidade":60,"distancia_cm":7.4,"nivel_pct":51}
+[sim] 2026-12-03 18:33:48 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-sim0001","ts":1796333628,"seq":5,"temperatura":26,"umidade":60,"distancia_cm":7.5,"nivel_pct":50}
+[broker] 2026-12-03 18:33:48 [MQTT] grupo3/telemetria de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796333628,"seq":5,"temperatura":26,"umidade":60,"distancia_cm":7.5,"nivel_pct":50}
+----- aquecer (a) -----
+[sim] 2026-12-03 18:33:49 [SIM] Aquecendo o silo (alvo 34 C).
+[sim] 2026-12-03 18:33:49 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-sim0001","ts":1796333629,"seq":6,"temperatura":29,"umidade":60,"distancia_cm":7.6,"nivel_pct":49}
+[broker] 2026-12-03 18:33:49 [MQTT] grupo3/telemetria de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796333629,"seq":6,"temperatura":29,"umidade":60,"distancia_cm":7.6,"nivel_pct":49}
+[sim] 2026-12-03 18:33:49 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-sim0001","ts":1796333629,"seq":7,"temperatura":30,"umidade":59,"distancia_cm":7.4,"nivel_pct":51}
+[broker] 2026-12-03 18:33:49 [MQTT] grupo3/telemetria de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796333629,"seq":7,"temperatura":30,"umidade":59,"distancia_cm":7.4,"nivel_pct":51}
+[sim] 2026-12-03 18:33:50 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-sim0001","ts":1796333630,"seq":8,"temperatura":32,"umidade":60,"distancia_cm":7.5,"nivel_pct":50}
+[sim] 2026-12-03 18:33:50 [ALERTA] ATIVO (LED vermelho aceso)
+[sim] 2026-12-03 18:33:50 [MQTT] Publicado em grupo3/alerta: {"device_id":"esp32-grupo3-sim0001","ts":1796333630,"seq":2,"alerta":"ATIVO","motivos":["TEMPERATURA"],"temperatura":32,"umidade":60}
+[broker] 2026-12-03 18:33:50 [MQTT] grupo3/telemetria de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796333630,"seq":8,"temperatura":32,"umidade":60,"distancia_cm":7.5,"nivel_pct":50}
+[broker] 2026-12-03 18:33:50 [MQTT] grupo3/alerta [retido] de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796333630,"seq":2,"alerta":"ATIVO","motivos":["TEMPERATURA"],"temperatura":32,"umidade":60}
+[notif] 2026-12-03 18:33:50 [MQTT] grupo3/alerta ATIVO → aviso
+[sim] 2026-12-03 18:33:50 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-sim0001","ts":1796333630,"seq":9,"temperatura":32,"umidade":60,"distancia_cm":7.5,"nivel_pct":50}
+[broker] 2026-12-03 18:33:50 [MQTT] grupo3/telemetria de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796333630,"seq":9,"temperatura":32,"umidade":60,"distancia_cm":7.5,"nivel_pct":50}
+[notif] 2026-12-03 18:33:51 [NOTIF] Falha ao enviar (Telegram recusou sendMessage (HTTP 401): Unauthorized: invalid token specified): 🚨 ALERTA no silo
+[sim] 2026-12-03 18:33:51 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-sim0001","ts":1796333631,"seq":10,"temperatura":32,"umidade":60,"distancia_cm":7.6,"nivel_pct":49}
+[broker] 2026-12-03 18:33:51 [MQTT] grupo3/telemetria de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796333631,"seq":10,"temperatura":32,"umidade":60,"distancia_cm":7.6,"nivel_pct":49}
+[sim] 2026-12-03 18:33:51 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-sim0001","ts":1796333631,"seq":11,"temperatura":33,"umidade":60,"distancia_cm":7.4,"nivel_pct":51}
+[broker] 2026-12-03 18:33:51 [MQTT] grupo3/telemetria de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796333631,"seq":11,"temperatura":33,"umidade":60,"distancia_cm":7.4,"nivel_pct":51}
+[sim] 2026-12-03 18:33:52 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-sim0001","ts":1796333632,"seq":12,"temperatura":33,"umidade":60,"distancia_cm":7.6,"nivel_pct":49}
+[broker] 2026-12-03 18:33:52 [MQTT] grupo3/telemetria de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796333632,"seq":12,"temperatura":33,"umidade":60,"distancia_cm":7.6,"nivel_pct":49}
+[sim] 2026-12-03 18:33:52 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-sim0001","ts":1796333632,"seq":13,"temperatura":33,"umidade":60,"distancia_cm":7.6,"nivel_pct":49}
+[broker] 2026-12-03 18:33:52 [MQTT] grupo3/telemetria de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796333632,"seq":13,"temperatura":33,"umidade":60,"distancia_cm":7.6,"nivel_pct":49}
+[sim] 2026-12-03 18:33:53 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-sim0001","ts":1796333633,"seq":14,"temperatura":34,"umidade":60,"distancia_cm":7.4,"nivel_pct":51}
+[broker] 2026-12-03 18:33:53 [MQTT] grupo3/telemetria de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796333633,"seq":14,"temperatura":34,"umidade":60,"distancia_cm":7.4,"nivel_pct":51}
+[sim] 2026-12-03 18:33:53 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-sim0001","ts":1796333633,"seq":15,"temperatura":34,"umidade":60,"distancia_cm":7.4,"nivel_pct":51}
+[broker] 2026-12-03 18:33:53 [MQTT] grupo3/telemetria de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796333633,"seq":15,"temperatura":34,"umidade":60,"distancia_cm":7.4,"nivel_pct":51}
+[sim] 2026-12-03 18:33:54 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-sim0001","ts":1796333634,"seq":16,"temperatura":34,"umidade":61,"distancia_cm":7.4,"nivel_pct":51}
+[broker] 2026-12-03 18:33:54 [MQTT] grupo3/telemetria de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796333634,"seq":16,"temperatura":34,"umidade":61,"distancia_cm":7.4,"nivel_pct":51}
+[sim] 2026-12-03 18:33:54 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-sim0001","ts":1796333634,"seq":17,"temperatura":34,"umidade":60,"distancia_cm":7.4,"nivel_pct":51}
+[broker] 2026-12-03 18:33:54 [MQTT] grupo3/telemetria de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796333634,"seq":17,"temperatura":34,"umidade":60,"distancia_cm":7.4,"nivel_pct":51}
+----- esfriar (e) -----
+[sim] 2026-12-03 18:33:55 [SIM] Esfriando o silo (alvo 24 C).
+[sim] 2026-12-03 18:33:55 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-sim0001","ts":1796333635,"seq":18,"temperatura":31,"umidade":60,"distancia_cm":7.6,"nivel_pct":49}
+[broker] 2026-12-03 18:33:55 [MQTT] grupo3/telemetria de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796333635,"seq":18,"temperatura":31,"umidade":60,"distancia_cm":7.6,"nivel_pct":49}
+[sim] 2026-12-03 18:33:55 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-sim0001","ts":1796333635,"seq":19,"temperatura":29,"umidade":60,"distancia_cm":7.5,"nivel_pct":50}
+[broker] 2026-12-03 18:33:55 [MQTT] grupo3/telemetria de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796333635,"seq":19,"temperatura":29,"umidade":60,"distancia_cm":7.5,"nivel_pct":50}
+[sim] 2026-12-03 18:33:56 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-sim0001","ts":1796333636,"seq":20,"temperatura":27,"umidade":59,"distancia_cm":7.6,"nivel_pct":49}
+[sim] 2026-12-03 18:33:56 [ALERTA] NORMAL (LED vermelho apagado)
+[sim] 2026-12-03 18:33:56 [MQTT] Publicado em grupo3/alerta: {"device_id":"esp32-grupo3-sim0001","ts":1796333636,"seq":3,"alerta":"NORMAL","motivos":[],"temperatura":27,"umidade":59}
+[broker] 2026-12-03 18:33:56 [MQTT] grupo3/telemetria de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796333636,"seq":20,"temperatura":27,"umidade":59,"distancia_cm":7.6,"nivel_pct":49}
+[broker] 2026-12-03 18:33:56 [MQTT] grupo3/alerta [retido] de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796333636,"seq":3,"alerta":"NORMAL","motivos":[],"temperatura":27,"umidade":59}
+[notif] 2026-12-03 18:33:56 [MQTT] grupo3/alerta NORMAL → aviso
+[sim] 2026-12-03 18:33:57 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-sim0001","ts":1796333637,"seq":21,"temperatura":26,"umidade":59,"distancia_cm":7.5,"nivel_pct":50}
+[broker] 2026-12-03 18:33:57 [MQTT] grupo3/telemetria de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796333637,"seq":21,"temperatura":26,"umidade":59,"distancia_cm":7.5,"nivel_pct":50}
+[notif] 2026-12-03 18:33:57 [NOTIF] Falha ao enviar (Telegram recusou sendMessage (HTTP 401): Unauthorized: invalid token specified): ✅ Silo voltou ao NORMAL
+[sim] 2026-12-03 18:33:57 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-sim0001","ts":1796333637,"seq":22,"temperatura":25,"umidade":59,"distancia_cm":7.4,"nivel_pct":51}
+[broker] 2026-12-03 18:33:57 [MQTT] grupo3/telemetria de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796333637,"seq":22,"temperatura":25,"umidade":59,"distancia_cm":7.4,"nivel_pct":51}
+[sim] 2026-12-03 18:33:58 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-sim0001","ts":1796333638,"seq":23,"temperatura":25,"umidade":59,"distancia_cm":7.5,"nivel_pct":50}
+[broker] 2026-12-03 18:33:58 [MQTT] grupo3/telemetria de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796333638,"seq":23,"temperatura":25,"umidade":59,"distancia_cm":7.5,"nivel_pct":50}
+[sim] 2026-12-03 18:33:58 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-sim0001","ts":1796333638,"seq":24,"temperatura":24,"umidade":60,"distancia_cm":7.6,"nivel_pct":49}
+[broker] 2026-12-03 18:33:58 [MQTT] grupo3/telemetria de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796333638,"seq":24,"temperatura":24,"umidade":60,"distancia_cm":7.6,"nivel_pct":49}
+[sim] 2026-12-03 18:33:59 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-sim0001","ts":1796333639,"seq":25,"temperatura":24,"umidade":60,"distancia_cm":7.6,"nivel_pct":49}
+[broker] 2026-12-03 18:33:59 [MQTT] grupo3/telemetria de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796333639,"seq":25,"temperatura":24,"umidade":60,"distancia_cm":7.6,"nivel_pct":49}
+[sim] 2026-12-03 18:33:59 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-sim0001","ts":1796333639,"seq":26,"temperatura":24,"umidade":60,"distancia_cm":7.5,"nivel_pct":50}
+[broker] 2026-12-03 18:33:59 [MQTT] grupo3/telemetria de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796333639,"seq":26,"temperatura":24,"umidade":60,"distancia_cm":7.5,"nivel_pct":50}
+[sim] 2026-12-03 18:34:00 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-sim0001","ts":1796333640,"seq":27,"temperatura":24,"umidade":60,"distancia_cm":7.4,"nivel_pct":51}
+[broker] 2026-12-03 18:34:00 [MQTT] grupo3/telemetria de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796333640,"seq":27,"temperatura":24,"umidade":60,"distancia_cm":7.4,"nivel_pct":51}
+[sim] 2026-12-03 18:34:00 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-sim0001","ts":1796333640,"seq":28,"temperatura":24,"umidade":60,"distancia_cm":7.6,"nivel_pct":49}
+[broker] 2026-12-03 18:34:00 [MQTT] grupo3/telemetria de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796333640,"seq":28,"temperatura":24,"umidade":60,"distancia_cm":7.6,"nivel_pct":49}
+[sim] 2026-12-03 18:34:01 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-sim0001","ts":1796333641,"seq":29,"temperatura":24,"umidade":59,"distancia_cm":7.5,"nivel_pct":50}
+[broker] 2026-12-03 18:34:01 [MQTT] grupo3/telemetria de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796333641,"seq":29,"temperatura":24,"umidade":59,"distancia_cm":7.5,"nivel_pct":50}
+[sim] 2026-12-03 18:34:01 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-sim0001","ts":1796333641,"seq":30,"temperatura":24,"umidade":59,"distancia_cm":7.5,"nivel_pct":50}
+[broker] 2026-12-03 18:34:01 [MQTT] grupo3/telemetria de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796333641,"seq":30,"temperatura":24,"umidade":59,"distancia_cm":7.5,"nivel_pct":50}
+[sim] 2026-12-03 18:34:02 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-sim0001","ts":1796333642,"seq":31,"temperatura":25,"umidade":60,"distancia_cm":7.5,"nivel_pct":50}
+[broker] 2026-12-03 18:34:02 [MQTT] grupo3/telemetria de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796333642,"seq":31,"temperatura":25,"umidade":60,"distancia_cm":7.5,"nivel_pct":50}
+[sim] 2026-12-03 18:34:02 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-sim0001","ts":1796333642,"seq":32,"temperatura":24,"umidade":59,"distancia_cm":7.4,"nivel_pct":51}
+[broker] 2026-12-03 18:34:02 [MQTT] grupo3/telemetria de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796333642,"seq":32,"temperatura":24,"umidade":59,"distancia_cm":7.4,"nivel_pct":51}
+[sim] 2026-12-03 18:34:03 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-sim0001","ts":1796333643,"seq":33,"temperatura":24,"umidade":60,"distancia_cm":7.6,"nivel_pct":49}
+[broker] 2026-12-03 18:34:03 [MQTT] grupo3/telemetria de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796333643,"seq":33,"temperatura":24,"umidade":60,"distancia_cm":7.6,"nivel_pct":49}
+----- aquecer de novo (a) e reiniciar o notificador com alerta ATIVO retido -----
+[sim] 2026-12-03 18:34:03 [SIM] Aquecendo o silo (alvo 34 C).
+[sim] 2026-12-03 18:34:03 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-sim0001","ts":1796333643,"seq":34,"temperatura":27,"umidade":60,"distancia_cm":7.6,"nivel_pct":49}
+[broker] 2026-12-03 18:34:03 [MQTT] grupo3/telemetria de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796333643,"seq":34,"temperatura":27,"umidade":60,"distancia_cm":7.6,"nivel_pct":49}
+[sim] 2026-12-03 18:34:04 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-sim0001","ts":1796333644,"seq":35,"temperatura":29,"umidade":61,"distancia_cm":7.6,"nivel_pct":49}
+[broker] 2026-12-03 18:34:04 [MQTT] grupo3/telemetria de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796333644,"seq":35,"temperatura":29,"umidade":61,"distancia_cm":7.6,"nivel_pct":49}
+[sim] 2026-12-03 18:34:04 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-sim0001","ts":1796333644,"seq":36,"temperatura":31,"umidade":61,"distancia_cm":7.5,"nivel_pct":50}
+[sim] 2026-12-03 18:34:04 [ALERTA] ATIVO (LED vermelho aceso)
+[sim] 2026-12-03 18:34:04 [MQTT] Publicado em grupo3/alerta: {"device_id":"esp32-grupo3-sim0001","ts":1796333644,"seq":4,"alerta":"ATIVO","motivos":["TEMPERATURA"],"temperatura":31,"umidade":61}
+[broker] 2026-12-03 18:34:04 [MQTT] grupo3/telemetria de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796333644,"seq":36,"temperatura":31,"umidade":61,"distancia_cm":7.5,"nivel_pct":50}
+[broker] 2026-12-03 18:34:04 [MQTT] grupo3/alerta [retido] de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796333644,"seq":4,"alerta":"ATIVO","motivos":["TEMPERATURA"],"temperatura":31,"umidade":61}
+[notif] 2026-12-03 18:34:04 [MQTT] grupo3/alerta ATIVO → aviso
+[sim] 2026-12-03 18:34:05 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-sim0001","ts":1796333645,"seq":37,"temperatura":32,"umidade":61,"distancia_cm":7.5,"nivel_pct":50}
+[broker] 2026-12-03 18:34:05 [MQTT] grupo3/telemetria de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796333645,"seq":37,"temperatura":32,"umidade":61,"distancia_cm":7.5,"nivel_pct":50}
+[notif] 2026-12-03 18:34:05 [NOTIF] Falha ao enviar (Telegram recusou sendMessage (HTTP 401): Unauthorized: invalid token specified): 🚨 ALERTA no silo
+[sim] 2026-12-03 18:34:05 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-sim0001","ts":1796333645,"seq":38,"temperatura":32,"umidade":60,"distancia_cm":7.4,"nivel_pct":51}
+[broker] 2026-12-03 18:34:05 [MQTT] grupo3/telemetria de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796333645,"seq":38,"temperatura":32,"umidade":60,"distancia_cm":7.4,"nivel_pct":51}
+[sim] 2026-12-03 18:34:06 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-sim0001","ts":1796333646,"seq":39,"temperatura":33,"umidade":60,"distancia_cm":7.4,"nivel_pct":51}
+[broker] 2026-12-03 18:34:06 [MQTT] grupo3/telemetria de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796333646,"seq":39,"temperatura":33,"umidade":60,"distancia_cm":7.4,"nivel_pct":51}
+[sim] 2026-12-03 18:34:06 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-sim0001","ts":1796333646,"seq":40,"temperatura":33,"umidade":60,"distancia_cm":7.6,"nivel_pct":49}
+[broker] 2026-12-03 18:34:06 [MQTT] grupo3/telemetria de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796333646,"seq":40,"temperatura":33,"umidade":60,"distancia_cm":7.6,"nivel_pct":49}
+[sim] 2026-12-03 18:34:07 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-sim0001","ts":1796333647,"seq":41,"temperatura":33,"umidade":60,"distancia_cm":7.4,"nivel_pct":51}
+[broker] 2026-12-03 18:34:07 [MQTT] grupo3/telemetria de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796333647,"seq":41,"temperatura":33,"umidade":60,"distancia_cm":7.4,"nivel_pct":51}
+[sim] 2026-12-03 18:34:07 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-sim0001","ts":1796333647,"seq":42,"temperatura":33,"umidade":60,"distancia_cm":7.5,"nivel_pct":50}
+[broker] 2026-12-03 18:34:07 [MQTT] grupo3/telemetria de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796333647,"seq":42,"temperatura":33,"umidade":60,"distancia_cm":7.5,"nivel_pct":50}
+[sim] 2026-12-03 18:34:08 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-sim0001","ts":1796333648,"seq":43,"temperatura":34,"umidade":61,"distancia_cm":7.6,"nivel_pct":49}
+[broker] 2026-12-03 18:34:08 [MQTT] grupo3/telemetria de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796333648,"seq":43,"temperatura":34,"umidade":61,"distancia_cm":7.6,"nivel_pct":49}
+[broker] 2026-12-03 18:34:08 [BROKER] Desconectado: silo-notificador-044443
+[sim] 2026-12-03 18:34:08 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-sim0001","ts":1796333648,"seq":44,"temperatura":34,"umidade":61,"distancia_cm":7.6,"nivel_pct":49}
+[broker] 2026-12-03 18:34:08 [MQTT] grupo3/telemetria de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796333648,"seq":44,"temperatura":34,"umidade":61,"distancia_cm":7.6,"nivel_pct":49}
+[sim] 2026-12-03 18:34:09 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-sim0001","ts":1796333649,"seq":45,"temperatura":34,"umidade":60,"distancia_cm":7.6,"nivel_pct":49}
+[broker] 2026-12-03 18:34:09 [MQTT] grupo3/telemetria de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796333649,"seq":45,"temperatura":34,"umidade":60,"distancia_cm":7.6,"nivel_pct":49}
+[notif] 2026-12-03 18:34:09 [NOTIF] Notificador do silo: avisos pelo Telegram no chat 1
+[broker] 2026-12-03 18:34:09 [BROKER] Conectado: silo-notificador-4f037e
+[notif] 2026-12-03 18:34:09 [MQTT] Conectado a mqtt://127.0.0.1:18831
+[broker] 2026-12-03 18:34:09 [BROKER] silo-notificador-4f037e assinou grupo3/alerta (QoS 1)
+[broker] 2026-12-03 18:34:09 [BROKER] silo-notificador-4f037e assinou grupo3/status (QoS 1)
+[notif] 2026-12-03 18:34:09 [MQTT] Assinado: grupo3/alerta, grupo3/status
+[notif] 2026-12-03 18:34:09 [MQTT] grupo3/alerta ATIVO (retida) → aviso
+[notif] 2026-12-03 18:34:09 [MQTT] grupo3/status online (retida)
+[sim] 2026-12-03 18:34:09 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-sim0001","ts":1796333649,"seq":46,"temperatura":34,"umidade":60,"distancia_cm":7.5,"nivel_pct":50}
+[broker] 2026-12-03 18:34:09 [MQTT] grupo3/telemetria de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796333649,"seq":46,"temperatura":34,"umidade":60,"distancia_cm":7.5,"nivel_pct":50}
+[sim] 2026-12-03 18:34:10 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-sim0001","ts":1796333650,"seq":47,"temperatura":33,"umidade":60,"distancia_cm":7.5,"nivel_pct":50}
+[broker] 2026-12-03 18:34:10 [MQTT] grupo3/telemetria de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796333650,"seq":47,"temperatura":33,"umidade":60,"distancia_cm":7.5,"nivel_pct":50}
+[notif] 2026-12-03 18:34:10 [NOTIF] Falha ao enviar (Telegram recusou sendMessage (HTTP 401): Unauthorized: invalid token specified): 🚨 Silo em ALERTA (estado atual ao iniciar o notificador)
+[sim] 2026-12-03 18:34:10 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-sim0001","ts":1796333650,"seq":48,"temperatura":34,"umidade":60,"distancia_cm":7.5,"nivel_pct":50}
+[broker] 2026-12-03 18:34:10 [MQTT] grupo3/telemetria de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796333650,"seq":48,"temperatura":34,"umidade":60,"distancia_cm":7.5,"nivel_pct":50}
+[sim] 2026-12-03 18:34:11 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-sim0001","ts":1796333651,"seq":49,"temperatura":34,"umidade":60,"distancia_cm":7.5,"nivel_pct":50}
+[broker] 2026-12-03 18:34:11 [MQTT] grupo3/telemetria de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796333651,"seq":49,"temperatura":34,"umidade":60,"distancia_cm":7.5,"nivel_pct":50}
+[sim] 2026-12-03 18:34:11 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-sim0001","ts":1796333651,"seq":50,"temperatura":34,"umidade":60,"distancia_cm":7.4,"nivel_pct":51}
+[broker] 2026-12-03 18:34:11 [MQTT] grupo3/telemetria de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796333651,"seq":50,"temperatura":34,"umidade":60,"distancia_cm":7.4,"nivel_pct":51}
+----- placa cai (q) → LWT offline -----
+[sim] 2026-12-03 18:34:11 [SIM] Saindo sem desconectar: o broker deve publicar o offline (LWT).
+[broker] 2026-12-03 18:34:11 [BROKER] Desconectado: esp32-grupo3-sim0001
+[broker] 2026-12-03 18:34:11 [MQTT] grupo3/status [retido] de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","status":"offline"}
+[notif] 2026-12-03 18:34:11 [MQTT] grupo3/status offline → aviso
+[notif] 2026-12-03 18:34:12 [NOTIF] Falha ao enviar (Telegram recusou sendMessage (HTTP 401): Unauthorized: invalid token specified): ⚠️ Placa do silo OFFLINE (sem conexão com o broker)
+----- placa volta -----
+[broker] 2026-12-03 18:34:16 [BROKER] Conectado: esp32-grupo3-sim0001
+[sim] 2026-12-03 18:34:16 [MQTT] Conectado a mqtt://127.0.0.1:18831 como esp32-grupo3-sim0001
+[sim] 2026-12-03 18:34:16 [MQTT] Publicado em grupo3/ventilacao: {"device_id":"esp32-grupo3-sim0001","ts":1796333656,"seq":1,"ventilacao":"DESLIGADA","cmd_seq":null}
+[sim] 2026-12-03 18:34:16 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-sim0001","ts":1796333656,"seq":1,"temperatura":26,"umidade":60,"distancia_cm":7.6,"nivel_pct":49}
+[sim] 2026-12-03 18:34:16 [ALERTA] NORMAL (LED vermelho apagado)
+[sim] 2026-12-03 18:34:16 [MQTT] Publicado em grupo3/alerta: {"device_id":"esp32-grupo3-sim0001","ts":1796333656,"seq":1,"alerta":"NORMAL","motivos":[],"temperatura":26,"umidade":60}
+[broker] 2026-12-03 18:34:16 [MQTT] grupo3/telemetria de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796333656,"seq":1,"temperatura":26,"umidade":60,"distancia_cm":7.6,"nivel_pct":49}
+[broker] 2026-12-03 18:34:16 [MQTT] grupo3/ventilacao [retido] de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796333656,"seq":1,"ventilacao":"DESLIGADA","cmd_seq":null}
+[broker] 2026-12-03 18:34:16 [BROKER] esp32-grupo3-sim0001 assinou grupo3/cmd (QoS 1)
+[broker] 2026-12-03 18:34:16 [MQTT] grupo3/status [retido] de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","status":"online"}
+[broker] 2026-12-03 18:34:16 [MQTT] grupo3/alerta [retido] de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796333656,"seq":1,"alerta":"NORMAL","motivos":[],"temperatura":26,"umidade":60}
+[sim] 2026-12-03 18:34:16 [MQTT] Assinado: grupo3/cmd
+[notif] 2026-12-03 18:34:16 [MQTT] grupo3/status online → aviso
+[notif] 2026-12-03 18:34:16 [MQTT] grupo3/alerta NORMAL → aviso
+[sim] 2026-12-03 18:34:16 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-sim0001","ts":1796333656,"seq":2,"temperatura":26,"umidade":59,"distancia_cm":7.4,"nivel_pct":51}
+[broker] 2026-12-03 18:34:16 [MQTT] grupo3/telemetria de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796333656,"seq":2,"temperatura":26,"umidade":59,"distancia_cm":7.4,"nivel_pct":51}
+[notif] 2026-12-03 18:34:17 [NOTIF] Falha ao enviar (Telegram recusou sendMessage (HTTP 401): Unauthorized: invalid token specified): 🔌 Placa do silo de volta ONLINE
+[sim] 2026-12-03 18:34:17 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-sim0001","ts":1796333657,"seq":3,"temperatura":26,"umidade":60,"distancia_cm":7.6,"nivel_pct":49}
+[broker] 2026-12-03 18:34:17 [MQTT] grupo3/telemetria de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796333657,"seq":3,"temperatura":26,"umidade":60,"distancia_cm":7.6,"nivel_pct":49}
+[notif] 2026-12-03 18:34:17 [NOTIF] Falha ao enviar (Telegram recusou sendMessage (HTTP 401): Unauthorized: invalid token specified): ✅ Silo voltou ao NORMAL
+[sim] 2026-12-03 18:34:18 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-sim0001","ts":1796333658,"seq":4,"temperatura":26,"umidade":59,"distancia_cm":7.6,"nivel_pct":49}
+[broker] 2026-12-03 18:34:18 [MQTT] grupo3/telemetria de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796333658,"seq":4,"temperatura":26,"umidade":59,"distancia_cm":7.6,"nivel_pct":49}
+[sim] 2026-12-03 18:34:18 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-sim0001","ts":1796333658,"seq":5,"temperatura":26,"umidade":59,"distancia_cm":7.6,"nivel_pct":49}
+[broker] 2026-12-03 18:34:18 [MQTT] grupo3/telemetria de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796333658,"seq":5,"temperatura":26,"umidade":59,"distancia_cm":7.6,"nivel_pct":49}
+[sim] 2026-12-03 18:34:19 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-sim0001","ts":1796333659,"seq":6,"temperatura":26,"umidade":59,"distancia_cm":7.4,"nivel_pct":51}
+[broker] 2026-12-03 18:34:19 [MQTT] grupo3/telemetria de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796333659,"seq":6,"temperatura":26,"umidade":59,"distancia_cm":7.4,"nivel_pct":51}
+[sim] 2026-12-03 18:34:19 [MQTT] Publicado em grupo3/telemetria: {"device_id":"esp32-grupo3-sim0001","ts":1796333659,"seq":7,"temperatura":26,"umidade":60,"distancia_cm":7.4,"nivel_pct":51}
+[broker] 2026-12-03 18:34:19 [MQTT] grupo3/telemetria de esp32-grupo3-sim0001: {"device_id":"esp32-grupo3-sim0001","ts":1796333659,"seq":7,"temperatura":26,"umidade":60,"distancia_cm":7.4,"nivel_pct":51}
