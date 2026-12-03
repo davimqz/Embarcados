@@ -4,8 +4,9 @@
 import { TOPICOS } from '../comum/config.ts';
 import { validar, type Payload } from './contrato.ts';
 
-// Tópicos que o frontend entende (applications/frontend/src/dados/tipos.ts). grupo3/ventilacao saiu da interface na T4.5.
-export const TOPICOS_PAINEL = [TOPICOS.status, TOPICOS.telemetria, TOPICOS.evento, TOPICOS.alerta] as const;
+// Tópicos que o frontend entende (applications/frontend/src/dados/tipos.ts). grupo3/ventilacao saiu na T4.5 e voltou na
+// T4.3 (decisão 14: ventilação só pelo MQTT, com o botão no painel).
+export const TOPICOS_PAINEL = [TOPICOS.status, TOPICOS.telemetria, TOPICOS.evento, TOPICOS.alerta, TOPICOS.ventilacao] as const;
 export type TopicoPainel = (typeof TOPICOS_PAINEL)[number];
 
 export type { Payload };
