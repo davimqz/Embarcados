@@ -312,7 +312,7 @@ Resumo e evidências: [`docs/entregas/M1/README.md`](docs/entregas/M1/README.md)
 - **Depende de:** T2.8, T2.10
 - **Descrição:** o `esp32-esp8266/teste-montagem` confere num único upload todo o hardware do checkpoint: DHT11, HC-SR04, botões, LEDs e o NTC do GPIO34. O grupo chegou a ligar um segundo NTC no GPIO35, mas decidiu (2026-12-03) deixá-lo fora do projeto; o teste voltou a ler só o D34. A integração do NTC na telemetria é a T2.9.
 - **Critérios de aceite:**
-  - [ ] `pio run` do `teste-montagem` sem warnings
+  - [x] `pio run` do `teste-montagem` sem warnings
   - [ ] NTC D34 com temperatura ambiente plausível, que sobe ao ser aquecido com os dedos
   - [ ] DHT11, HC-SR04, botões e LEDs (D22/D23) respondendo no mesmo log
 - **Observações:** o log de 2026-12-01 (`t2.11-bancada.log`) foi feito com os dois NTCs ainda sem alimentação (leitura 0 V) e não vale como evidência final.
