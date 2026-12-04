@@ -10,8 +10,8 @@
 - **Disciplina:** Sistemas Embarcados — CESAR School (Profs. Bella / Jymmy)
 - **Tipo:** projeto acadêmico em grupo
 - **Objetivo:** sistema IoT com **ESP32 + FreeRTOS + MQTT + dashboard**, com uma camada de **blockchain** que garante a integridade dos dados coletados (prova de que a telemetria não foi adulterada).
-- **Tema/domínio do sensor:** controle de lotes de um **silo de grãos** (botões de entrada/saída + sensor do silo, a definir — ver `docs/decisoes-pendentes.md`)
-- **Grupo:** `GRUPO3` · Participantes: `<<nomes>>`
+- **Tema/domínio do sensor:** controle de lotes de um **silo de grãos** (botões de entrada/saída com LEDs de confirmação, DHT11 de temperatura/umidade e HC-SR04 de nível — ver `docs/arquitetura.md`)
+- **Grupo:** `GRUPO3` · Participantes: Davi Marques Oliveira, Luiz Felipe Andreto Nogueira, Caio Ferreira Lira de Oliveira, Júlia Sales Novais, Luis Guilherme Lauria
 - **Rede blockchain:** **Cardano Preprod** (ADR 0001) — nunca mainnet.
 
 ### Ponto de partida
