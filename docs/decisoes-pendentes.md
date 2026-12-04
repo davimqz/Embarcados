@@ -29,9 +29,9 @@
 | 8 | ~~Saldo após reboot~~ ✅ backend recalcula | — | T4.x |
 | 9 | ~~Tamanho do lote~~ ✅ 5 min ou 50 leituras | — | T5.1 |
 | 10 | ~~Fonte das regras~~ ✅ `docs/regras/` | — | consistência |
-| 11 | Integrantes do grupo | 🟢 antes do M6 | README, apresentação |
+| 11 | ~~Integrantes do grupo~~ ✅ cinco integrantes | — | README, apresentação |
 | 12 | ~~Design system~~ ✅ só os tokens | — | M4 |
-| 13 | Função e pinos dos dois LEDs RGB no firmware | 🟡 antes de ligar a placa | T2.3, T2.4, T2.6 |
+| 13 | ~~Função e pinos dos dois LEDs RGB~~ ✅ dois LEDs comuns nos botões | — | T2.3, T2.4, T2.6 |
 | 14 | ~~Ventilação: fica, sai ou vira outro comando~~ ✅ decidido em 2026-12-03 | — | T2.4, T4.3, T0.7 |
 
 ---
@@ -214,14 +214,15 @@ que aponta para lá. Depois, renomear as evidências do M1 para o padrão.
 
 **Decisão (2026-10-22):** **`docs/regras/` é a fonte oficial**; o `CLAUDE.md` passa a resumir e apontar para lá (ajuste e renomeação das evidências do M1 ainda a fazer).
 
-## 11. Integrantes do grupo 🟢
+## 11. Integrantes do grupo ✅
 
 **O que decidir:** nome e GitHub de cada integrante e quem fica responsável por quais tasks.
 
 **Por que importa:** o README e o `CLAUDE.md` §1 ainda estão com "a preencher", e as tasks do M2 em diante não têm
 responsável. Isso aparece na avaliação.
 
-**Decisão:** _a preencher_
+**Decisão (2026-12-03):** Davi Marques Oliveira, Luiz Felipe Andreto Nogueira, Caio Ferreira Lira de Oliveira,
+Júlia Sales Novais e Luis Guilherme Lauria, com os e-mails institucionais no README e no relatório.
 
 ## 12. Design system completo no repositório 🟢
 
@@ -248,6 +249,9 @@ Se a placa for gravada como está, os sensores e os botões funcionam, mas os LE
 
 **Decisão (2026-11-26, montagem do grupo):** dois LEDs comuns no lugar dos RGB. **Vermelho no GPIO 23 = alerta** de
 clima · **amarelo no GPIO 22 = ventilação** (comando remoto). Aplicado na T2.10.
+
+**Revisão (2026-12-03, T2.12):** os dois LEDs passaram a **confirmar os botões**: amarelo (GPIO 22) acende com o
+botão de entrada e vermelho (GPIO 23) com o de saída. O alerta e a ventilação ficaram sem LED (decisão 14).
 
 ## 14. Ventilação ✅
 

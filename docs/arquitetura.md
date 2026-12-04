@@ -8,6 +8,7 @@
 
 O sistema como está na `main` (T6.2). O primeiro diagrama mostra as partes e o caminho dos dados; o segundo, por
 dentro do firmware, está na §4.
+Versões em imagem: [sistema](entregas/M6/T6.2-diagrama.png) · [firmware](entregas/M6/T6.2-diagrama-firmware.png).
 
 ```mermaid
 flowchart LR
@@ -24,12 +25,14 @@ flowchart LR
         ingest["ingest/servidor.ts<br/>valida contrato · confere seq<br/>Fastify: /ws e /api"]
         db[("SQLite silo.db<br/>leituras (payload + SHA-256)<br/>ocorrencias_seq · lotes")]
         anchor["anchor/servico.ts<br/>lote → Merkle root → tx"]
-        ingest -- "grava" --> db
-        anchor -- "lê leituras,<br/>grava lote, root e tx_hash" --> db
+        ingest --> db
+        anchor <--> db
     end
     painel["applications/frontend<br/>Vite + React<br/>Controle · Dashboard · Histórico · Integridade"]
     chain[("Cardano Preprod<br/>metadata label 3003")]
     bf["Blockfrost API"]
+    notif["notificador/servico.ts<br/>npm run notificador"]
+    tg(["Telegram<br/>celular do operador"])
 
     fw -- "publica telemetria, silo/evento,<br/>alerta, ventilacao, status (LWT)" --> broker
     broker -- "grupo3/cmd" --> fw
@@ -38,7 +41,9 @@ flowchart LR
     ingest -- "WebSocket /ws + REST /api" --> painel
     anchor -- "tx com a root (Mesh SDK)" --> bf
     bf --> chain
-    ingest -- "verificação: lê a metadata da tx" --> bf
+    ingest -. "verificação" .-> bf
+    broker -- "grupo3/alerta, grupo3/status" --> notif
+    notif -- "Bot API (HTTPS)" --> tg
 ```
 
 | Trecho | Protocolo | Detalhe |
@@ -83,7 +88,7 @@ Ficam de fora: TCRT5000 (reserva) e potenciômetro. A escotilha **abre com a mã
 | HC-SR04 | VCC · TRIG · ECHO · GND | **VIN (5 V)** · **GPIO 5** · divisor → **GPIO 14** · GND |
 | NTC do fundo do silo | duas pernas | 3V3 — NTC — **GPIO 34** — 10 kΩ — GND (montagem conferida na T2.8; a tensão sobe quando esquenta) |
 | LED do botão de saída (vermelho) | ânodo (perna longa) · cátodo (perna curta) | **GPIO 23** → 220 Ω → ânodo · cátodo → GND · aceso enquanto a saída está apertada (T2.12) |
-| LED do botão de entrada (amarelo) | ânodo (perna longa) · cátodo (perna curta) | **GPIO 22** → resistor → ânodo · cátodo → GND · aceso enquanto a entrada está apertada (T2.12) |
+| LED do botão de entrada (amarelo) | ânodo (perna longa) · cátodo (perna curta) | **GPIO 22** → 220 Ω → ânodo · cátodo → GND · aceso enquanto a entrada está apertada (T2.12) |
 
 Desde a T2.12, alerta e ventilação **não têm LED**: continuam publicados em `grupo3/alerta` e `grupo3/ventilacao` e aparecem no painel.
 
@@ -167,12 +172,12 @@ flowchart LR
         tbS["TaskBotaoSaida<br/>prio 2 · 3072 B"]
         ts["TaskSensores<br/>prio 1 · 4096 B · a cada 5 s<br/>DHT11 + HC-SR04 + limiar"]
         ta["TaskAtuador<br/>prio 1 · 3072 B"]
-        ledA(["LED alerta GPIO 22"])
-        ledV(["LED ventilação GPIO 23"])
+        ledE(["LED amarelo GPIO 22"])
+        ledS(["LED vermelho GPIO 23"])
         isrE -- "xSemaphoreGiveFromISR" --> semE --> tbE
         isrS -- "xSemaphoreGiveFromISR" --> semS --> tbS
-        ts -- "digitalWrite" --> ledA
-        ta -- "digitalWrite" --> ledV
+        tbE -- "digitalWrite" --> ledE
+        tbS -- "digitalWrite" --> ledS
     end
 
     fB[["xFilaBotao<br/>10 × EventoSilo"]]
@@ -202,6 +207,8 @@ flowchart LR
 
 Os números nas setas que chegam à `TaskComunicacao` são a ordem em que ela esvazia as filas a cada volta.
 
+O mesmo diagrama em imagem: [`docs/entregas/M6/T6.2-diagrama-firmware.png`](entregas/M6/T6.2-diagrama-firmware.png).
+
 ### Tasks
 
 | Task | Núcleo | Prioridade | Stack (bytes) | Ativação | Justificativa |
@@ -209,7 +216,7 @@ Os números nas setas que chegam à `TaskComunicacao` são a ordem em que ela es
 | `TaskBotaoEntrada` | 1 | **2** | 3072 | Semáforo da ISR do GPIO 19 | A maior prioridade do sistema: um aperto é um evento humano que não se repete e não pode esperar uma leitura de sensor nem uma reconexão. Ela confirma o aperto (50 ms em LOW, amostrado a cada 5 ms), põe o evento na fila e espera soltar + 200 ms de debounce, com `vTaskDelay`, sem espera ativa. A stack de 3072 cobre o `logSerial` (`vsnprintf`) e a struct do evento |
 | `TaskBotaoSaida` | 1 | **2** | 3072 | Semáforo da ISR do GPIO 21 | Mesmo código (`TaskBotao`) com outro parâmetro (`Botao`), uma task por botão: um botão segurado não bloqueia o outro |
 | `TaskSensores` | 1 | 1 | 4096 | Periódica, 5 s (`vTaskDelayUntil`) | Abaixo dos botões, porque a leitura tolera atraso: o `vTaskDelayUntil` mantém a cadência mesmo se uma volta atrasar. No núcleo 1, longe do Wi-Fi: o `pulseIn` do HC-SR04 fica em espera ativa por até ~30 ms por medida (mediana de 3), e o DHT11 é lido numa seção crítica de ~5 ms. Aplica o limiar de alerta na mesma volta. A stack tem mais folga que a dos botões, por causa da biblioteca do DHT e da formatação de floats no log; a folga real (`uxTaskGetStackHighWaterMark`) sai no log da primeira leitura |
-| `TaskAtuador` | 1 | 1 | 3072 | Bloqueada em `xFilaComando` | O trabalho por comando é um `digitalWrite` e uma confirmação na fila; a latência do comando vem da rede, então a task fica abaixo dos botões. O JSON do comando é lido no callback, na stack da `TaskComunicacao`, e por isso esta stack é pequena |
+| `TaskAtuador` | 1 | 1 | 3072 | Bloqueada em `xFilaComando` | O trabalho por comando é atualizar o estado e confirmar na fila (sem LED desde a T2.12: o `digitalWrite` fica sob `#ifdef LED_VENTILACAO_PIN`); a latência do comando vem da rede, então a task fica abaixo dos botões. O JSON do comando é lido no callback, na stack da `TaskComunicacao`, e por isso esta stack é pequena |
 | `TaskComunicacao` | **0** | 1 | **8192** | Laço com `vTaskDelay` de 10 ms (fila com itens) ou 50 ms (filas vazias) | Única task que usa a rede. Fica no núcleo 0, junto com a pilha do Wi-Fi/lwIP do ESP-IDF, e deixa o núcleo 1 livre para os botões e os sensores. A maior stack do sistema, porque o cliente MQTT, o `JsonDocument` do ArduinoJson e o callback de `grupo3/cmd` rodam nela. Prioridade 1: as tasks internas do Wi-Fi do ESP-IDF já rodam bem acima, e nenhuma outra task da aplicação roda no núcleo 0 |
 | `loopTask` (Arduino) | 1 | 1 | (padrão) | `vTaskDelay(1000)` | O `loop()` não faz nada além de dormir; todo o trabalho está nas tasks acima |
 
@@ -246,9 +253,10 @@ mais uma stack, só para repassar dados.
 leitura do DHT11. A borda do botão não se perde, porque o GPIO a guarda e a ISR roda logo depois. Um aperto no meio
 de uma medida do HC-SR04 pode atrasar o `pulseIn` e estragar aquela medida, mas a mediana de 3 a descarta.
 
-**Pendente na placa** (exceção do M6): medir a folga real das stacks e atualizar esta tabela. Também falta passar
-para cá a pinagem final dos LEDs: a T2.10 troca os GPIO 22 e 23 entre alerta e ventilação, e a T2.7 põe LEDs nos
-botões (GPIO 32/33). As duas estão em review, fora da `main`. Nenhuma delas muda tasks, filas ou prioridades.
+**Medido na placa (2026-12-03):** a `TaskSensores` usa no pico 1856 dos 4096 bytes de stack (folga de 2240 bytes,
+`docs/entregas/M2/t2.1-boot.log`). Os LEDs dos GPIO 22 (amarelo) e 23 (vermelho) confirmam os apertos dos botões
+desde a T2.12 e são acesos pela própria `TaskBotao`. O alerta e a ventilação ficaram sem LED: o alerta é publicado em
+`grupo3/alerta`, e a ventilação existe só no MQTT (decisão 14).
 
 ## 5. Tópicos MQTT
 
