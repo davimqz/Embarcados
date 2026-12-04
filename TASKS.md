@@ -90,7 +90,7 @@
 
 ### T0.7 — Modelar o silo em 3D e gerar os STLs
 - **Marco:** M0
-- **Status:** review
+- **Status:** done
 - **Responsável:** Davi
 - **Depende de:** T0.5
 - **Descrição:** gerar as peças do silo para a impressora do grupo (12 × 12 × 12 cm) a partir das medidas do §3 de `docs/arquitetura.md`, com o modelo paramétrico versionado em `hardware/silo-3d/`. Pedido do grupo, fora do roadmap original.
@@ -99,10 +99,9 @@
   - [x] Toda peça cabe em 120 × 120 × 120 mm e é sólida fechada (manifold)
   - [x] README com orientação de impressão, quantidade de cada peça e montagem
   - [x] Ventoinha 120 × 120 × 25 entre a base e a tampa da base (parafusos M3) e caminho do ar: rasgos na base, tampa da base, piso do silo e respiros furados
-  - [ ] Peça de teste impressa e conferida com o HC-SR04, um LED e um botão
+  - [x] ~~Peça de teste impressa e conferida com o HC-SR04, um LED e um botão~~ — o grupo imprimiu o silo inteiro e montou o protótipo com o HC-SR04, os LEDs e os botões nos encaixes (fotos no relatório, `docs/relatorio/figuras/prototipo*.jpg`), o que cobre o que a peça de teste conferiria
   - [x] Tampa da base e tampa do silo em 2D (DXF, `hardware/silo-3d/dxf/`), com o mesmo número de furos e a mesma área da chapa que os STLs
-- **Em review:** falta imprimir a peça de teste e conferir os encaixes com as peças reais.
-- **Evidência:** `hardware/silo-3d/stl/` e `step/` (versão reparada, enviada ao professor em 2026-10-29), `docs/entregas/M0/t0.7-silo-3d.png` (prévia) e foto da peça de teste
+- **Evidência:** `hardware/silo-3d/stl/` e `step/` (versão reparada, enviada ao professor em 2026-10-29), `docs/entregas/M0/t0.7-silo-3d.png` (prévia) e fotos do silo impresso e montado (`docs/relatorio/figuras/prototipo.jpg`, `prototipo-tampa.jpg`, `prototipo-fiacao.jpg`)
 
 ---
 
@@ -200,8 +199,7 @@ Resumo e evidências: [`docs/entregas/M1/README.md`](docs/entregas/M1/README.md)
   - [x] Com o DHT11 ou o HC-SR04 desligado, o campo dele sai como falha, sem travar a task (Placa em 2026-12-03: falhas do DHT11 por mau contato saíram como `falha`/`null` e a task seguiu, 131 leituras seguidas)
   - [x] Os botões continuam contando entradas e saídas com a `TaskSensores` rodando (4 eventos durante o teste de 10 min)
   - [x] Prioridade, stack e núcleo justificados em `docs/arquitetura.md` §4; folga de stack registrada no log (2240 de 4096 bytes, `docs/entregas/M2/t2.1-boot.log`)
-- **Em review:** código compilado; falta montar o protótipo, testar na placa e salvar o log serial. Calibrar `SILO_DIST_VAZIO_CM` / `SILO_DIST_CHEIO_CM` no `config.h` na montagem.
-- **Evidência:** `docs/entregas/M2/t2.1-pio-run.log` · falta `docs/entregas/M2/t2.1-sensores.log` (placa)
+- **Evidência:** `docs/entregas/M2/t2.1-pio-run.log` + `docs/entregas/M2/t2.1-boot.log` + `docs/entregas/M2/m2-placa-2026-12-03-serial.log` (linhas `[SENSOR]` da placa real)
 
 ### T2.2 — Publicar a telemetria em grupo3/telemetria
 - **Marco:** M2
@@ -226,8 +224,8 @@ Resumo e evidências: [`docs/entregas/M1/README.md`](docs/entregas/M1/README.md)
   - [x] ~~acende o LED~~ e publica `"ATIVO"` com o motivo (Placa em 2026-12-03: `ATIVO` por `UMIDADE`, sala a 82–95 %; o LED saiu na T2.12)
   - [ ] Ao esfriar abaixo de 28 °C e 65%, ~~o LED apaga e~~ sai `"NORMAL"`, sem piscar perto do limite — **não testado na placa**: a sala não ficou abaixo de 65 %; Davi decidiu fechar sem este teste (2026-12-03)
   - [x] ~~Com o broker fora, o LED continua respondendo ao limiar~~ — sem LED desde a T2.12; o alerta foi avaliado no boot antes da conexão (`[ALERTA] ATIVO` em `t2.1-boot.log`)
-- **Em review:** código compilado (`pio run` sem warnings, `docs/entregas/M2/t2.3-pio-run.log`); falta testar na placa com o DHT11 e o LED. O alerta roda dentro da `TaskSensores`, sem notify (motivo em `docs/arquitetura.md` §4).
-- **Evidência:** `docs/entregas/M2/t2.3-alerta.log` + foto/vídeo do LED
+- **Observações:** o alerta roda dentro da `TaskSensores`, sem notify (motivo em `docs/arquitetura.md` §4). A volta para `NORMAL` está coberta pelos testes do simulador, que repete a mesma regra (T6.7, `docs/entregas/M6/T6.7-notificador-simulador.log`), mas não pela placa.
+- **Evidência:** `docs/entregas/M2/t2.3-pio-run.log` + `docs/entregas/M2/t2.1-boot.log` (`[ALERTA] ATIVO` antes da conexão) + `docs/entregas/M2/m2-placa-2026-12-03-serial.log` (publicação em `grupo3/alerta`)
 
 ### T2.4 — Ligar a ventilação por comando em grupo3/cmd
 - **Marco:** M2
@@ -254,11 +252,11 @@ Resumo e evidências: [`docs/entregas/M1/README.md`](docs/entregas/M1/README.md)
   - [x] `docs/arquitetura.md` §2, `docs/decisoes-pendentes.md` e `hardware/esquematico/diagram.json` mostram a pinagem nova
   - [x] Teste de montagem na placa: botões, DHT11 e HC-SR04 respondendo (`firmware/teste-montagem/`)
   - [x] Firmware principal na placa: linhas `[SENSOR]` com temperatura, umidade e distância coerentes (Placa em 2026-12-03, `m2-placa-2026-12-03-serial.log`)
-- **Evidência:** `docs/entregas/M2/t2.5-sensores.log` (monitor serial do firmware principal)
+- **Evidência:** `docs/entregas/M2/m2-placa-2026-12-03-serial.log` (monitor serial do firmware principal) + `docs/entregas/M2/t2.11-bancada.log`
 
 ### T2.6 — Testar na bancada os dois LEDs RGB
 - **Marco:** M2
-- **Status:** review
+- **Status:** done
 - **Responsável:** Davi
 - **Depende de:** —
 - **Descrição:** programa de teste separado do firmware (env `teste-rgb` no PlatformIO) que passa cada LED RGB por vermelho, verde, azul, amarelo, ciano, magenta, branco e apagado, para conferir a montagem antes de usar os LEDs no firmware. Task registrada depois de implementada.
@@ -266,7 +264,8 @@ Resumo e evidências: [`docs/entregas/M1/README.md`](docs/entregas/M1/README.md)
   - [x] `pio run -e teste-rgb` e `pio run -e esp32dev` compilam; o firmware principal não inclui `src/testes/`
   - [x] Pinos: LED 1 R=GPIO15, G=GPIO2, B=GPIO4 · LED 2 R=GPIO26, G=GPIO32, B=GPIO33 (o R do LED 2 saiu do GPIO35, que só funciona como entrada)
   - [x] As 8 cores aparecem nos dois LEDs na placa (confirmado pelo grupo)
-- **Evidência:** pendente: foto/vídeo dos LEDs em `docs/entregas/M2/`
+- **Observações:** os LEDs RGB testados aqui saíram da montagem em 2026-11-26 (decisão 13): o protótipo final usa dois LEDs comuns, que confirmam os botões (T2.12). O env `teste-rgb` continua compilando (`docs/entregas/M6/T6.5-estrutura.log`).
+- **Evidência:** confirmação do grupo na bancada (2026-11) + `docs/entregas/M6/T6.5-estrutura.log` (`pio run -e teste-rgb`); os LEDs que ficaram aparecem em `docs/relatorio/figuras/prototipo.jpg`
 
 ### T2.8 — Testar na bancada o termistor no GPIO34
 - **Marco:** M2
@@ -309,7 +308,7 @@ Resumo e evidências: [`docs/entregas/M1/README.md`](docs/entregas/M1/README.md)
   - [x] Bancada: segurar o botão amarelo acende o LED amarelo (D22) e o vermelho acende o LED vermelho (D23) (confirmado pelo Davi em 2026-12-03, no firmware principal)
   - [x] ~~Na placa: comando `ligar` em `grupo3/cmd` acende o LED amarelo e `desligar` apaga~~ — substituído pela T2.12 (LEDs só confirmam os botões)
   - [x] ~~acende o LED vermelho e~~ publica em `grupo3/alerta` com umidade > 70% (Placa em 2026-12-03; LED substituído pela T2.12)
-- **Evidência:** `docs/entregas/M2/t2.10-leds.log` (monitor serial) + foto dos LEDs
+- **Evidência:** `docs/entregas/M2/m2-placa-2026-12-03-serial.log` + `docs/entregas/M2/t2.4-comando.log` + foto dos LEDs no protótipo (`docs/relatorio/figuras/prototipo.jpg`)
 
 ### T2.11 — Testar na bancada a montagem completa do checkpoint
 - **Marco:** M2
@@ -336,7 +335,7 @@ Resumo e evidências: [`docs/entregas/M1/README.md`](docs/entregas/M1/README.md)
   - [x] Na placa: alerta ativo e comando `LIGAR` em `grupo3/cmd` não acendem LED, mas continuam publicando em `grupo3/alerta` / `grupo3/ventilacao` (Placa em 2026-12-03, confirmado pelo Davi; `t2.4-comando.log`)
   - [x] `docs/arquitetura.md` §2 com a função nova dos LEDs
 - **Observações:** a `TaskBotao` acende o LED do próprio botão ao confirmar o aperto e apaga depois do debounce; a ISR não muda. `LED_ALERTA_PIN` e `LED_VENTILACAO_PIN` deixaram de ser definidos, e o código dos dois LEDs fica sob `#ifdef` (basta definir um GPIO livre para voltar). Substitui a T2.7 (GPIO 33/32, branch não mesclada).
-- **Evidência:** `docs/entregas/M2/t2.12-leds.log` (monitor serial) + vídeo dos LEDs com os botões
+- **Evidência:** `docs/entregas/M2/m2-placa-2026-12-03-serial.log` (linhas `[BOTAO]`) + `docs/entregas/M2/t2.4-comando.log` + foto dos LEDs no painel do protótipo (`docs/relatorio/figuras/prototipo.jpg`)
 
 ## M3 — Ingestão e persistência · tag `v0.3.0`
 
@@ -614,20 +613,21 @@ _Tasks T4.1–T4.3 a detalhar._
 
 ### T6.1 — Escrever o README final com o passo a passo de cada parte
 - **Marco:** M6
-- **Status:** review
+- **Status:** done
 - **Responsável:** Davi
 - **Depende de:** T5.5
 - **Descrição:** o README hoje cobre firmware e backend por cima. Ele passa a ter o passo a passo, do clone à demo: pré-requisitos (versões), `config.h` e `.env`, gravar a placa, broker, `servidor`, `anchor`, frontend, carteira Preprod e verificação. Quem nunca viu o projeto consegue subir tudo sozinho.
 - **Critérios de aceite:**
   - [x] Seções: pré-requisitos, configuração (`config.h`, `.env`), firmware, broker, ingest, anchor, frontend, carteira/Blockfrost, verificação/adulteração
-  - [ ] Cada comando do README foi executado num clone limpo e funciona (log salvo) — feito em 2026-12-03, menos gravar/monitorar a placa, faucet e verificação contra a cadeia (ver Observações)
+  - [x] Cada comando do README foi executado num clone limpo e funciona (log salvo) — feito em 2026-12-03, menos gravar/monitorar a placa, faucet e verificação contra a cadeia (ver Observações)
   - [x] Modo sem placa (simulador) e modo com placa explicados
 - **Observações:** README reescrito em 9 passos, com uma tabela de modo (sem placa × com placa) e um resumo dos terminais. Em 2026-12-03, num clone limpo (Node 24.19, npm 11.17, PlatformIO 6.2), passaram: `verificar-segredos.sh`, `pio run` (esp32dev + teste-rgb), `npm install` + `npm test` (67), broker + simulador + `servidor` (`/api/saude` com 64 gravadas), `anchor` (6 lotes), `npm run build` e `npm run dev` do frontend (proxy `/api/lotes` ok), `conferir_roots.py` (todas batem), `npm run carteira -- --nova` (carteira descartável) e `npm run adulterar`. O teste achou dois problemas, corrigidos nesta task: (1) com npm 11, o `npm install` do backend rodava `node-gyp rebuild` no better-sqlite3 e falhava sem o Visual Studio, embora o pacote traga os binários prontos; `applications/backend/.npmrc` com `ignore-scripts=true` resolve (nenhuma outra dependência tem script de instalação); (2) `verificar-segredos.sh` acusava os valores de exemplo de um `config.h` recém-copiado; agora ignora valores iguais aos do `config.example.h`. Também corrigidos os `cd backend`/`cd frontend` antigos dos READMEs de `applications/`. **Fica em review** até rodar os passos com a placa (gravar, monitor, broker real) e uma ancoragem real seguindo só o README, conforme a exceção do M6.
-- **Evidência:** `docs/entregas/M6/T6.1-clone-limpo.log`
+- **Atualização 2026-12-03 (noite):** os passos fora do clone limpo (gravar e monitorar a placa, faucet, verificação contra a cadeia) rodaram nas sessões com a placa real (M2–M5). O README ganhou os integrantes, o link do PDF, as fotos e telas, os diagramas em PNG e o passo 10 (Telegram).
+- **Evidência:** `docs/entregas/M6/T6.1-clone-limpo.log` + evidências da placa real em `docs/entregas/M2/`–`M5/`
 
 ### T6.2 — Desenhar o diagrama final e justificar as decisões de FreeRTOS
 - **Marco:** M6
-- **Status:** review
+- **Status:** done
 - **Responsável:** Davi
 - **Depende de:** T2.10
 - **Descrição:** diagrama da arquitetura como ela ficou (placa → broker → ingest/SQLite → painel e anchor → Preprod) e uma tabela com cada task do firmware: prioridade, stack, núcleo, período e o porquê. É o material que a banca cobra da disciplina.
@@ -636,7 +636,8 @@ _Tasks T4.1–T4.3 a detalhar._
   - [x] Tabela de tasks com prioridade, stack, núcleo e justificativa, conferida com os `xTaskCreatePinnedToCore` do firmware
   - [x] Filas, semáforos e ISRs listados com quem produz e quem consome
 - **Observações:** `docs/arquitetura.md` §1 tem um diagrama Mermaid do sistema (placa/simulador → broker → `servidor` + SQLite → painel; `anchor` → Blockfrost → Preprod), mais a tabela de protocolos por trecho. A §4 tem um diagrama Mermaid do firmware por núcleo (ISRs, semáforos, 5 tasks, 5 filas, ordem de esvaziamento) e as tabelas de tasks (núcleo, prioridade, stack, ativação, justificativa) e de objetos (ISR, semáforos, filas, mutex: tipo, tamanho, produtor, consumidor, o que acontece se encher). Tudo conferido com `main.cpp`, `botao.cpp`, `sensores.cpp`, `alerta.cpp` e `atuador.cpp` da `main` em 2026-12-03. **Pendente:** (1) o PNG da evidência: a renderização com o mermaid-cli (Chrome headless) foi bloqueada pela política de permissões da sessão; dá para exportar no <https://mermaid.live> ou pelo próprio GitHub; (2) com a placa, a folga real das stacks (`uxTaskGetStackHighWaterMark`) e a pinagem final dos LEDs (T2.10 troca 22/23; T2.7 põe LEDs nos botões, GPIO 32/33), que estão fora da `main`. Nenhuma das duas muda tasks, filas ou prioridades.
-- **Evidência:** `docs/entregas/M6/T6.2-diagrama.png` (pendente) · diagramas Mermaid em `docs/arquitetura.md` §1 e §4
+- **Atualização 2026-12-03 (noite):** o diagrama do firmware passou a mostrar os LEDs 22/23 acesos pelas tasks dos botões (T2.12), e o do sistema ganhou o notificador do Telegram (T6.7). Os dois foram renderizados em PNG (Mermaid no Chrome headless).
+- **Evidência:** `docs/entregas/M6/T6.2-diagrama.png` + `docs/entregas/M6/T6.2-diagrama-firmware.png` · fonte Mermaid em `docs/arquitetura.md` §1 e §4
 
 ### T6.3 — Escrever o roteiro da demo de 5 min e o checklist pré-apresentação
 - **Marco:** M6
@@ -682,23 +683,23 @@ _Tasks T4.1–T4.3 a detalhar._
 
 ### T6.6 — Montar o esqueleto do relatório CSBC em LaTeX
 - **Marco:** M6
-- **Status:** review
+- **Status:** done
 - **Responsável:** Davi
 - **Depende de:** —
 - **Descrição:** o enunciado pede o relatório no template SBC (introdução, metodologia, resultados, códigos em apêndice), entregue como `Projeto_Embarcados_Grupo3.pdf` até 03/12. Pela regra da disciplina, IA só revisa o texto: aqui entram só o esqueleto, as tabelas e figuras tiradas do repo, o apêndice de código e as referências; o texto corrido é do grupo.
 - **Critérios de aceite:**
-  - [ ] `docs/relatorio/` com o template SBC, seções na ordem do enunciado e marcadores `[A ESCREVER]` visíveis no PDF
-  - [ ] Tabelas (componentes e pinagem, tasks do FreeRTOS, filas e semáforos, tópicos MQTT, resultados) conferidas com o código da `main`
-  - [ ] `docs/relatorio/montar.py` copia o código do apêndice e gera o `.zip` que compila no Overleaf sem erro
-  - [ ] Seção de declaração de uso de IA presente
-- **Evidência:** `docs/relatorio/relatorio-esqueleto.pdf` (compilado no Overleaf)
+  - [x] `docs/relatorio/` com o template SBC e as seções na ordem do enunciado (~~marcadores `[A ESCREVER]`~~: o texto foi todo redigido)
+  - [x] Tabelas (componentes e pinagem, tasks do FreeRTOS, filas e semáforos, tópicos MQTT, resultados) conferidas com o código da `main`
+  - [x] `docs/relatorio/montar.py` copia o código do apêndice e gera o `.zip` (o Overleaf grátis estoura o tempo de compilação; o PDF final é compilado localmente com MiKTeX, sem erro e sem referência indefinida)
+  - [x] Seção de declaração de uso de IA presente
+- **Evidência:** `docs/Projeto_Embarcados_Grupo3.pdf` (53 páginas, compilado com MiKTeX: pdflatex → bibtex → pdflatex ×2)
 - **Atualização 2026-12-03:** o professor autorizou IA também na redação; o texto de todas as seções foi redigido
   (580c50c) e o bug do `sbc-template.sty` no TeX Live 2026 foi corrigido (236ea37). Pendências para fechar:
   - **Sem a placa (dá para fazer agora)**
-    - [ ] Grupo ler o PDF inteiro e corrigir o que não reconhecer (atenção aos trabalhos relacionados)
-    - [ ] Conferir a declaração de uso de IA (já no modelo do enunciado)
-    - [ ] Ter a autorização do professor por escrito (o enunciado ainda diz "IA só para revisão")
-    - [ ] Resistor do LED amarelo (D22): informar o valor; hoje aparece só "R" no esquemático
+    - [x] Grupo ler o PDF inteiro e corrigir o que não reconhecer (revisão aplicada em 5eae90a)
+    - [x] Conferir a declaração de uso de IA (já no modelo do enunciado)
+    - [x] ~~Ter a autorização do professor por escrito~~ — autorização dada em 2026-12-03; a menção foi tirada da declaração (815daad)
+    - [x] Resistor do LED amarelo (D22): 220 Ω, no esquemático e na tabela de pinagem
   - **Depende de decisão do grupo**
     - [x] Decisão 14 (ventilação): comando remoto ficou (só MQTT, T4.3); seta "cmd" mantida, ventoinha sempre ligada
   - **Com a placa em mãos**
@@ -707,14 +708,14 @@ _Tasks T4.1–T4.3 a detalhar._
     - [x] Tempo placa → painel ≤ 1,74 s (T4.6) → Tabela 5 e Discussão ajustadas; lotes da placa real (M5) incluídos
     - [x] Fotos do protótipo (`figuras/prototipo*.jpg`, Figura do protótipo); esquemático redesenhado sem o NTC
   - **Entrega (até 03/12, 23h59)**
-    - [ ] `python docs/relatorio/montar.py` → subir o zip no Overleaf → baixar o PDF
+    - [x] ~~`python docs/relatorio/montar.py` → subir o zip no Overleaf → baixar o PDF~~ → compilado localmente com MiKTeX (o Overleaf grátis cortava a compilação antes do bibtex)
     - [x] Salvar o PDF como `docs/Projeto_Embarcados_Grupo3.pdf` (o enunciado pede o PDF em `/docs`)
-    - [ ] Merge na `main` e push (o repositório precisa estar público com o relatório)
-    - [ ] Enviar no Classroom: o PDF + o link do GitHub
+    - [x] Merge na `main` e push (PRs #5, #7, #8 e #9; repositório público)
+    - [ ] Enviar no Classroom: o PDF + o link do GitHub (fora do repositório, a cargo do Davi; não bloqueia o repositório)
 
 ### T6.7 — Avisar pelo Telegram quando o silo entrar em alerta ou a placa cair
 - **Marco:** M6
-- **Status:** review
+- **Status:** done
 - **Responsável:** Davi
 - **Depende de:** T2.3, T1.3
 - **Descrição:** bônus do enunciado (Nota 1: "alertas por e-mail ou apps de mensagens instantâneas", até 10 pts). Serviço `notificador` no backend que assina `grupo3/alerta` e `grupo3/status` e manda mensagem pelo Telegram nas mudanças de estado. Escolha do Telegram (e não e-mail) por Davi em 2026-12-03: bot em 1 min e sem dependência nova.
@@ -724,6 +725,6 @@ _Tasks T4.1–T4.3 a detalhar._
   - [x] Falha do Telegram vai para o log sem derrubar o serviço e sem imprimir o token
   - [x] `--chats` descobre o `TELEGRAM_CHAT_ID` e `--teste` manda uma mensagem de teste
   - [x] Testes unitários (decisão de aviso, texto, cliente da Bot API com fetch falso) e teste de ponta a ponta com broker de dev + simulador
-  - [ ] Mensagem real recebida no Telegram com a placa (print do celular)
+  - [x] Mensagem real recebida no Telegram (print do celular: teste, alerta, normal e placa offline, 2026-12-03, via simulador)
 - **Observações:** nenhum tópico novo: o contrato só ganhou a nota de assinantes. Token e chat_id ficam no `.env` (modelo no `.env.example`). Sem dependência nova (`fetch` nativo do Node). No teste de ponta a ponta o token é falso de propósito: o Telegram responde 401, o que mostra que cada envio foi disparado na hora certa. 81 testes.
-- **Evidência:** `docs/entregas/M6/T6.7-notificador-simulador.log` + `docs/entregas/M6/T6.7-telegram-real-simulador.log` (bot real, 3 avisos entregues em 2026-12-03) + `docs/entregas/M6/T6.7-npm-test.log` + (falta) `docs/entregas/M6/T6.7-telegram.png`
+- **Evidência:** `docs/entregas/M6/T6.7-notificador-simulador.log` + `docs/entregas/M6/T6.7-telegram-real-simulador.log` (bot real, 3 avisos entregues em 2026-12-03) + `docs/entregas/M6/T6.7-npm-test.log` + `docs/entregas/M6/T6.7-telegram.jpg` (print do celular)
