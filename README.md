@@ -4,10 +4,15 @@ Projeto da disciplina **Sistemas Embarcados** (CESAR School) · Grupo 3.
 
 ## Integrantes
 
-| Nome | GitHub |
+| Nome | E-mail |
 |---|---|
-| Davi Marques Oliveira | [@davimqz](https://github.com/davimqz) |
-| _a preencher_ | |
+| Davi Marques Oliveira | dmo3@cesar.school · [@davimqz](https://github.com/davimqz) |
+| Luiz Felipe Andreto Nogueira | lfan@cesar.school |
+| Caio Ferreira Lira de Oliveira | cflo@cesar.school |
+| Júlia Sales Novais | jsn@cesar.school |
+| Luis Guilherme Lauria | lgals@cesar.school |
+
+**Relatório técnico (CSBC):** [`docs/Projeto_Embarcados_Grupo3.pdf`](docs/Projeto_Embarcados_Grupo3.pdf)
 
 Controle de lotes de um **silo de grãos** com **ESP32 + FreeRTOS + MQTT + painel web**. Uma camada de **blockchain**
 (Cardano Preprod, testnet) ancora a Merkle root de cada lote de leituras, o que prova que os dados gravados não foram
@@ -25,16 +30,61 @@ Broker ──► servidor (valida + SQLite + WebSocket) ──► painel web (Vi
 
 Arquitetura completa, tasks do FreeRTOS e regra da Merkle root em [`docs/arquitetura.md`](docs/arquitetura.md).
 
+![Diagrama do sistema](docs/entregas/M6/T6.2-diagrama.png)
+
+## O que o sistema faz
+
+- **Placa (ESP32 + FreeRTOS):** dois botões contam a entrada e a saída de lotes (ISR → semáforo → task → fila), com
+  um LED de confirmação para cada um; o DHT11 mede temperatura e umidade e o HC-SR04 mede o nível do grão a cada 5 s;
+  a própria placa decide o alerta (> 30 °C ou > 70 %, com histerese) e publica tudo por MQTT, com LWT, NTP e `seq`.
+- **Ingestão:** o backend valida cada mensagem contra o contrato, grava no SQLite com o SHA-256 do payload e detecta
+  `seq` faltante ou duplicado.
+- **Painel web em tempo real:** controle (contagem do silo e ventilação por comando remoto), dashboard com gráficos,
+  histórico com exportação CSV e verificação de integridade. Da placa ao painel em menos de 2 s.
+- **Blockchain (Cardano Preprod):** as leituras viram lotes, cada lote vira uma Merkle root e a root vai na metadata
+  de uma transação. O painel recalcula a root a partir do banco e compara com a da cadeia: alterar ou apagar uma
+  leitura faz o lote sair adulterado.
+- **Funcionalidade extra: alertas pelo Telegram.** O `notificador` avisa no celular quando o silo entra em alerta,
+  quando volta ao normal e quando a placa cai (LWT). Ver o passo 10.
+
+## Fotos e telas
+
+| Protótipo | Fiação |
+|---|---|
+| ![Protótipo do silo](docs/relatorio/figuras/prototipo.jpg) | ![Fiação na protoboard](docs/relatorio/figuras/prototipo-fiacao.jpg) |
+| **Tampa com o HC-SR04 e o DHT11** | **Modelo 3D do silo** |
+| ![Tampa do silo](docs/relatorio/figuras/prototipo-tampa.jpg) | ![Modelo 3D](docs/relatorio/figuras/silo-3d.png) |
+
+**Circuito** ([`schematics/circuito/`](schematics/circuito/)):
+
+![Esquemático](schematics/circuito/circuito.png)
+
+**Painel web:**
+
+![Dashboard](docs/relatorio/figuras/dashboard.png)
+
+| Lote íntegro | Lote adulterado |
+|---|---|
+| ![Verificação positiva](docs/relatorio/figuras/verificacao-positiva.png) | ![Verificação negativa](docs/relatorio/figuras/verificacao-negativa.png) |
+
+**Alertas no Telegram** (bônus):
+
+<img src="docs/entregas/M6/T6.7-telegram.jpg" alt="Avisos do bot no Telegram" width="320">
+
+**Firmware por dentro** (tasks, filas e núcleos):
+
+![Diagrama do firmware](docs/entregas/M6/T6.2-diagrama-firmware.png)
+
 ## Estrutura
 
 | Pasta | Conteúdo |
 |---|---|
 | `esp32-esp8266/` | Firmware: projeto PlatformIO do ESP32 |
-| `applications/backend/` | Broker de desenvolvimento, simulador da placa, `ingest/` (servidor do painel + SQLite) e `anchor/` (lotes + Cardano) |
+| `applications/backend/` | Broker de desenvolvimento, simulador da placa, `ingest/` (servidor do painel + SQLite), `anchor/` (lotes + Cardano) e `notificador/` (Telegram) |
 | `applications/frontend/` | Painel web: controle, dashboard, histórico e integridade (Vite + React + TS) |
 | `schematics/` | Circuito (Wokwi) e modelo 3D do silo |
 | `scripts/` | Utilitários (`verificar-segredos.sh`) |
-| `docs/` | Arquitetura, contrato MQTT ([`topicos-mqtt.md`](docs/topicos-mqtt.md)), ADRs, relatório e evidências por marco |
+| `docs/` | Relatório em PDF, arquitetura, contrato MQTT ([`topicos-mqtt.md`](docs/topicos-mqtt.md)), ADRs, fonte LaTeX do relatório e evidências por marco |
 
 ---
 
@@ -44,8 +94,8 @@ Há dois modos. Os passos 1–2 valem para os dois.
 
 | Modo | Para quê | Passos |
 |---|---|---|
-| **Sem placa** | Desenvolver ou demonstrar sem hardware: o simulador publica o mesmo que o firmware | 1, 2, 4, 5, 6, 7 (e 8–9 para a blockchain) |
-| **Com placa** | Sistema real | 1, 2, 3, 5, 6, 7 (e 8–9) |
+| **Sem placa** | Desenvolver ou demonstrar sem hardware: o simulador publica o mesmo que o firmware | 1, 2, 4, 5, 6, 7 (e 8–9 para a blockchain, 10 para o Telegram) |
+| **Com placa** | Sistema real | 1, 2, 3, 5, 6, 7 (e 8–10) |
 
 Os comandos estão em sintaxe de shell (Git Bash no Windows). Cada parte roda num terminal próprio.
 
@@ -79,7 +129,7 @@ cp applications/backend/.env.example applications/backend/.env
 | Arquivo | O que preencher |
 |---|---|
 | `esp32-esp8266/include/config.h` | `WIFI_SSID`, `WIFI_PASSWORD`, `MQTT_BROKER` (IP ou host) e `MQTT_PORT` |
-| `applications/backend/.env` | `MQTT_URL` (o **mesmo** broker do `config.h`); para a blockchain, `BLOCKFROST_PROJECT_ID` e `CARDANO_MNEMONICO` (passo 8) |
+| `applications/backend/.env` | `MQTT_URL` (o **mesmo** broker do `config.h`); para a blockchain, `BLOCKFROST_PROJECT_ID` e `CARDANO_MNEMONICO` (passo 8); para o Telegram, `TELEGRAM_BOT_TOKEN` e `TELEGRAM_CHAT_ID` (passo 10) |
 
 Sem `.env`, o backend usa os padrões: broker em `mqtt://localhost:1883`, painel na porta 3000, banco em
 `applications/backend/dados/silo.db`. Todas as variáveis estão comentadas no `.env.example`.
@@ -221,6 +271,26 @@ Abra o painel apontando para esse servidor (`SERVIDOR_URL=http://localhost:3099 
 **Verificar todos**: só o lote da leitura 45 sai adulterado, com a leitura apontada. Roteiro completo em
 [`docs/entregas/M5/T5.5-roteiro.md`](docs/entregas/M5/T5.5-roteiro.md).
 
+### 10. Alertas pelo Telegram (funcionalidade extra)
+
+O `notificador` assina `grupo3/alerta` e `grupo3/status` e manda mensagem pelo Telegram quando o silo entra em
+**alerta** (com o motivo e a leitura), quando volta ao **normal** e quando a placa **cai** (LWT) ou volta.
+
+1. No Telegram, fale com o **@BotFather**, mande `/newbot` e ponha o token em `TELEGRAM_BOT_TOKEN` no
+   `applications/backend/.env`.
+2. Mande qualquer mensagem ao bot (ou adicione-o ao grupo da equipe) e descubra o chat:
+
+   ```bash
+   cd applications/backend
+   npm run notificador -- --chats    # mostra a linha TELEGRAM_CHAT_ID=... para copiar no .env
+   npm run notificador -- --teste    # manda uma mensagem de teste
+   npm run notificador               # terminal 6: o serviço
+   ```
+
+Com o simulador, `a` (aquecer) dispara o alerta, `e` (esfriar) volta ao normal e `q` derruba a placa. O serviço não
+repete aviso de estado antigo ao reiniciar e não precisa do banco nem do servidor. Detalhes em
+[`applications/backend/README.md`](applications/backend/README.md#alertas-pelo-telegram-t67).
+
 ### Resumo dos terminais
 
 | Terminal | Pasta | Comando | Modo |
@@ -231,6 +301,7 @@ Abra o painel apontando para esse servidor (`SERVIDOR_URL=http://localhost:3099 
 | 3 | `applications/backend` | `npm run servidor` | ambos |
 | 4 | `applications/frontend` | `npm run dev` | ambos |
 | 5 | `applications/backend` | `npm run anchor` | ambos |
+| 6 | `applications/backend` | `npm run notificador` | ambos (opcional) |
 
 ---
 
@@ -238,7 +309,7 @@ Abra o painel apontando para esse servidor (`SERVIDOR_URL=http://localhost:3099 
 
 - **[`CLAUDE.md`](CLAUDE.md)**: regras do projeto (segredos, FreeRTOS, commits, branches, roadmap).
 - **[`TASKS.md`](TASKS.md)**: backlog. Nenhum código entra sem uma task.
-- **[`docs/decisoes-pendentes.md`](docs/decisoes-pendentes.md)**: o que ainda falta decidir para fechar o projeto.
+- **[`docs/decisoes-pendentes.md`](docs/decisoes-pendentes.md)**: registro das decisões de projeto (sensor, pinos, broker, lotes, ventilação…).
 - Regras detalhadas de [tasks](docs/regras/tasks.md) · [commits](docs/regras/commits.md) · [marcos](docs/regras/marcos.md).
 - Commits em Conventional Commits em português, com `Refs: T<marco>.<n>`.
   Template: `git config commit.template .gitmessage`.
